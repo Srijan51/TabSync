@@ -1,0 +1,361 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { Eraser, Link2Off, ShoppingBag, Store } from 'lucide-react';
+import type { CustomerMagicProfileResponse } from '@/server/contracts';
+import { apiRequest, ApiClientError } from '../../_components/api-client';
+import { DestructiveConfirmDialog } from '../../_components/global/DestructiveConfirmDialog';
+import { MemoryOfflineBanner } from '../../_components/global/MemoryOfflineBanner';
+import { SafeErrorCard } from '../../_components/global/SafeErrorCard';
+import { StillLearningIndicator } from '../../_components/global/StillLearningIndicator';
+import { useToast } from '../../_components/global/ToastProvider';
+import {
+  formatPaiseToRupees,
+  MoneyDisplay,
+} from '../../_components/ledger/MoneyDisplay';
+import { ShorthandOrderComposer } from '../../_components/orders/ShorthandOrderComposer';
+import { Badge } from '../../_components/ui/badge';
+import { Button } from '../../_components/ui/button';
+import { Skeleton } from '../../_components/ui/skeleton';
+
+function formatOrderDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return iso;
+  }
+  return date.toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+export default function CustomerMagicLinkPage() {
+  const params = useParams<{ token: string }>();
+  const token = params?.token ?? '';
+  const { showToast } = useToast();
+
+  const [profile, setProfile] = useState<CustomerMagicProfileResponse | null>(
+    null,
+  );
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorState, setErrorState] = useState<{
+    message: string;
+    status?: number;
+    requestId?: string | null;
+  } | null>(null);
+  const [forgetOpen, setForgetOpen] = useState(false);
+  const [isForgetting, setIsForgetting] = useState(false);
+
+  const loadProfile = useCallback(async () => {
+    if (!token) {
+      return;
+    }
+    setIsLoading(true);
+    setErrorState(null);
+    try {
+      const res = await apiRequest<CustomerMagicProfileResponse>(
+        `/api/c/${encodeURIComponent(token)}/profile`,
+      );
+      setProfile(res);
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setErrorState({
+          message: err.message,
+          status: err.status,
+          requestId: err.requestId,
+        });
+      } else {
+        setErrorState({
+          message: 'Could not load your shop link right now.',
+        });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+    let active = true;
+    const run = async () => {
+      try {
+        const res = await apiRequest<CustomerMagicProfileResponse>(
+          `/api/c/${encodeURIComponent(token)}/profile`,
+        );
+        if (active) {
+          setProfile(res);
+          setErrorState(null);
+        }
+      } catch (err) {
+        if (!active) {
+          return;
+        }
+        if (err instanceof ApiClientError) {
+          setErrorState({
+            message: err.message,
+            status: err.status,
+            requestId: err.requestId,
+          });
+        } else {
+          setErrorState({
+            message: 'Could not load your shop link right now.',
+          });
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    };
+    void run();
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
+  const handleForgetMe = async () => {
+    if (isForgetting) {
+      return;
+    }
+    setIsForgetting(true);
+    try {
+      const res = await apiRequest<{
+        ok: true;
+        message: string;
+        requestId: string;
+      }>(`/api/c/${encodeURIComponent(token)}/forget`, {
+        method: 'POST',
+        body: JSON.stringify({ confirmed: true }),
+      });
+
+      showToast({
+        title: 'Your history has been forgotten',
+        description: res.message,
+        requestId: res.requestId,
+        variant: 'success',
+      });
+      setForgetOpen(false);
+      await loadProfile();
+    } catch (err) {
+      showToast({
+        title: 'Could not erase memory',
+        description:
+          err instanceof ApiClientError ? err.message : 'Please try again.',
+        requestId:
+          err instanceof ApiClientError ? err.requestId ?? undefined : undefined,
+        variant: 'error',
+      });
+    } finally {
+      setIsForgetting(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <main className="mx-auto w-full max-w-lg space-y-4 px-4 pb-12 pt-4 sm:px-6 md:max-w-3xl lg:max-w-5xl">
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-48 w-full rounded-xl" />
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <Skeleton className="h-28 w-full rounded-xl" />
+          <Skeleton className="h-28 w-full rounded-xl" />
+        </div>
+      </main>
+    );
+  }
+
+  if (errorState?.status === 404) {
+    return (
+      <main className="mx-auto flex min-h-[calc(100dvh-40px)] max-w-lg flex-col justify-center px-4 py-10">
+        <div className="space-y-3 rounded-2xl border border-[#E5E0D8] bg-white p-6 text-center shadow-sm">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+            <Link2Off className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <h1 className="text-xl font-bold text-stone-900">
+            Shop Link Not Found
+          </h1>
+          <p className="text-base leading-relaxed text-stone-600">
+            This shop link is invalid or expired. Please ask your shopkeeper for your link.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  if (errorState || !profile) {
+    return (
+      <main className="mx-auto w-full max-w-lg px-4 py-6 sm:px-6">
+        <SafeErrorCard
+          message={errorState?.message ?? 'Could not load your shop link.'}
+          requestId={errorState?.requestId}
+          onRetry={() => void loadProfile()}
+        />
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-lg space-y-5 px-4 pb-12 pt-4 sm:px-6 md:max-w-3xl lg:max-w-5xl">
+      {/* Top Greeting & Balance Card */}
+      <header className="space-y-3 rounded-2xl border border-[#E5E0D8] bg-white p-5 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-900 text-white">
+              <Store className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                {profile.shopName}
+              </p>
+              <h1 className="text-xl font-bold text-stone-900 sm:text-2xl">
+                Namaste, {profile.customerName}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-start sm:items-end">
+            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+              Your Khata Balance
+            </span>
+            <MoneyDisplay paise={profile.balancePaise} size="hero" />
+          </div>
+        </div>
+
+        <StillLearningIndicator
+          memoryLearningUntil={profile.memoryLearningUntil}
+        />
+      </header>
+
+      <MemoryOfflineBanner memoryOnline={profile.memoryOnline} />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        {/* Order Composer */}
+        <section className="space-y-2 lg:col-span-6">
+          <h2 className="text-base font-semibold uppercase tracking-wide text-stone-600">
+            Place a New Order
+          </h2>
+          <ShorthandOrderComposer
+            source="customer_magic_link"
+            magicToken={token}
+            exampleChips={[
+              'same as last time',
+              'আগের মতোই, আর ২ কেজি আটা',
+              'ager moto + 1L sorsher tel',
+              '2 kg atta, 1 kg masoor dal',
+            ]}
+            onOrderConfirmed={() => {
+              void loadProfile();
+            }}
+          />
+        </section>
+
+        {/* Recent Orders */}
+        <section className="space-y-3 lg:col-span-6">
+          <div className="flex items-center gap-2">
+            <ShoppingBag className="h-4 w-4 text-blue-900" aria-hidden="true" />
+            <h2 className="text-base font-semibold uppercase tracking-wide text-stone-600">
+              Your Recent Orders
+            </h2>
+          </div>
+
+          {profile.recentOrders.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#E5E0D8] bg-white p-6 text-center shadow-sm">
+              <p className="text-base font-semibold text-stone-800">
+                Welcome! Type what you need in English, বাংলা, or Banglish.
+              </p>
+              <p className="mt-1 text-sm text-stone-600">
+                Tap any example chip or write your items and confirm when ready.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {profile.recentOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="space-y-2.5 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant={
+                            order.status === 'delivered'
+                              ? 'advance'
+                              : order.status === 'cancelled'
+                                ? 'due'
+                                : 'default'
+                          }
+                        >
+                          {order.status}
+                        </Badge>
+                        <span className="text-xs text-stone-500">
+                          {formatOrderDate(order.createdAt)}
+                        </span>
+                      </div>
+                      <p className="text-sm italic text-stone-600">
+                        &ldquo;{order.rawInputText}&rdquo;
+                      </p>
+                    </div>
+                    <MoneyDisplay
+                      paise={order.totalPaise}
+                      mode="neutral"
+                      size="md"
+                      showLabel={false}
+                    />
+                  </div>
+
+                  <ul className="space-y-1 border-t border-[#E5E0D8] pt-2 text-sm text-stone-800">
+                    {order.items.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <span>
+                          {item.quantity} {item.unit} {item.itemName}
+                        </span>
+                        <span className="tabular-nums text-stone-600">
+                          {formatPaiseToRupees(item.lineTotalPaise)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Privacy Footer: Forget Me */}
+      <footer className="border-t border-[#E5E0D8] pt-4 text-center">
+        <p className="text-sm text-stone-600">
+          Your shopping preferences are private to your link.
+        </p>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => setForgetOpen(true)}
+          className="mt-2 text-red-700 hover:bg-red-50 hover:text-red-800"
+        >
+          <Eraser className="h-4 w-4" aria-hidden="true" />
+          <span>Forget me</span>
+        </Button>
+      </footer>
+
+      <DestructiveConfirmDialog
+        open={forgetOpen}
+        onOpenChange={setForgetOpen}
+        title="Forget your ordering history?"
+        description="This permanently erases your personal preferences and ordering habits from shop memory. Your current pending balance and past bills with the shop stay intact."
+        confirmLabel="Yes, Forget Me"
+        cancelLabel="Cancel"
+        isPending={isForgetting}
+        onConfirm={handleForgetMe}
+      />
+    </main>
+  );
+}
