@@ -160,27 +160,27 @@ export default function OwnerShellLayout({
 
   if (authState !== 'authenticated') {
     return (
-      <div className="mx-auto w-full max-w-lg space-y-4 px-4 pb-24 pt-4 sm:px-6 md:max-w-3xl md:pb-10 lg:max-w-5xl">
-        <Skeleton className="h-14 w-full rounded-xl" />
-        <Skeleton className="h-32 w-full rounded-xl" />
-        <Skeleton className="h-28 w-full rounded-xl" />
+      <div className="mx-auto w-full max-w-lg space-y-6 px-4 pb-24 pt-6 sm:px-6 md:max-w-3xl md:pb-12 lg:max-w-[1200px]">
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-36 w-full" />
+        <Skeleton className="h-32 w-full" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-dvh bg-[#FAF8F5]">
-      <header className="sticky top-8 z-30 border-b border-[#E5E0D8] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-lg items-center justify-between gap-3 px-4 py-3 sm:px-6 md:max-w-3xl lg:max-w-5xl">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-900 text-white">
+    <div className="min-h-dvh bg-[#fff6d2]">
+      <header className="sticky top-8 z-30 border-b border-black/15 bg-[#fff6d2]/95 backdrop-blur">
+        <div className="mx-auto flex min-h-[64px] w-full max-w-lg items-center justify-between gap-3 px-4 py-2.5 sm:px-6 md:max-w-3xl lg:max-w-[1200px]">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-black bg-[#ffd801] text-black">
               <Store className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-base font-bold text-stone-900">
+              <p className="truncate font-display text-lg font-extrabold tracking-tight text-black">
                 {shop?.name ?? 'TabSync Shop'}
               </p>
-              <p className="truncate text-xs text-stone-500">
+              <p className="truncate text-xs font-medium text-[#666664]">
                 Owner Khata
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function OwnerShellLayout({
 
           <nav
             aria-label="Owner desktop navigation"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-2 md:flex"
           >
             {DESKTOP_NAV_ITEMS.map((item) => {
               const isActive =
@@ -199,10 +199,10 @@ export default function OwnerShellLayout({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors',
+                    'inline-flex min-h-[44px] items-center gap-2 rounded-full border-[1.5px] px-5 py-2 text-sm font-bold transition-colors',
                     isActive
-                      ? 'bg-blue-50 text-blue-900'
-                      : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+                      ? 'border-black bg-[#ffd801] text-black'
+                      : 'border-transparent text-black hover:border-black',
                   )}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -225,7 +225,7 @@ export default function OwnerShellLayout({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-lg space-y-5 px-4 pb-24 pt-4 sm:px-6 md:max-w-3xl md:pb-10 lg:max-w-5xl">
+      <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-24 pt-6 sm:px-6 md:max-w-3xl md:pb-12 lg:max-w-[1200px]">
         <MemoryOfflineBanner
           memoryOnline={health.memoryOnline}
           pendingSyncCount={health.pendingSyncCount}

@@ -140,27 +140,27 @@ export function RecordPaymentSheet({
             <SheetTitle>Record Payment</SheetTitle>
             <SheetDescription>
               Log cash or UPI collected from{' '}
-              <strong className="text-stone-900">{customerName}</strong>.
+              <strong className="text-black">{customerName}</strong>.
             </SheetDescription>
           </SheetHeader>
 
-          <div className="flex items-center justify-between rounded-xl border border-[#E5E0D8] bg-[#FAF8F5] px-3.5 py-2.5">
-            <span className="text-sm font-medium text-stone-600">Current Balance</span>
+          <div className="flex items-center justify-between rounded-[16px] border border-black bg-[#fff6d2] px-4 py-3">
+            <span className="text-sm font-medium text-black">Current Balance</span>
             <MoneyDisplay paise={currentBalancePaise} size="md" />
           </div>
 
           {errorMsg ? (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+              className="rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm font-medium text-black"
             >
               {errorMsg}
             </div>
           ) : null}
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-stone-700">
-              Amount Received (₹) <span className="text-red-700">*</span>
+            <label className="block text-sm font-bold text-black">
+              Amount Received (₹) <span aria-hidden="true">*</span>
             </label>
             <Input
               type="number"
@@ -178,20 +178,20 @@ export function RecordPaymentSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-stone-700">
+            <label className="block text-sm font-bold text-black">
               Payment Method
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {(['cash', 'upi'] as const).map((opt) => (
                 <button
                   key={opt}
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => setMethod(opt)}
-                  className={`min-h-[48px] rounded-lg border text-base font-semibold uppercase transition-colors ${
+                  className={`min-h-[48px] rounded-full border-[1.5px] text-base font-bold uppercase transition-colors ${
                     method === opt
-                      ? 'border-blue-900 bg-blue-900 text-white'
-                      : 'border-[#E5E0D8] bg-white text-stone-700 hover:bg-stone-50'
+                      ? 'border-black bg-[#ffd801] text-black'
+                      : 'border-[#cccbc7] bg-white text-black hover:border-black'
                   }`}
                 >
                   {opt}
@@ -201,7 +201,7 @@ export function RecordPaymentSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-stone-700">
+            <label className="block text-sm font-bold text-black">
               Note (optional)
             </label>
             <Input
@@ -213,10 +213,8 @@ export function RecordPaymentSheet({
           </div>
 
           {parsedPaise !== null && parsedPaise > 0 ? (
-            <div className="flex items-center justify-between rounded-xl border border-[#E5E0D8] bg-stone-50 px-3.5 py-2.5">
-              <span className="text-sm font-medium text-stone-600">
-                After Payment
-              </span>
+            <div className="flex items-center justify-between rounded-[16px] border border-[#cccbc7] bg-[#fff6d2]/60 px-4 py-3">
+              <span className="text-sm font-medium text-black">After Payment</span>
               <MoneyDisplay paise={projectedBalance} size="md" />
             </div>
           ) : null}

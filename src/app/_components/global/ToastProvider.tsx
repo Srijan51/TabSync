@@ -84,21 +84,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={toast.id}
               role="status"
               className={cn(
-                'pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg',
-                isError && 'border-red-200 bg-red-50 text-red-900',
-                isSuccess && 'border-emerald-200 bg-emerald-50 text-emerald-900',
-                !isError &&
-                  !isSuccess &&
-                  'border-[#E5E0D8] bg-white text-stone-900',
+                'pointer-events-auto flex items-start gap-3 rounded-[20px] border-[1.5px] border-black p-4 shadow-[0_4px_12px_rgba(70,58,0,0.1)]',
+                isError && 'bg-black text-white',
+                isSuccess && 'bg-[#ffd801] text-black',
+                !isError && !isSuccess && 'bg-white text-black',
               )}
             >
               {isError ? (
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-700" />
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#ffd801]" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-black" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{toast.title}</p>
+                <p className="text-sm font-bold">{toast.title}</p>
                 {toast.description ? (
                   <p className="mt-0.5 text-sm opacity-90">{toast.description}</p>
                 ) : null}
@@ -106,7 +104,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   <button
                     type="button"
                     onClick={() => void handleCopyRef(toast.id, toast.requestId!)}
-                    className="mt-1 inline-flex items-center gap-1 font-mono text-xs opacity-80 hover:opacity-100"
+                    className="mt-1 inline-flex items-center gap-1 font-mono text-xs opacity-85 hover:opacity-100"
                   >
                     <span>Ref: {toast.requestId}</span>
                     {copiedId === toast.id ? (
@@ -121,7 +119,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Close notification"
-                className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg hover:bg-black/5"
+                className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full hover:bg-black/10"
               >
                 <X className="h-4 w-4" />
               </button>

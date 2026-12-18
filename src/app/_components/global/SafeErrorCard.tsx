@@ -28,30 +28,30 @@ export function SafeErrorCard({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Ignore clipboard failures in restricted contexts
+      // Ignore clipboard failures
     }
   };
 
   return (
     <div
       role="alert"
-      className="rounded-xl border border-red-200 bg-white p-4 shadow-sm"
+      className="rounded-[20px] border-[1.5px] border-black bg-white p-6"
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-700">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-[#ffd801]">
           <AlertCircle className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-base font-semibold text-stone-900">{message}</p>
+          <p className="font-display text-lg font-bold text-black">{message}</p>
           {requestId ? (
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-stone-100 px-2 py-1 font-mono text-xs text-stone-700">
-                Request ID: {requestId}
+              <span className="rounded-full border border-[#cccbc7] bg-[#fff6d2] px-3 py-1 font-mono text-xs text-black">
+                Ref: {requestId}
               </span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-md px-2 text-xs font-semibold text-blue-900 hover:bg-blue-50"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-black px-3 text-xs font-bold text-black hover:bg-[#fff6d2]"
               >
                 {copied ? (
                   <>
@@ -71,10 +71,10 @@ export function SafeErrorCard({
       </div>
 
       {onRetry ? (
-        <div className="mt-4">
+        <div className="mt-5">
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             onClick={onRetry}
             className="w-full"
           >

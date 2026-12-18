@@ -128,16 +128,16 @@ export function AddCustomerSheet({
               <SheetTitle>Regular Added!</SheetTitle>
               <SheetDescription>
                 Share this private Magic Link with{' '}
-                <strong className="text-stone-900">{createdCustomer.name}</strong>{' '}
+                <strong className="text-black">{createdCustomer.name}</strong>{' '}
                 on WhatsApp so they can reorder without logging in.
               </SheetDescription>
             </SheetHeader>
 
-            <div className="rounded-xl border border-[#E5E0D8] bg-[#FAF8F5] p-3.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <div className="rounded-[16px] border border-black bg-[#fff6d2] p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-black">
                 Permanent Magic Link
               </p>
-              <p className="mt-1 break-all font-mono text-sm text-stone-800">
+              <p className="mt-1 break-all font-mono text-sm text-black">
                 {createdCustomer.magicLinkUrl}
               </p>
             </div>
@@ -169,15 +169,15 @@ export function AddCustomerSheet({
             {errorMsg ? (
               <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+                className="rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm font-medium text-black"
               >
                 {errorMsg}
               </div>
             ) : null}
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-stone-700">
-                Customer Name <span className="text-red-700">*</span>
+              <label className="block text-sm font-bold text-black">
+                Customer Name <span aria-hidden="true">*</span>
               </label>
               <Input
                 value={name}
@@ -189,8 +189,8 @@ export function AddCustomerSheet({
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-stone-700">
-                Phone Number <span className="text-red-700">*</span>
+              <label className="block text-sm font-bold text-black">
+                Phone Number <span aria-hidden="true">*</span>
               </label>
               <Input
                 type="tel"
@@ -203,7 +203,7 @@ export function AddCustomerSheet({
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-stone-700">
+              <label className="block text-sm font-bold text-black">
                 Opening Balance from Paper Diary (₹)
               </label>
               <Input
@@ -214,13 +214,13 @@ export function AddCustomerSheet({
                 placeholder="0"
                 disabled={isSubmitting}
               />
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-[#666664]">
                 Enter positive ₹ for pending due, or negative ₹ if they have advance credit.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-stone-700">
+              <label className="block text-sm font-bold text-black">
                 Preferred Language
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -236,10 +236,10 @@ export function AddCustomerSheet({
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => setPreferredLanguage(opt.value)}
-                    className={`min-h-[48px] rounded-lg border px-2 text-sm font-semibold transition-colors ${
+                    className={`min-h-[48px] rounded-full border-[1.5px] px-2 text-sm font-bold transition-colors ${
                       preferredLanguage === opt.value
-                        ? 'border-blue-900 bg-blue-900 text-white'
-                        : 'border-[#E5E0D8] bg-white text-stone-700 hover:bg-stone-50'
+                        ? 'border-black bg-[#ffd801] text-black'
+                        : 'border-[#cccbc7] bg-white text-black hover:border-black'
                     }`}
                   >
                     {opt.label}
@@ -249,7 +249,7 @@ export function AddCustomerSheet({
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-stone-700">
+              <label className="block text-sm font-bold text-black">
                 Quick Note (What they usually take)
               </label>
               <textarea
@@ -258,7 +258,7 @@ export function AddCustomerSheet({
                 onChange={(e) => setQuickNote(e.target.value)}
                 disabled={isSubmitting}
                 placeholder="e.g., Usually takes 5kg Miniket rice, 1L mustard oil, pays on the 5th"
-                className="w-full rounded-lg border border-[#E5E0D8] bg-white px-3.5 py-2.5 text-base text-stone-900 placeholder:text-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900"
+                className="w-full rounded-[16px] border-[1.5px] border-[#cccbc7] bg-white px-4 py-3 text-base text-black placeholder:text-[#666664] focus-visible:border-black focus-visible:outline-none"
               />
             </div>
 

@@ -117,7 +117,7 @@ export function SetPromiseSheet({
           <SheetHeader>
             <SheetTitle>Set Payment Promise</SheetTitle>
             <SheetDescription>
-              Note when <strong className="text-stone-900">{customerName}</strong>{' '}
+              Note when <strong className="text-black">{customerName}</strong>{' '}
               promised to pay so it appears on Today&apos;s checklist.
             </SheetDescription>
           </SheetHeader>
@@ -125,15 +125,15 @@ export function SetPromiseSheet({
           {errorMsg ? (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+              className="rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm font-medium text-black"
             >
               {errorMsg}
             </div>
           ) : null}
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-stone-700">
-              Promised Amount (₹) <span className="text-red-700">*</span>
+            <label className="block text-sm font-bold text-black">
+              Promised Amount (₹) <span aria-hidden="true">*</span>
             </label>
             <Input
               type="number"
@@ -148,8 +148,8 @@ export function SetPromiseSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-stone-700">
-              Promised Date <span className="text-red-700">*</span>
+            <label className="block text-sm font-bold text-black">
+              Promised Date <span aria-hidden="true">*</span>
             </label>
             <Input
               type="date"
@@ -161,7 +161,7 @@ export function SetPromiseSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-stone-700">
+            <label className="block text-sm font-bold text-black">
               Note (optional)
             </label>
             <Input

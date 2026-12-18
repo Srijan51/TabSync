@@ -1,21 +1,33 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), var(--font-noto-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), var(--font-noto-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-roboto-slab), var(--font-noto-bengali), ui-serif, Georgia, serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-buttercream: #fff6d2;
+  --color-marigold: #ffd801;
+  --color-ink-black: #000000;
+  --color-bone-white: #ffffff;
+  --color-char: #666664;
+  --color-oat: #cccbc7;
+  --color-fawn: #dcdce6;
 }
 
 :root {
-  --paper-canvas: #faf8f5;
-  --surface-card: #ffffff;
-  --ledger-border: #e5e0d8;
-  --primary-ink: #1c1917;
-  --secondary-ink: #57534e;
+  --color-buttercream: #fff6d2;
+  --color-marigold: #ffd801;
+  --color-ink-black: #000000;
+  --color-bone-white: #ffffff;
+  --color-char: #666664;
+  --color-oat: #cccbc7;
+  --color-fawn: #dcdce6;
 }
 
 html,
 body {
-  background-color: var(--paper-canvas);
-  color: var(--primary-ink);
+  background-color: #fff6d2;
+  color: #000000;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }

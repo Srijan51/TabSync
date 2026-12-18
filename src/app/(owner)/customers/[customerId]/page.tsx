@@ -262,17 +262,16 @@ export default function CustomerLedgerDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-36 w-full rounded-xl" />
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
+        <Skeleton className="h-44 w-full" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Skeleton className="h-12 w-full rounded-full" />
+          <Skeleton className="h-12 w-full rounded-full" />
+          <Skeleton className="h-12 w-full rounded-full" />
         </div>
-        <div className="space-y-2">
-          <Skeleton className="h-20 w-full rounded-xl" />
-          <Skeleton className="h-20 w-full rounded-xl" />
-          <Skeleton className="h-20 w-full rounded-xl" />
-          <Skeleton className="h-20 w-full rounded-xl" />
+        <div className="space-y-3">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
         </div>
       </div>
     );
@@ -280,9 +279,11 @@ export default function CustomerLedgerDetailPage() {
 
   if (errorState?.status === 404) {
     return (
-      <div className="space-y-4 rounded-xl border border-[#E5E0D8] bg-white p-6 text-center shadow-sm">
-        <h1 className="text-xl font-bold text-stone-900">Customer not found</h1>
-        <p className="text-sm text-stone-600">
+      <div className="space-y-4 rounded-[20px] border border-black bg-white p-8 text-center">
+        <h1 className="font-display text-2xl font-extrabold text-black">
+          Customer not found
+        </h1>
+        <p className="text-sm text-[#666664]">
           This customer link may be incorrect or no longer exists.
         </p>
         <Button asChild variant="outline" className="w-full sm:w-auto">
@@ -308,11 +309,11 @@ export default function CustomerLedgerDetailPage() {
     visibleOrders.length > 0 || payments.length > 0 || promises.length > 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
         <Link
           href="/customers"
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-blue-900"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-black bg-white px-4 text-sm font-bold text-black hover:bg-[#ffd801]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Customer Khata</span>
@@ -320,34 +321,34 @@ export default function CustomerLedgerDetailPage() {
       </div>
 
       {/* Physical Khata Header */}
-      <section className="space-y-4 rounded-2xl border border-[#E5E0D8] bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight text-stone-900">
+      <section className="space-y-5 rounded-[20px] border-[1.5px] border-black bg-white p-6 sm:p-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
                 {customer.name}
               </h1>
-              <Badge variant="neutral" className="uppercase">
+              <Badge variant="default" className="uppercase">
                 {customer.preferredLanguage}
               </Badge>
             </div>
-            <p className="text-sm text-stone-600 tabular-nums">
+            <p className="font-mono text-sm text-[#666664] tabular-nums">
               {customer.phone}
             </p>
             {customer.quickNote ? (
-              <p className="pt-1 text-sm text-stone-700">{customer.quickNote}</p>
+              <p className="pt-1 text-sm text-black">{customer.quickNote}</p>
             ) : null}
           </div>
 
           <div className="flex flex-col items-start sm:items-end">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#666664]">
               Current Balance
             </span>
             <MoneyDisplay paise={customer.balancePaise} size="hero" />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D8] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#cccbc7] pt-4">
           <CopyMagicLinkButton
             url={customer.magicLinkUrl}
             label="Copy Customer Magic Link"
@@ -359,8 +360,8 @@ export default function CustomerLedgerDetailPage() {
           />
         </div>
 
-        {/* 3 Quick Action Buttons */}
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        {/* 3 Quick Action Pills */}
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <Button
             type="button"
             onClick={() => setPaymentOpen(true)}
@@ -399,8 +400,8 @@ export default function CustomerLedgerDetailPage() {
       {/* Progressive Two-Column Layout on Desktop */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Owner Shorthand Entry */}
-        <section className="space-y-2 lg:col-span-5">
-          <h2 className="text-base font-semibold uppercase tracking-wide text-stone-600">
+        <section className="space-y-3 lg:col-span-5">
+          <h2 className="font-display text-lg font-extrabold text-black">
             Log Phone / Walk-In Order
           </h2>
           <ShorthandOrderComposer
@@ -419,13 +420,13 @@ export default function CustomerLedgerDetailPage() {
 
         {/* Chronological Khata History Tabs */}
         <section className="space-y-3 lg:col-span-7">
-          <h2 className="text-base font-semibold uppercase tracking-wide text-stone-600">
+          <h2 className="font-display text-lg font-extrabold text-black">
             Khata History
           </h2>
 
           {!hasAnyActivity && ledger.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#E5E0D8] bg-white p-6 text-center text-stone-600">
-              <p className="text-base font-semibold text-stone-800">
+            <div className="rounded-[20px] border border-dashed border-black bg-white p-8 text-center text-[#666664]">
+              <p className="font-display text-base font-bold text-black">
                 No entries yet.
               </p>
               <p className="mt-1 text-sm">
@@ -451,17 +452,17 @@ export default function CustomerLedgerDetailPage() {
 
               <TabsContent value="orders" className="space-y-3">
                 {visibleOrders.length === 0 ? (
-                  <div className="rounded-xl border border-[#E5E0D8] bg-white p-5 text-center text-sm text-stone-600">
+                  <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-sm text-[#666664]">
                     No orders yet. Type an order above or share their Magic Link.
                   </div>
                 ) : (
                   visibleOrders.map((order) => (
                     <div
                       key={order.id}
-                      className="space-y-3 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm"
+                      className="space-y-3 rounded-[20px] border border-[#cccbc7] bg-white p-5"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge
                               variant={
@@ -480,11 +481,11 @@ export default function CustomerLedgerDetailPage() {
                                 <span>From memory</span>
                               </Badge>
                             ) : null}
-                            <span className="text-xs text-stone-500">
+                            <span className="text-xs text-[#666664]">
                               {formatShortDateTime(order.createdAt)}
                             </span>
                           </div>
-                          <p className="text-sm italic text-stone-600">
+                          <p className="text-sm italic text-[#666664]">
                             &ldquo;{order.rawInputText}&rdquo;
                           </p>
                         </div>
@@ -496,7 +497,7 @@ export default function CustomerLedgerDetailPage() {
                         />
                       </div>
 
-                      <ul className="space-y-1 border-t border-[#E5E0D8] pt-2 text-sm text-stone-800">
+                      <ul className="space-y-1.5 border-t border-[#cccbc7] pt-3 text-sm text-black">
                         {order.items.map((item) => (
                           <li
                             key={item.id}
@@ -505,7 +506,7 @@ export default function CustomerLedgerDetailPage() {
                             <span>
                               {item.quantity} {item.unit} {item.itemName}
                             </span>
-                            <span className="tabular-nums text-stone-600">
+                            <span className="font-mono tabular-nums text-[#666664]">
                               {formatPaiseToRupees(item.lineTotalPaise)}
                             </span>
                           </li>
@@ -513,14 +514,14 @@ export default function CustomerLedgerDetailPage() {
                       </ul>
 
                       {order.status === 'cancelled' && order.cancellationReason ? (
-                        <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-800">
+                        <p className="rounded-[12px] border border-black bg-[#fff6d2] px-3 py-2 text-xs font-bold text-black">
                           Cancelled: {order.cancellationReason}
                         </p>
                       ) : null}
 
                       {(order.status === 'confirmed' ||
                         order.status === 'delivered') ? (
-                        <div className="flex flex-wrap gap-2 border-t border-[#E5E0D8] pt-3">
+                        <div className="flex flex-wrap gap-2 border-t border-[#cccbc7] pt-3">
                           {order.status === 'confirmed' ? (
                             <Button
                               type="button"
@@ -547,10 +548,9 @@ export default function CustomerLedgerDetailPage() {
                           </Button>
                           <Button
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             size="sm"
                             onClick={() => setCancelOrderTarget(order)}
-                            className="text-red-700 hover:bg-red-50"
                           >
                             <XCircle className="h-4 w-4" aria-hidden="true" />
                             <span>Cancel</span>
@@ -564,14 +564,14 @@ export default function CustomerLedgerDetailPage() {
 
               <TabsContent value="payments" className="space-y-3">
                 {payments.length === 0 ? (
-                  <div className="rounded-xl border border-[#E5E0D8] bg-white p-5 text-center text-sm text-stone-600">
+                  <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-sm text-[#666664]">
                     No payments recorded yet.
                   </div>
                 ) : (
                   payments.map((payment) => (
                     <div
                       key={payment.id}
-                      className="flex flex-col gap-2 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2.5 rounded-[20px] border border-[#cccbc7] bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -580,15 +580,15 @@ export default function CustomerLedgerDetailPage() {
                               ? 'Undone'
                               : payment.method.toUpperCase()}
                           </Badge>
-                          <span className="text-xs text-stone-500">
+                          <span className="text-xs text-[#666664]">
                             {formatShortDateTime(payment.recordedAt)}
                           </span>
                         </div>
                         {payment.note ? (
-                          <p className="text-sm text-stone-700">{payment.note}</p>
+                          <p className="text-sm text-black">{payment.note}</p>
                         ) : null}
                         {payment.isUndone && payment.undoneReason ? (
-                          <p className="text-xs text-red-700">
+                          <p className="text-xs font-bold text-black">
                             Reason: {payment.undoneReason}
                           </p>
                         ) : null}
@@ -608,7 +608,6 @@ export default function CustomerLedgerDetailPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => setUndoPaymentTarget(payment)}
-                            className="text-red-700 hover:bg-red-50"
                           >
                             <RotateCcw className="h-4 w-4" aria-hidden="true" />
                             <span>Undo</span>
@@ -622,14 +621,14 @@ export default function CustomerLedgerDetailPage() {
 
               <TabsContent value="promises" className="space-y-3">
                 {promises.length === 0 ? (
-                  <div className="rounded-xl border border-[#E5E0D8] bg-white p-5 text-center text-sm text-stone-600">
+                  <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-sm text-[#666664]">
                     No payment promises set yet.
                   </div>
                 ) : (
                   promises.map((promise) => (
                     <div
                       key={promise.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm"
+                      className="flex items-center justify-between gap-3 rounded-[20px] border border-[#cccbc7] bg-white p-5"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -644,12 +643,12 @@ export default function CustomerLedgerDetailPage() {
                           >
                             {promise.status}
                           </Badge>
-                          <span className="text-sm font-semibold text-stone-900 tabular-nums">
+                          <span className="font-mono text-sm font-bold text-black tabular-nums">
                             Due {promise.promisedDate}
                           </span>
                         </div>
                         {promise.note ? (
-                          <p className="text-sm text-stone-600">{promise.note}</p>
+                          <p className="text-sm text-[#666664]">{promise.note}</p>
                         ) : null}
                       </div>
                       <MoneyDisplay
@@ -665,32 +664,34 @@ export default function CustomerLedgerDetailPage() {
 
               <TabsContent value="ledger" className="space-y-2">
                 {ledger.length === 0 ? (
-                  <div className="rounded-xl border border-[#E5E0D8] bg-white p-5 text-center text-sm text-stone-600">
+                  <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-sm text-[#666664]">
                     No ledger entries yet.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#E5E0D8] rounded-xl border border-[#E5E0D8] bg-white shadow-sm">
+                  <div className="divide-y divide-[#cccbc7] rounded-[20px] border border-black bg-white">
                     {ledger.map((entry) => {
                       const isDebit = entry.deltaPaise > 0;
                       return (
                         <div
                           key={entry.id}
-                          className="flex items-start justify-between gap-3 p-3.5"
+                          className="flex items-start justify-between gap-3 p-4"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-stone-900">
+                            <p className="text-sm font-bold text-black">
                               {LEDGER_LABELS[entry.entryType]}
                             </p>
                             {entry.note ? (
-                              <p className="text-xs text-stone-600">{entry.note}</p>
+                              <p className="text-xs text-[#666664]">{entry.note}</p>
                             ) : null}
-                            <p className="mt-0.5 text-xs text-stone-400">
+                            <p className="mt-0.5 text-xs text-[#666664]">
                               {formatShortDateTime(entry.createdAt)}
                             </p>
                           </div>
                           <span
-                            className={`text-base font-bold tabular-nums ${
-                              isDebit ? 'text-red-700' : 'text-emerald-700'
+                            className={`rounded-full border px-3 py-1 font-mono text-sm font-medium tabular-nums ${
+                              isDebit
+                                ? 'border-black bg-black text-white'
+                                : 'border-black bg-[#ffd801] text-black'
                             }`}
                           >
                             {isDebit ? '+' : '-'}

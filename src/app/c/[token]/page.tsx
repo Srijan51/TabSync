@@ -168,12 +168,12 @@ export default function CustomerMagicLinkPage() {
 
   if (isLoading) {
     return (
-      <main className="mx-auto w-full max-w-lg space-y-4 px-4 pb-12 pt-4 sm:px-6 md:max-w-3xl lg:max-w-5xl">
-        <Skeleton className="h-24 w-full rounded-2xl" />
-        <Skeleton className="h-48 w-full rounded-xl" />
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <Skeleton className="h-28 w-full rounded-xl" />
-          <Skeleton className="h-28 w-full rounded-xl" />
+      <main className="mx-auto w-full max-w-lg space-y-5 px-4 pb-12 pt-6 sm:px-6 md:max-w-3xl lg:max-w-[1200px]">
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-52 w-full" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Skeleton className="h-32 w-full" />
+          <Skeleton className="h-32 w-full" />
         </div>
       </main>
     );
@@ -182,14 +182,14 @@ export default function CustomerMagicLinkPage() {
   if (errorState?.status === 404) {
     return (
       <main className="mx-auto flex min-h-[calc(100dvh-40px)] max-w-lg flex-col justify-center px-4 py-10">
-        <div className="space-y-3 rounded-2xl border border-[#E5E0D8] bg-white p-6 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
+        <div className="space-y-4 rounded-[20px] border-[1.5px] border-black bg-white p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-black bg-[#ffd801] text-black">
             <Link2Off className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-xl font-bold text-stone-900">
+          <h1 className="font-display text-2xl font-extrabold text-black">
             Shop Link Not Found
           </h1>
-          <p className="text-base leading-relaxed text-stone-600">
+          <p className="text-base leading-relaxed text-[#666664]">
             This shop link is invalid or expired. Please ask your shopkeeper for your link.
           </p>
         </div>
@@ -199,7 +199,7 @@ export default function CustomerMagicLinkPage() {
 
   if (errorState || !profile) {
     return (
-      <main className="mx-auto w-full max-w-lg px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-lg px-4 py-8 sm:px-6">
         <SafeErrorCard
           message={errorState?.message ?? 'Could not load your shop link.'}
           requestId={errorState?.requestId}
@@ -210,26 +210,26 @@ export default function CustomerMagicLinkPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-lg space-y-5 px-4 pb-12 pt-4 sm:px-6 md:max-w-3xl lg:max-w-5xl">
+    <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-12 pt-6 sm:px-6 md:max-w-3xl lg:max-w-[1200px]">
       {/* Top Greeting & Balance Card */}
-      <header className="space-y-3 rounded-2xl border border-[#E5E0D8] bg-white p-5 shadow-sm">
+      <header className="space-y-3 rounded-[20px] border-[1.5px] border-black bg-white p-6 sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-900 text-white">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-black bg-[#ffd801] text-black">
               <Store className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#666664]">
                 {profile.shopName}
               </p>
-              <h1 className="text-xl font-bold text-stone-900 sm:text-2xl">
+              <h1 className="font-display text-2xl font-extrabold text-black sm:text-3xl">
                 Namaste, {profile.customerName}
               </h1>
             </div>
           </div>
 
           <div className="flex flex-col items-start sm:items-end">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#666664]">
               Your Khata Balance
             </span>
             <MoneyDisplay paise={profile.balancePaise} size="hero" />
@@ -245,8 +245,8 @@ export default function CustomerMagicLinkPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Order Composer */}
-        <section className="space-y-2 lg:col-span-6">
-          <h2 className="text-base font-semibold uppercase tracking-wide text-stone-600">
+        <section className="space-y-3 lg:col-span-6">
+          <h2 className="font-display text-lg font-extrabold text-black">
             Place a New Order
           </h2>
           <ShorthandOrderComposer
@@ -267,18 +267,18 @@ export default function CustomerMagicLinkPage() {
         {/* Recent Orders */}
         <section className="space-y-3 lg:col-span-6">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="h-4 w-4 text-blue-900" aria-hidden="true" />
-            <h2 className="text-base font-semibold uppercase tracking-wide text-stone-600">
+            <ShoppingBag className="h-5 w-5 text-black" aria-hidden="true" />
+            <h2 className="font-display text-lg font-extrabold text-black">
               Your Recent Orders
             </h2>
           </div>
 
           {profile.recentOrders.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#E5E0D8] bg-white p-6 text-center shadow-sm">
-              <p className="text-base font-semibold text-stone-800">
+            <div className="rounded-[20px] border border-dashed border-black bg-white p-8 text-center">
+              <p className="font-display text-base font-bold text-black">
                 Welcome! Type what you need in English, বাংলা, or Banglish.
               </p>
-              <p className="mt-1 text-sm text-stone-600">
+              <p className="mt-1 text-sm text-[#666664]">
                 Tap any example chip or write your items and confirm when ready.
               </p>
             </div>
@@ -287,7 +287,7 @@ export default function CustomerMagicLinkPage() {
               {profile.recentOrders.map((order) => (
                 <div
                   key={order.id}
-                  className="space-y-2.5 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm"
+                  className="space-y-3 rounded-[20px] border border-[#cccbc7] bg-white p-5"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -303,11 +303,11 @@ export default function CustomerMagicLinkPage() {
                         >
                           {order.status}
                         </Badge>
-                        <span className="text-xs text-stone-500">
+                        <span className="text-xs text-[#666664]">
                           {formatOrderDate(order.createdAt)}
                         </span>
                       </div>
-                      <p className="text-sm italic text-stone-600">
+                      <p className="text-sm italic text-[#666664]">
                         &ldquo;{order.rawInputText}&rdquo;
                       </p>
                     </div>
@@ -319,7 +319,7 @@ export default function CustomerMagicLinkPage() {
                     />
                   </div>
 
-                  <ul className="space-y-1 border-t border-[#E5E0D8] pt-2 text-sm text-stone-800">
+                  <ul className="space-y-1 border-t border-[#cccbc7] pt-3 text-sm text-black">
                     {order.items.map((item) => (
                       <li
                         key={item.id}
@@ -328,7 +328,7 @@ export default function CustomerMagicLinkPage() {
                         <span>
                           {item.quantity} {item.unit} {item.itemName}
                         </span>
-                        <span className="tabular-nums text-stone-600">
+                        <span className="font-mono tabular-nums text-[#666664]">
                           {formatPaiseToRupees(item.lineTotalPaise)}
                         </span>
                       </li>
@@ -342,15 +342,16 @@ export default function CustomerMagicLinkPage() {
       </div>
 
       {/* Privacy Footer: Forget Me */}
-      <footer className="border-t border-[#E5E0D8] pt-4 text-center">
-        <p className="text-sm text-stone-600">
+      <footer className="border-t border-black pt-6 text-center">
+        <p className="text-sm text-[#666664]">
           Your shopping preferences are private to your link.
         </p>
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
+          size="sm"
           onClick={() => setForgetOpen(true)}
-          className="mt-2 text-red-700 hover:bg-red-50 hover:text-red-800"
+          className="mt-3"
         >
           <Eraser className="h-4 w-4" aria-hidden="true" />
           <span>Forget me</span>

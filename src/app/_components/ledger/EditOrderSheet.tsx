@@ -193,7 +193,7 @@ export function EditOrderSheet({
           {errorMsg ? (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+              className="rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm font-medium text-black"
             >
               {errorMsg}
             </div>
@@ -203,7 +203,7 @@ export function EditOrderSheet({
             {rows.map((row) => (
               <div
                 key={row.key}
-                className="space-y-2 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5] p-3"
+                className="space-y-2.5 rounded-[16px] border border-[#cccbc7] bg-[#fff6d2]/60 p-3.5"
               >
                 <div className="flex items-center gap-2">
                   <Input
@@ -215,19 +215,18 @@ export function EditOrderSheet({
                   />
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
                     aria-label="Remove item"
                     disabled={isSubmitting}
                     onClick={() => removeRow(row.key)}
-                    className="text-red-700 hover:bg-red-50"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center rounded-lg border border-[#E5E0D8] bg-white">
+                  <div className="flex items-center rounded-full border-[1.5px] border-black bg-white">
                     <button
                       type="button"
                       aria-label="Decrease quantity"
@@ -237,11 +236,11 @@ export function EditOrderSheet({
                           quantity: Math.max(0.5, Number((row.quantity - 0.5).toFixed(3))),
                         })
                       }
-                      className="flex min-h-[48px] min-w-[48px] items-center justify-center text-stone-700 disabled:opacity-40"
+                      className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-l-full text-black disabled:opacity-40"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="min-w-[56px] text-center text-base font-semibold tabular-nums">
+                    <span className="min-w-[64px] text-center font-mono text-base font-medium tabular-nums">
                       {row.quantity} {row.unit}
                     </span>
                     <button
@@ -253,14 +252,14 @@ export function EditOrderSheet({
                           quantity: Number((row.quantity + 0.5).toFixed(3)),
                         })
                       }
-                      className="flex min-h-[48px] min-w-[48px] items-center justify-center text-stone-700"
+                      className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-full text-black"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div className="flex flex-1 items-center gap-1.5">
-                    <span className="text-sm font-semibold text-stone-600">₹</span>
+                    <span className="font-mono text-sm font-bold text-black">₹</span>
                     <Input
                       type="number"
                       step="0.01"
@@ -288,14 +287,14 @@ export function EditOrderSheet({
             </Button>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-[#E5E0D8] bg-stone-50 px-3.5 py-2.5">
-            <span className="text-sm font-semibold text-stone-700">New Order Total</span>
+          <div className="flex items-center justify-between rounded-[16px] border border-black bg-[#fff6d2] px-4 py-3">
+            <span className="text-sm font-bold text-black">New Order Total</span>
             <MoneyDisplay paise={computedTotalPaise} mode="neutral" size="md" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-stone-700">
-              Reason for Edit <span className="text-red-700">*</span>
+            <label className="block text-sm font-bold text-black">
+              Reason for Edit <span aria-hidden="true">*</span>
             </label>
             <Input
               value={reason}

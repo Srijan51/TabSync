@@ -166,14 +166,18 @@ export function InlineDraftReceiptCard({
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D8] pb-3">
+    <div className="space-y-4 rounded-[20px] border-[1.5px] border-black bg-white p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-3">
         <div>
-          <h3 className="text-base font-bold text-stone-900">Draft Receipt</h3>
-          <p className="text-sm text-stone-600">Review items and prices before confirming.</p>
+          <h3 className="font-display text-lg font-extrabold text-black">
+            Draft Receipt
+          </h3>
+          <p className="text-sm text-[#666664]">
+            Review items and prices before confirming.
+          </p>
         </div>
         {draft.draftedFromMemory ? (
-          <Badge variant="warning">
+          <Badge variant="advance">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Drafted from memory, please check</span>
           </Badge>
@@ -185,33 +189,35 @@ export function InlineDraftReceiptCard({
       {errorMsg ? (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+          className="rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm font-medium text-black"
         >
           {errorMsg}
         </div>
       ) : null}
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#E5E0D8] bg-[#FAF8F5] p-4 text-center">
-          <p className="text-base font-semibold text-stone-800">No items drafted yet</p>
-          <p className="mt-1 text-sm text-stone-600">
+        <div className="rounded-[16px] border-[1.5px] border-dashed border-[#cccbc7] bg-[#fff6d2]/60 p-5 text-center">
+          <p className="font-display text-base font-bold text-black">
+            No items drafted yet
+          </p>
+          <p className="mt-1 text-sm text-[#666664]">
             Type specific items and quantities above (e.g., &ldquo;2 kg atta, 1L mustard oil&rdquo;) and tap Draft Order.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-[#E5E0D8]">
+        <div className="divide-y divide-[#cccbc7]">
           {items.map((item) => (
-            <div key={item.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
+            <div key={item.id} className="space-y-2.5 py-3.5 first:pt-0 last:pb-0">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <p className="text-base font-semibold text-stone-900">
+                  <p className="text-base font-bold text-black">
                     {item.itemName}
                   </p>
                   {item.ambiguityNote ? (
-                    <p className="text-xs text-amber-800">{item.ambiguityNote}</p>
+                    <p className="text-xs text-[#666664]">{item.ambiguityNote}</p>
                   ) : null}
                   {!item.isUnpriced ? (
-                    <p className="text-sm text-stone-600 tabular-nums">
+                    <p className="font-mono text-sm text-[#666664] tabular-nums">
                       {formatPaiseToRupees(item.unitPricePaise)} / {item.unit}
                     </p>
                   ) : null}
@@ -229,7 +235,7 @@ export function InlineDraftReceiptCard({
                     aria-label={`Remove ${item.itemName}`}
                     disabled={isConfirming}
                     onClick={() => removeItem(item.id)}
-                    className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-lg text-stone-500 hover:bg-red-50 hover:text-red-700"
+                    className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-transparent text-black hover:border-black hover:bg-[#fff6d2]"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -237,17 +243,17 @@ export function InlineDraftReceiptCard({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center rounded-lg border border-[#E5E0D8] bg-[#FAF8F5]">
+                <div className="inline-flex items-center rounded-full border-[1.5px] border-black bg-[#fff6d2]">
                   <button
                     type="button"
                     aria-label={`Decrease ${item.itemName}`}
                     disabled={isConfirming || item.quantity <= 0.5}
                     onClick={() => updateItemQty(item.id, -0.5)}
-                    className="flex min-h-[48px] min-w-[48px] items-center justify-center text-stone-700 disabled:opacity-40"
+                    className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-l-full text-black disabled:opacity-40"
                   >
                     <Minus className="h-4 w-4" />
                   </button>
-                  <span className="min-w-[72px] text-center text-base font-semibold tabular-nums">
+                  <span className="min-w-[72px] text-center font-mono text-base font-medium tabular-nums">
                     {item.quantity} {item.unit}
                   </span>
                   <button
@@ -255,7 +261,7 @@ export function InlineDraftReceiptCard({
                     aria-label={`Increase ${item.itemName}`}
                     disabled={isConfirming}
                     onClick={() => updateItemQty(item.id, 0.5)}
-                    className="flex min-h-[48px] min-w-[48px] items-center justify-center text-stone-700"
+                    className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-full text-black"
                   >
                     <Plus className="h-4 w-4" />
                   </button>
@@ -263,7 +269,7 @@ export function InlineDraftReceiptCard({
 
                 {item.isUnpriced ? (
                   <div className="flex flex-1 items-center gap-1.5">
-                    <span className="text-sm font-semibold text-amber-800 whitespace-nowrap">
+                    <span className="font-mono text-sm font-bold text-black whitespace-nowrap">
                       ₹ / {item.unit}:
                     </span>
                     <Input
@@ -274,7 +280,7 @@ export function InlineDraftReceiptCard({
                       onChange={(e) => updateUnpricedValue(item.id, e.target.value)}
                       placeholder="Enter ₹"
                       disabled={isConfirming}
-                      className="border-amber-300 bg-amber-50/50"
+                      className="border-black bg-[#fff6d2]/60"
                     />
                   </div>
                 ) : null}
@@ -284,22 +290,22 @@ export function InlineDraftReceiptCard({
         </div>
       )}
 
-      <div className="space-y-1.5 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5] p-3.5">
+      <div className="space-y-2 rounded-[16px] border border-black bg-[#fff6d2] p-4">
         <div className="flex items-center justify-between text-base">
-          <span className="font-semibold text-stone-700">Order Total</span>
+          <span className="font-bold text-black">Order Total</span>
           <MoneyDisplay paise={orderTotalPaise} mode="neutral" size="md" />
         </div>
         <div className="flex items-center justify-between text-sm">
-          <span className="text-stone-600">Current Balance</span>
+          <span className="text-[#666664]">Current Balance</span>
           <MoneyDisplay paise={draft.currentBalancePaise} size="sm" />
         </div>
-        <div className="flex items-center justify-between border-t border-[#E5E0D8] pt-2 text-base">
-          <span className="font-semibold text-stone-900">After This Order</span>
+        <div className="flex items-center justify-between border-t border-black pt-2.5 text-base">
+          <span className="font-bold text-black">After This Order</span>
           <MoneyDisplay paise={projectedBalancePaise} size="md" />
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2.5 sm:flex-row">
         <Button
           type="button"
           variant="outline"

@@ -4,23 +4,25 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from './utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#fff6d2] disabled:pointer-events-none disabled:opacity-45 cursor-pointer select-none',
   {
     variants: {
       variant: {
-        default: 'bg-blue-900 text-white hover:bg-blue-800 active:bg-blue-950',
-        destructive: 'bg-red-700 text-white hover:bg-red-800 active:bg-red-900',
+        default:
+          'border-[1.5px] border-black bg-[#ffd801] text-black hover:bg-[#f2cc00] active:bg-[#e6c200]',
+        destructive:
+          'border-[1.5px] border-black bg-black text-white hover:bg-black/85 active:bg-black/75',
         outline:
-          'border border-[#E5E0D8] bg-white text-stone-900 hover:bg-stone-50 active:bg-stone-100',
+          'border-[1.5px] border-black bg-transparent text-black hover:bg-black/5 active:bg-black/10',
         secondary:
-          'bg-stone-100 text-stone-900 hover:bg-stone-200 active:bg-stone-300',
-        ghost: 'text-stone-700 hover:bg-stone-100 hover:text-stone-900',
+          'border-[1.5px] border-black bg-black text-white hover:bg-black/85 active:bg-black/75',
+        ghost: 'text-black hover:bg-black/5 active:bg-black/10',
       },
       size: {
-        default: 'min-h-[48px] px-4 py-2.5',
-        sm: 'min-h-[44px] px-3 py-2 text-sm',
-        lg: 'min-h-[52px] px-6 py-3 text-base',
-        icon: 'min-h-[48px] min-w-[48px] p-2',
+        default: 'min-h-[48px] px-7 py-3',
+        sm: 'min-h-[44px] px-5 py-2 text-sm',
+        lg: 'min-h-[54px] px-8 py-3.5 text-base',
+        icon: 'min-h-[48px] min-w-[48px] p-2.5',
       },
     },
     defaultVariants: {

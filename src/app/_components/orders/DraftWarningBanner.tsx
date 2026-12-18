@@ -18,21 +18,17 @@ export function DraftWarningBanner({
           <div
             key={`${warning.code}-${idx}`}
             role="status"
-            className={`flex items-start gap-2.5 rounded-lg border p-3 text-sm ${
-              isFirstTime
-                ? 'border-sky-200 bg-sky-50 text-sky-900'
-                : 'border-amber-200 bg-amber-50 text-amber-900'
-            }`}
+            className="flex items-start gap-2.5 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm text-black"
           >
             {isFirstTime ? (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-black" aria-hidden="true" />
             ) : (
               <AlertTriangle
-                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                className="mt-0.5 h-4 w-4 shrink-0 text-black"
                 aria-hidden="true"
               />
             )}
-            <p className="leading-snug font-medium">{warning.message}</p>
+            <p className="font-medium leading-snug">{warning.message}</p>
           </div>
         );
       })}

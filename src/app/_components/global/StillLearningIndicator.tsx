@@ -39,7 +39,6 @@ export function StillLearningIndicator({
     return () => clearInterval(interval);
   }, [memoryLearningUntil]);
 
-  // Read nowTick so compiler keeps interval re-evaluation active
   void nowTick;
   const secondsLeft = calcSecondsLeft(memoryLearningUntil);
 

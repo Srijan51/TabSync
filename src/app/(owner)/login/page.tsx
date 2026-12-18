@@ -54,17 +54,17 @@ export default function OwnerLoginPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-[calc(100dvh-32px)] max-w-lg flex-col justify-center px-4 py-8">
-      <div className="rounded-2xl border border-[#E5E0D8] bg-white p-6 shadow-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-900 text-white">
+    <main className="mx-auto flex min-h-[calc(100dvh-32px)] max-w-lg flex-col justify-center px-4 py-10">
+      <div className="rounded-[20px] border-[1.5px] border-black bg-white p-8">
+        <div className="mb-7 flex items-center gap-3.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-black bg-[#ffd801] text-black">
             <BookOpenCheck className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-stone-900">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-black">
               TabSync Digital Khata
             </h1>
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-[#666664]">
               Sign in to manage today&apos;s orders and dues
             </p>
           </div>
@@ -73,12 +73,12 @@ export default function OwnerLoginPage() {
         {errorState ? (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3.5 text-red-900"
+            className="mb-5 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-black"
           >
-            <p className="text-sm font-semibold">{errorState.message}</p>
+            <p className="text-sm font-bold">{errorState.message}</p>
             {errorState.requestId ? (
-              <p className="mt-1 font-mono text-xs text-red-700">
-                Request ID: {errorState.requestId}
+              <p className="mt-1 font-mono text-xs text-[#666664]">
+                Ref: {errorState.requestId}
               </p>
             ) : null}
           </div>
@@ -88,7 +88,7 @@ export default function OwnerLoginPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="owner-email"
-              className="block text-sm font-semibold text-stone-700"
+              className="block text-sm font-bold text-black"
             >
               Shop Email
             </label>
@@ -107,7 +107,7 @@ export default function OwnerLoginPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="owner-password"
-              className="block text-sm font-semibold text-stone-700"
+              className="block text-sm font-bold text-black"
             >
               Password
             </label>
@@ -129,7 +129,7 @@ export default function OwnerLoginPage() {
                 aria-pressed={showPassword}
                 disabled={isSubmitting}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-0 flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-lg text-stone-500 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 disabled:opacity-50"
+                className="absolute right-0 flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-[16px] text-[#666664] hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black disabled:opacity-50"
               >
                 {showPassword ? (
                   <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -143,7 +143,7 @@ export default function OwnerLoginPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full"
+            className="mt-2 w-full"
           >
             {isSubmitting ? (
               <>

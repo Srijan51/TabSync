@@ -46,14 +46,14 @@ export function MoneyDisplay({
 
   const sizeClass =
     size === 'hero'
-      ? 'text-3xl font-bold tracking-tight tabular-nums'
+      ? 'font-mono text-3xl font-medium tracking-tight tabular-nums sm:text-4xl'
       : size === 'sm'
-        ? 'text-sm font-semibold tabular-nums'
-        : 'text-lg font-bold tabular-nums';
+        ? 'font-mono text-sm font-medium tabular-nums'
+        : 'font-mono text-lg font-medium tabular-nums';
 
   if (mode === 'neutral') {
     return (
-      <span className={cn(sizeClass, 'text-stone-900', className)}>
+      <span className={cn(sizeClass, 'text-black', className)}>
         {formatted}
       </span>
     );
@@ -61,20 +61,20 @@ export function MoneyDisplay({
 
   const isDue = paise > 0;
   const isAdvance = paise < 0;
-
-  const colorClass = isDue
-    ? 'text-red-700'
-    : isAdvance
-      ? 'text-emerald-700'
-      : 'text-stone-600';
-
-  const statusText = isDue ? 'Due' : isAdvance ? 'Advance' : 'Settled';
+  const statusText = isDue ? 'DUE' : isAdvance ? 'ADVANCE' : 'SETTLED';
 
   return (
-    <span className={cn('inline-flex items-baseline gap-1.5', colorClass, className)}>
+    <span className={cn('inline-flex items-center gap-2 text-black', className)}>
       <span className={sizeClass}>{formatted}</span>
       {showLabel ? (
-        <span className="text-xs font-semibold uppercase tracking-wide">
+        <span
+          className={cn(
+            'rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider',
+            isDue && 'border-black bg-black text-white',
+            isAdvance && 'border-black bg-[#ffd801] text-black',
+            !isDue && !isAdvance && 'border-[#cccbc7] bg-[#fff6d2] text-[#666664]',
+          )}
+        >
           {statusText}
         </span>
       ) : null}

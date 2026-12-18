@@ -96,22 +96,22 @@ export function CorrectMemorySheet({
             <SheetTitle>Correct Memory</SheetTitle>
             <SheetDescription>
               Update what TabSync remembers for{' '}
-              <strong className="text-stone-900">{customerName}</strong> so future order drafts stay accurate.
+              <strong className="text-black">{customerName}</strong> so future order drafts stay accurate.
             </SheetDescription>
           </SheetHeader>
 
           {errorMsg ? (
             <div
               role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-800"
+              className="rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3 text-sm font-medium text-black"
             >
               {errorMsg}
             </div>
           ) : null}
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-semibold text-stone-700">
-              Correction or Updated Habit <span className="text-red-700">*</span>
+            <label className="block text-sm font-bold text-black">
+              Correction or Updated Habit <span aria-hidden="true">*</span>
             </label>
             <textarea
               rows={4}
@@ -119,7 +119,7 @@ export function CorrectMemorySheet({
               onChange={(e) => setCorrectionText(e.target.value)}
               disabled={isSubmitting}
               placeholder="e.g., Switched from 5kg Miniket rice to 2kg Aashirvaad atta; usually pays on the 10th now."
-              className="w-full rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] p-3.5 text-base leading-relaxed text-stone-900 placeholder:text-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900"
+              className="w-full rounded-[16px] border-[1.5px] border-[#cccbc7] bg-white p-4 text-base leading-relaxed text-black placeholder:text-[#666664] focus-visible:border-black focus-visible:outline-none"
               required
             />
           </div>

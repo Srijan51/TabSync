@@ -217,13 +217,13 @@ export default function MemoryInspectorPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 border-b border-black pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
             What TabSync Remembers
           </h1>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-[#666664]">
             Each regular has strictly isolated memory inside Geniffy.
           </p>
         </div>
@@ -239,7 +239,7 @@ export default function MemoryInspectorPage() {
               setIsLoading(true);
               setSelectedCustomerId(e.target.value);
             }}
-            className="min-h-[48px] w-full rounded-lg border border-[#E5E0D8] bg-white px-3.5 text-base font-medium text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900"
+            className="min-h-[48px] w-full rounded-[16px] border-[1.5px] border-[#cccbc7] bg-white px-4 text-base font-medium text-black focus-visible:border-black focus-visible:outline-none"
           >
             <option value="">All Regular Customers</option>
             {customerOptions.map((c) => (
@@ -253,13 +253,11 @@ export default function MemoryInspectorPage() {
 
       {/* MemorySyncStatusCard */}
       {data ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-[20px] border border-black bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                data.memoryOnline
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-amber-50 text-amber-700'
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black ${
+                data.memoryOnline ? 'bg-[#ffd801] text-black' : 'bg-[#fff6d2] text-black'
               }`}
             >
               {data.memoryOnline ? (
@@ -269,17 +267,11 @@ export default function MemoryInspectorPage() {
               )}
             </div>
             <div>
-              <p className="text-base font-semibold text-stone-900">
+              <p className="font-display text-base font-extrabold text-black">
                 Geniffy Memory:{' '}
-                <span
-                  className={
-                    data.memoryOnline ? 'text-emerald-700' : 'text-amber-800'
-                  }
-                >
-                  {data.memoryOnline ? 'Online' : 'Offline Fallback'}
-                </span>
+                <span>{data.memoryOnline ? 'Online' : 'Offline Fallback'}</span>
               </p>
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-[#666664]">
                 {data.pendingSyncCount === 0
                   ? 'All customer updates are synced.'
                   : `${data.pendingSyncCount} ${data.pendingSyncCount === 1 ? 'update' : 'updates'} queued for sync.`}
@@ -310,12 +302,12 @@ export default function MemoryInspectorPage() {
           {Array.from({ length: 3 }).map((_, idx) => (
             <div
               key={idx}
-              className="space-y-3 rounded-xl border border-[#E5E0D8] bg-white p-4"
+              className="space-y-3 rounded-[20px] border border-[#cccbc7] bg-white p-6"
             >
               <Skeleton className="h-6 w-40" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-12 w-full rounded-full" />
             </div>
           ))}
         </div>
@@ -326,32 +318,32 @@ export default function MemoryInspectorPage() {
           onRetry={() => void loadMemory(selectedCustomerId)}
         />
       ) : !data || data.entries.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#E5E0D8] bg-white p-6 text-center shadow-sm">
-          <Brain className="mx-auto mb-2 h-7 w-7 text-stone-400" aria-hidden="true" />
-          <p className="text-base font-semibold text-stone-800">
+        <div className="rounded-[20px] border border-dashed border-black bg-white p-8 text-center">
+          <Brain className="mx-auto mb-2 h-7 w-7 text-black" aria-hidden="true" />
+          <p className="font-display text-lg font-bold text-black">
             TabSync hasn&apos;t learned anything about this customer yet.
           </p>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-1 text-sm text-[#666664]">
             Add a quick note or confirm an order from their khata page.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {data.entries.map((entry) => (
             <div
               key={entry.customerId}
-              className="flex flex-col justify-between space-y-4 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm"
+              className="flex flex-col justify-between space-y-4 rounded-[20px] border border-[#cccbc7] bg-white p-6"
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <Link
                       href={`/customers/${entry.customerId}`}
-                      className="text-base font-bold text-stone-900 underline-offset-2 hover:text-blue-900 hover:underline"
+                      className="font-display text-lg font-extrabold text-black underline-offset-4 hover:underline"
                     >
                       {entry.customerName}
                     </Link>
-                    <p className="font-mono text-xs text-stone-400">
+                    <p className="font-mono text-xs text-[#666664]">
                       {entry.geniffySpaceId}
                     </p>
                   </div>
@@ -362,11 +354,11 @@ export default function MemoryInspectorPage() {
                 </div>
 
                 {entry.contextSummary ? (
-                  <p className="whitespace-pre-line rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] p-3 text-sm leading-relaxed text-stone-800">
+                  <p className="whitespace-pre-line rounded-[16px] border border-[#cccbc7] bg-[#fff6d2]/60 p-4 text-sm leading-relaxed text-black">
                     {entry.contextSummary}
                   </p>
                 ) : (
-                  <p className="rounded-lg border border-dashed border-[#E5E0D8] bg-[#FAF8F5] p-3 text-sm text-stone-500">
+                  <p className="rounded-[16px] border border-dashed border-[#cccbc7] bg-[#fff6d2]/40 p-4 text-sm text-[#666664]">
                     TabSync hasn&apos;t learned anything about this customer yet. Add a quick note or confirm an order.
                   </p>
                 )}
@@ -382,7 +374,7 @@ export default function MemoryInspectorPage() {
                 ) : null}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 border-t border-[#E5E0D8] pt-3">
+              <div className="grid grid-cols-2 gap-2.5 border-t border-[#cccbc7] pt-4">
                 <Button
                   type="button"
                   variant="outline"
@@ -394,10 +386,9 @@ export default function MemoryInspectorPage() {
                 </Button>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onClick={() => setForgetTarget(entry)}
-                  className="text-red-700 hover:bg-red-50"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                   <span>Forget</span>

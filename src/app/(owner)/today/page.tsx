@@ -135,7 +135,8 @@ export default function TodayDashboardPage() {
         title: 'Could not mark delivered',
         description:
           err instanceof ApiClientError ? err.message : 'Please try again.',
-        requestId: err instanceof ApiClientError ? err.requestId ?? undefined : undefined,
+        requestId:
+          err instanceof ApiClientError ? err.requestId ?? undefined : undefined,
         variant: 'error',
       });
     } finally {
@@ -151,16 +152,16 @@ export default function TodayDashboardPage() {
     return (
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         <section className="space-y-3 lg:col-span-5">
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-32 w-full rounded-xl" />
-          <Skeleton className="h-32 w-full rounded-xl" />
-          <Skeleton className="h-32 w-full rounded-xl" />
+          <Skeleton className="h-7 w-44" />
+          <Skeleton className="h-36 w-full" />
+          <Skeleton className="h-36 w-full" />
+          <Skeleton className="h-36 w-full" />
         </section>
         <section className="space-y-3 lg:col-span-7">
-          <Skeleton className="h-6 w-44" />
-          <Skeleton className="h-24 w-full rounded-xl" />
-          <Skeleton className="h-24 w-full rounded-xl" />
-          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
         </section>
       </div>
     );
@@ -191,54 +192,42 @@ export default function TodayDashboardPage() {
     }
 
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         <div className="flex items-center gap-2">
           {tone === 'overdue' ? (
-            <AlertCircle className="h-4 w-4 text-red-700" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 text-black" aria-hidden="true" />
           ) : tone === 'today' ? (
-            <Clock className="h-4 w-4 text-amber-700" aria-hidden="true" />
+            <Clock className="h-4 w-4 text-black" aria-hidden="true" />
           ) : null}
-          <h3
-            className={`text-sm font-bold uppercase tracking-wide ${
-              tone === 'overdue'
-                ? 'text-red-700'
-                : tone === 'today'
-                  ? 'text-amber-800'
-                  : 'text-stone-600'
-            }`}
-          >
+          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-black">
             {title} ({items.length})
           </h3>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {items.map((item) => (
             <div
               key={item.customerId}
-              className={`rounded-xl border bg-white p-4 shadow-sm ${
+              className={`rounded-[20px] bg-white p-6 ${
                 tone === 'overdue'
-                  ? 'border-red-200'
-                  : tone === 'today'
-                    ? 'border-amber-200'
-                    : 'border-[#E5E0D8]'
+                  ? 'border-[1.5px] border-black'
+                  : 'border border-[#cccbc7]'
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/customers/${item.customerId}`}
-                    className="block truncate text-base font-bold text-stone-900 underline-offset-2 hover:text-blue-900 hover:underline"
+                    className="block truncate font-display text-lg font-extrabold text-black underline-offset-4 hover:underline"
                   >
                     {item.customerName}
                   </Link>
-                  <p className="text-sm text-stone-600 tabular-nums">
+                  <p className="font-mono text-sm text-[#666664] tabular-nums">
                     {item.customerPhone}
                   </p>
                   {item.promisedDate ? (
-                    <div className="mt-1.5">
-                      <Badge
-                        variant={tone === 'overdue' ? 'due' : 'warning'}
-                      >
+                    <div className="mt-2">
+                      <Badge variant={tone === 'overdue' ? 'due' : 'advance'}>
                         {tone === 'overdue'
                           ? `Overdue promise: ${item.promisedDate}`
                           : `Promised: ${item.promisedDate}`}
@@ -249,7 +238,7 @@ export default function TodayDashboardPage() {
                 <MoneyDisplay paise={item.balancePaise} size="md" />
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <Button
                   type="button"
                   size="sm"
@@ -276,51 +265,51 @@ export default function TodayDashboardPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black pb-4">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
           Today&apos;s Checklist
         </h1>
-        <Badge variant="neutral">
+        <Badge variant="default">
           {data.deliveries.length} deliveries · {totalCollections} dues
         </Badge>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Section 1: Deliveries */}
-        <section className="space-y-3 lg:col-span-5">
+        <section className="space-y-4 lg:col-span-5">
           <div className="flex items-center gap-2">
-            <Truck className="h-4 w-4 text-blue-900" aria-hidden="true" />
-            <h2 className="text-base font-semibold uppercase tracking-wide text-stone-600">
+            <Truck className="h-5 w-5 text-black" aria-hidden="true" />
+            <h2 className="font-display text-lg font-extrabold text-black">
               Deliveries to Make
             </h2>
           </div>
 
           {data.deliveries.length === 0 ? (
-            <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-emerald-900">
-              <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-700" aria-hidden="true" />
-              <p className="text-base font-semibold">
+            <div className="flex items-center gap-3 rounded-[20px] border border-black bg-white p-6 text-black">
+              <CheckCircle2 className="h-6 w-6 shrink-0 text-black" aria-hidden="true" />
+              <p className="text-base font-bold">
                 All deliveries done for today
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {data.deliveries.map((delivery) => {
                 const isDelivering = deliveringIds.has(delivery.orderId);
                 return (
                   <div
                     key={delivery.orderId}
-                    className="rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm"
+                    className="rounded-[20px] border border-black bg-white p-6"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/customers/${delivery.customerId}`}
-                          className="block truncate text-base font-bold text-stone-900 underline-offset-2 hover:text-blue-900 hover:underline"
+                          className="block truncate font-display text-lg font-extrabold text-black underline-offset-4 hover:underline"
                         >
                           {delivery.customerName}
                         </Link>
-                        <p className="mt-1 text-sm leading-relaxed text-stone-700">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#666664]">
                           {delivery.items
                             .map((i) => `${i.quantity} ${i.unit} ${i.itemName}`)
                             .join(', ')}
@@ -334,7 +323,7 @@ export default function TodayDashboardPage() {
                       />
                     </div>
 
-                    <div className="mt-3">
+                    <div className="mt-4">
                       <Button
                         type="button"
                         disabled={isDelivering}
@@ -356,16 +345,16 @@ export default function TodayDashboardPage() {
 
         {/* Section 2: Collections */}
         <section className="space-y-4 lg:col-span-7">
-          <h2 className="text-base font-semibold uppercase tracking-wide text-stone-600">
+          <h2 className="font-display text-lg font-extrabold text-black">
             Payments to Collect
           </h2>
 
           {totalCollections === 0 ? (
-            <div className="rounded-xl border border-[#E5E0D8] bg-white p-4 text-center text-stone-600">
+            <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-[#666664]">
               <p className="text-base font-medium">No pending dues right now.</p>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div className="space-y-6">
               {renderCollectionGroup(
                 'Overdue Promises',
                 data.collections.overduePromises,

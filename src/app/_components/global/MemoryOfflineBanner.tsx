@@ -25,16 +25,18 @@ export function MemoryOfflineBanner({
   return (
     <div
       role="status"
-      className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-amber-900"
+      className="rounded-[20px] border-[1.5px] border-black bg-white p-4 text-black"
     >
-      <div className="flex items-start gap-2.5">
-        <WifiOff className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
+      <div className="flex items-start gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black bg-[#fff6d2]">
+          <WifiOff className="h-4 w-4 text-black" aria-hidden="true" />
+        </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-snug">
+          <p className="text-sm font-bold leading-snug">
             Memory is temporarily offline — you can still place orders and record payments normally.
           </p>
           {pendingSyncCount > 0 ? (
-            <p className="mt-1 text-sm text-amber-800">
+            <p className="mt-1 text-sm text-[#666664]">
               {pendingSyncCount} {pendingSyncCount === 1 ? 'update' : 'updates'} queued to sync automatically.
             </p>
           ) : null}
@@ -49,7 +51,7 @@ export function MemoryOfflineBanner({
             size="sm"
             disabled={isRetrying}
             onClick={onRetrySync}
-            className="w-full border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+            className="w-full sm:w-auto"
           >
             <RefreshCw
               className={`h-4 w-4 ${isRetrying ? 'animate-spin' : ''}`}

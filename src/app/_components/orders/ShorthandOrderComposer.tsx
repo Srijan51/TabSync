@@ -104,17 +104,17 @@ export function ShorthandOrderComposer({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <form
         onSubmit={handleSubmit}
-        className="space-y-3 rounded-xl border border-[#E5E0D8] bg-white p-4 shadow-sm"
+        className="space-y-4 rounded-[20px] border border-black bg-white p-6"
       >
         <div className="flex items-center justify-between gap-2">
           <label
             htmlFor="shorthand-order-input"
-            className="flex items-center gap-1.5 text-base font-semibold text-stone-900"
+            className="flex items-center gap-2 font-display text-lg font-extrabold text-black"
           >
-            <Sparkles className="h-4 w-4 text-blue-900" aria-hidden="true" />
+            <Sparkles className="h-5 w-5 text-black" aria-hidden="true" />
             <span>Quick Order (English, বাংলা, or Banglish)</span>
           </label>
         </div>
@@ -131,7 +131,7 @@ export function ShorthandOrderComposer({
           }}
           disabled={isDrafting}
           placeholder='e.g., "same as last week, plus 2 kg atta" or "আগের মতোই, আর ২ কেজি আটা"'
-          className="w-full rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] p-3.5 text-base leading-relaxed text-stone-900 placeholder:text-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 disabled:opacity-60"
+          className="w-full rounded-[16px] border-[1.5px] border-[#cccbc7] bg-white p-4 text-base leading-relaxed text-black placeholder:text-[#666664] focus-visible:border-black focus-visible:outline-none disabled:opacity-60"
         />
 
         {exampleChips.length > 0 ? (
@@ -147,7 +147,7 @@ export function ShorthandOrderComposer({
                     setErrorState(null);
                   }
                 }}
-                className="min-h-[40px] rounded-full border border-[#E5E0D8] bg-stone-50 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-50"
+                className="min-h-[40px] rounded-full border border-black bg-[#fff6d2] px-4 py-1.5 text-sm font-medium text-black transition-colors hover:bg-[#ffd801] disabled:opacity-50"
               >
                 {chip}
               </button>
@@ -158,21 +158,21 @@ export function ShorthandOrderComposer({
         {!isDrafting && errorState ? (
           <div
             role="alert"
-            className="flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-900"
+            className="flex flex-col gap-2 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] px-4 py-3 text-sm text-black"
           >
             <div className="flex items-start gap-2">
               <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
+                className="mt-0.5 h-4 w-4 shrink-0 text-black"
                 aria-hidden="true"
               />
-              <p className="font-medium leading-snug">{errorState.message}</p>
+              <p className="font-bold leading-snug">{errorState.message}</p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 pl-6">
               {errorState.requestId ? (
                 <button
                   type="button"
                   onClick={() => void handleCopyId()}
-                  className="inline-flex items-center gap-1 font-mono text-xs text-red-700 hover:underline"
+                  className="inline-flex items-center gap-1 font-mono text-xs text-[#666664] hover:text-black"
                 >
                   <span>Ref: {errorState.requestId}</span>
                   {copiedId ? (
@@ -187,7 +187,7 @@ export function ShorthandOrderComposer({
               <button
                 type="button"
                 onClick={() => void runDraft()}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-red-800 underline-offset-2 hover:underline"
+                className="inline-flex items-center gap-1 rounded-full border border-black bg-white px-3 py-1 text-xs font-bold text-black hover:bg-[#ffd801]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Try Again</span>
@@ -207,8 +207,8 @@ export function ShorthandOrderComposer({
       </form>
 
       {isDrafting ? (
-        <div className="space-y-3 rounded-xl border border-[#E5E0D8] bg-white p-4">
-          <p className="text-sm font-semibold text-blue-900">
+        <div className="space-y-3 rounded-[20px] border border-black bg-white p-6">
+          <p className="font-display text-sm font-bold text-black">
             Checking usual items &amp; prices…
           </p>
           <Skeleton className="h-12 w-full" />

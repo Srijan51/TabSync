@@ -147,7 +147,7 @@ export function ReminderDraftSheet({
           <SheetHeader>
             <SheetTitle>Polite Payment Reminder</SheetTitle>
             <SheetDescription>
-              Drafted for <strong className="text-stone-900">{customerName}</strong>. Edit if needed and copy for WhatsApp.
+              Drafted for <strong className="text-black">{customerName}</strong>. Edit if needed and copy for WhatsApp.
             </SheetDescription>
           </SheetHeader>
 
@@ -164,10 +164,10 @@ export function ReminderDraftSheet({
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleSelectLanguage(opt.value)}
-                className={`min-h-[48px] rounded-lg border px-2 text-sm font-semibold transition-colors ${
+                className={`min-h-[48px] rounded-full border-[1.5px] px-2 text-sm font-bold transition-colors ${
                   language === opt.value
-                    ? 'border-blue-900 bg-blue-900 text-white'
-                    : 'border-[#E5E0D8] bg-white text-stone-700 hover:bg-stone-50'
+                    ? 'border-black bg-[#ffd801] text-black'
+                    : 'border-[#cccbc7] bg-white text-black hover:border-black'
                 }`}
               >
                 {opt.label}
@@ -176,25 +176,25 @@ export function ReminderDraftSheet({
           </div>
 
           {isLoading ? (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <Skeleton className="h-28 w-full" />
-              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full rounded-full" />
             </div>
           ) : errorState ? (
             <div
               role="alert"
-              className="space-y-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-900"
+              className="space-y-2.5 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-4 text-sm text-black"
             >
               <div className="flex items-start gap-2">
                 <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-black"
                   aria-hidden="true"
                 />
-                <p className="font-medium leading-snug">{errorState.message}</p>
+                <p className="font-bold leading-snug">{errorState.message}</p>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pl-6">
                 {errorState.requestId ? (
-                  <span className="font-mono text-xs text-red-700">
+                  <span className="font-mono text-xs text-[#666664]">
                     Ref: {errorState.requestId}
                   </span>
                 ) : (
@@ -203,7 +203,7 @@ export function ReminderDraftSheet({
                 <button
                   type="button"
                   onClick={() => void fetchReminder(language)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-red-800 underline-offset-2 hover:underline"
+                  className="inline-flex items-center gap-1 rounded-full border border-black bg-white px-3 py-1 text-xs font-bold text-black hover:bg-[#ffd801]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Try Again</span>
@@ -216,7 +216,7 @@ export function ReminderDraftSheet({
                 rows={4}
                 value={reminderText}
                 onChange={(e) => setReminderText(e.target.value)}
-                className="w-full rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] p-3.5 text-base leading-relaxed text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900"
+                className="w-full rounded-[16px] border-[1.5px] border-[#cccbc7] bg-white p-4 text-base leading-relaxed text-black focus-visible:border-black focus-visible:outline-none"
               />
               <Button
                 type="button"

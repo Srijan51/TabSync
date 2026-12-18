@@ -52,7 +52,7 @@ export function CopyMagicLinkButton({
     >
       {copied ? (
         <>
-          <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+          <Check className="h-4 w-4" aria-hidden="true" />
           <span>Copied!</span>
         </>
       ) : (
