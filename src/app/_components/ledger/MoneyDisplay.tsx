@@ -46,16 +46,29 @@ export function MoneyDisplay({
 
   const sizeClass =
     size === 'hero'
-      ? 'font-mono text-3xl font-medium tracking-tight tabular-nums sm:text-4xl'
+      ? 'font-mono text-3xl font-medium leading-[1.25] tracking-tight tabular-nums sm:text-4xl'
       : size === 'sm'
-        ? 'font-mono text-sm font-medium tabular-nums'
-        : 'font-mono text-lg font-medium tabular-nums';
+        ? 'font-mono text-sm font-medium leading-snug tabular-nums'
+        : 'font-mono text-lg font-medium leading-snug tabular-nums';
+
+  const symbolEndIdx = formatted.startsWith('₹') ? 1 : 0;
+  const currencySymbol = symbolEndIdx ? '₹' : '';
+  const numericText = symbolEndIdx ? formatted.slice(1) : formatted;
+
+  const renderAmount = () => (
+    <span className={cn(sizeClass, 'inline-flex items-baseline')}>
+      {currencySymbol ? (
+        <span className="mr-0.5 font-sans font-bold leading-none">
+          {currencySymbol}
+        </span>
+      ) : null}
+      <span>{numericText}</span>
+    </span>
+  );
 
   if (mode === 'neutral') {
     return (
-      <span className={cn(sizeClass, 'text-black', className)}>
-        {formatted}
-      </span>
+      <span className={cn('text-black', className)}>{renderAmount()}</span>
     );
   }
 
@@ -65,7 +78,7 @@ export function MoneyDisplay({
 
   return (
     <span className={cn('inline-flex items-center gap-2 text-black', className)}>
-      <span className={sizeClass}>{formatted}</span>
+      {renderAmount()}
       {showLabel ? (
         <span
           className={cn(

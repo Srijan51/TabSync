@@ -6,6 +6,7 @@ import type { LanguageCode, ReminderResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../api-client';
 import { useToast } from '../global/ToastProvider';
 import { Button } from '../ui/button';
+import GlideSelect from '../ui/GlideSelect';
 import {
   Sheet,
   SheetContent,
@@ -151,29 +152,29 @@ export function ReminderDraftSheet({
             </SheetDescription>
           </SheetHeader>
 
-          <div className="grid grid-cols-3 gap-2">
-            {(
-              [
-                { value: 'en', label: 'English' },
-                { value: 'bn', label: 'বাংলা' },
-                { value: 'banglish', label: 'Banglish' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                disabled={isLoading}
-                onClick={() => handleSelectLanguage(opt.value)}
-                className={`min-h-[48px] rounded-full border-[1.5px] px-2 text-sm font-bold transition-colors ${
-                  language === opt.value
-                    ? 'border-black bg-[#ffd801] text-black'
-                    : 'border-[#cccbc7] bg-white text-black hover:border-black'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <GlideSelect
+            options={[
+              { value: 'en', label: 'English', tag: 'EN' },
+              { value: 'bn', label: 'বাংলা', tag: 'BN' },
+              { value: 'banglish', label: 'Banglish', tag: 'Latn' },
+            ]}
+            value={language}
+            onChange={(val) => handleSelectLanguage(val as LanguageCode)}
+            ariaLabel="Reminder Language"
+            showTags
+            accentColor="#ffd801"
+            surfaceColor="#ffffff"
+            highlightColor="#fff6d2"
+            textColor="#000000"
+            size="md"
+            radius={9999}
+            placement="bottom"
+            align="left"
+            popDuration={180}
+            glideDuration={220}
+            rememberPosition
+            disabled={isLoading}
+          />
 
           {isLoading ? (
             <div className="space-y-3">

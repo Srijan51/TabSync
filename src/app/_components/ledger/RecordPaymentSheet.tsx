@@ -9,6 +9,7 @@ import {
 } from '../api-client';
 import { useToast } from '../global/ToastProvider';
 import { Button } from '../ui/button';
+import GlideSelect from '../ui/GlideSelect';
 import { Input } from '../ui/input';
 import {
   Sheet,
@@ -181,23 +182,28 @@ export function RecordPaymentSheet({
             <label className="block text-sm font-bold text-black">
               Payment Method
             </label>
-            <div className="grid grid-cols-2 gap-2.5">
-              {(['cash', 'upi'] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={() => setMethod(opt)}
-                  className={`min-h-[48px] rounded-full border-[1.5px] text-base font-bold uppercase transition-colors ${
-                    method === opt
-                      ? 'border-black bg-[#ffd801] text-black'
-                      : 'border-[#cccbc7] bg-white text-black hover:border-black'
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
+            <GlideSelect
+              options={[
+                { value: 'cash', label: 'Cash', tag: 'Counter' },
+                { value: 'upi', label: 'UPI', tag: 'Digital' },
+              ]}
+              value={method}
+              onChange={(val) => setMethod(val as PaymentMethod)}
+              ariaLabel="Payment Method"
+              showTags
+              accentColor="#ffd801"
+              surfaceColor="#ffffff"
+              highlightColor="#fff6d2"
+              textColor="#000000"
+              size="md"
+              radius={9999}
+              placement="bottom"
+              align="left"
+              popDuration={180}
+              glideDuration={220}
+              rememberPosition
+              disabled={isSubmitting}
+            />
           </div>
 
           <div className="space-y-1.5">

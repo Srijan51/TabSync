@@ -340,7 +340,7 @@ export default function CustomerLedgerDetailPage() {
             ) : null}
           </div>
 
-          <div className="flex flex-col items-start sm:items-end">
+          <div className="flex flex-col items-start gap-1.5 sm:items-end">
             <span className="text-xs font-bold uppercase tracking-wider text-[#666664]">
               Current Balance
             </span>

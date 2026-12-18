@@ -24,6 +24,7 @@ import { StillLearningIndicator } from '../../_components/global/StillLearningIn
 import { useToast } from '../../_components/global/ToastProvider';
 import { Badge } from '../../_components/ui/badge';
 import { Button } from '../../_components/ui/button';
+import GlideSelect from '../../_components/ui/GlideSelect';
 import { Skeleton } from '../../_components/ui/skeleton';
 
 export default function MemoryInspectorPage() {
@@ -228,26 +229,35 @@ export default function MemoryInspectorPage() {
           </p>
         </div>
 
-        <div className="w-full sm:w-64">
-          <label htmlFor="memory-customer-filter" className="sr-only">
-            Filter by customer
-          </label>
-          <select
-            id="memory-customer-filter"
+        <div className="w-full sm:w-72">
+          <GlideSelect
+            options={[
+              { value: '', label: 'All Regular Customers', tag: 'All' },
+              ...customerOptions.map((c) => ({
+                value: c.id,
+                label: c.name,
+                tag: 'Khata',
+              })),
+            ]}
             value={selectedCustomerId}
-            onChange={(e) => {
+            onChange={(nextVal) => {
               setIsLoading(true);
-              setSelectedCustomerId(e.target.value);
+              setSelectedCustomerId(nextVal);
             }}
-            className="min-h-[48px] w-full rounded-[16px] border-[1.5px] border-[#cccbc7] bg-white px-4 text-base font-medium text-black focus-visible:border-black focus-visible:outline-none"
-          >
-            <option value="">All Regular Customers</option>
-            {customerOptions.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            ariaLabel="Filter memory by customer"
+            showTags
+            accentColor="#ffd801"
+            surfaceColor="#ffffff"
+            highlightColor="#fff6d2"
+            textColor="#000000"
+            size="md"
+            radius={9999}
+            placement="bottom"
+            align="right"
+            popDuration={180}
+            glideDuration={220}
+            rememberPosition
+          />
         </div>
       </div>
 
