@@ -119,11 +119,11 @@ export default function TodayDashboardPage() {
       setData((prev) =>
         prev
           ? {
-              ...prev,
-              deliveries: prev.deliveries.filter(
-                (d) => d.orderId !== delivery.orderId,
-              ),
-            }
+            ...prev,
+            deliveries: prev.deliveries.filter(
+              (d) => d.orderId !== delivery.orderId,
+            ),
+          }
           : prev,
       );
       showToast({
@@ -208,11 +208,10 @@ export default function TodayDashboardPage() {
           {items.map((item) => (
             <div
               key={item.customerId}
-              className={`rounded-[20px] bg-white p-6 ${
-                tone === 'overdue'
-                  ? 'border-[1.5px] border-black'
-                  : 'border border-[#cccbc7]'
-              }`}
+              className={`rounded-[20px] bg-white p-6 ${tone === 'overdue'
+                ? 'border-[1.5px] border-black'
+                : 'border border-[#cccbc7]'
+                }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">

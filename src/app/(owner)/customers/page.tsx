@@ -173,9 +173,9 @@ export default function CustomersLedgerListPage() {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="space-y-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-28 w-full" />
+            <Skeleton key={idx} className="h-20 w-full" />
           ))}
         </div>
       ) : errorState ? (
@@ -224,15 +224,15 @@ export default function CustomersLedgerListPage() {
           </div>
         )
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="divide-y divide-[#cccbc7] overflow-hidden rounded-[20px] border border-black bg-white">
           {customers.map((customer) => (
             <Link
               key={customer.id}
               href={`/customers/${customer.id}`}
-              className="group flex flex-col justify-between rounded-[20px] border border-[#cccbc7] bg-white p-6 transition-colors hover:border-black"
+              className="group flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-[#fff6d2]/50 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <div className="flex items-center gap-1.5">
                     <h2 className="truncate font-display text-lg font-extrabold text-black group-hover:underline">
                       {customer.name}
@@ -242,39 +242,42 @@ export default function CustomersLedgerListPage() {
                       aria-hidden="true"
                     />
                   </div>
-                  <p className="font-mono text-sm text-[#666664] tabular-nums">
+                  <span className="font-mono text-sm text-[#666664] tabular-nums">
                     {customer.phone}
-                  </p>
+                  </span>
                 </div>
-                <MoneyDisplay paise={customer.balancePaise} size="md" />
+
+                {(customer.pendingDeliveriesCount > 0 ||
+                  customer.nextPromiseDate ||
+                  customer.memoryLearningUntil) ? (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {customer.pendingDeliveriesCount > 0 ? (
+                      <Badge variant="default">
+                        <Package className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {customer.pendingDeliveriesCount}{' '}
+                          {customer.pendingDeliveriesCount === 1
+                            ? 'delivery'
+                            : 'deliveries'}
+                        </span>
+                      </Badge>
+                    ) : null}
+                    {customer.nextPromiseDate ? (
+                      <Badge variant="warning">
+                        <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Promise: {customer.nextPromiseDate}</span>
+                      </Badge>
+                    ) : null}
+                    <StillLearningIndicator
+                      memoryLearningUntil={customer.memoryLearningUntil}
+                    />
+                  </div>
+                ) : null}
               </div>
 
-              {(customer.pendingDeliveriesCount > 0 ||
-                customer.nextPromiseDate ||
-                customer.memoryLearningUntil) ? (
-                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#cccbc7] pt-3">
-                  {customer.pendingDeliveriesCount > 0 ? (
-                    <Badge variant="default">
-                      <Package className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>
-                        {customer.pendingDeliveriesCount}{' '}
-                        {customer.pendingDeliveriesCount === 1
-                          ? 'delivery'
-                          : 'deliveries'}
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {customer.nextPromiseDate ? (
-                    <Badge variant="warning">
-                      <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Promise: {customer.nextPromiseDate}</span>
-                    </Badge>
-                  ) : null}
-                  <StillLearningIndicator
-                    memoryLearningUntil={customer.memoryLearningUntil}
-                  />
-                </div>
-              ) : null}
+              <div className="shrink-0 sm:text-right">
+                <MoneyDisplay paise={customer.balancePaise} size="md" />
+              </div>
             </Link>
           ))}
         </div>

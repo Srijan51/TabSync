@@ -688,9 +688,8 @@ export default function CustomerLedgerDetailPage() {
                             </p>
                           </div>
                           <span
-                            className={`font-mono text-sm font-bold tabular-nums ${
-                              isDebit ? 'text-black' : 'text-[#666664]'
-                            }`}
+                            className={`font-mono text-sm font-bold tabular-nums ${isDebit ? 'text-black' : 'text-[#666664]'
+                              }`}
                           >
                             {isDebit ? '+' : '-'}
                             {formatPaiseToRupees(entry.deltaPaise)}
