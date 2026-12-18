@@ -14,7 +14,7 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 
 TabSync enforces strict module boundaries inside `src/`:
 - **`src/memory/`** — the **only** directory allowed to import or call the `geniffy` SDK (`client.ts`, `spaces.ts`, `operations.ts`, `sync-queue.ts`). Each customer maps to an isolated Geniffy space `shop_<shopId>__cust_<customerId>`, bounded by strict timeouts (`briefing` ≤ 3.5s, mutations ≤ 5s), `<memory>` XML prompt isolation, and a PostgreSQL offline outbox (`memory_sync_queue`).
-- **`src/server/`** — Zod-validated environment loader (`env.ts` with `import 'server-only'`), shared DTO contracts (`contracts.ts`), safe `X-Request-ID` error serialization (`errors.ts`), `scrypt` + HMAC-SHA256 `HttpOnly` owner auth & AES-256-GCM Magic Link crypto (`auth/`), ACID integer-paise ledger engine with `FOR UPDATE` row locking (`db/ledger.ts`), provider-agnostic `LLMProvider` (`llm/`), and route handlers (`routes/`).
+- **`src/server/`** — Zod-validated environment loader (`env.ts` with `import 'server-only'`), shared DTO contracts (`contracts.ts`), safe `X-Request-ID` error serialization (`errors.ts`), `scrypt` + stateless HS256 JWT `HttpOnly` cookie owner auth & AES-256-GCM Magic Link crypto (`auth/`), ACID integer-paise ledger engine with `FOR UPDATE` row locking (`db/ledger.ts`), provider-agnostic `LLMProvider` (`llm/`), and route handlers (`routes/`).
 - **`src/app/`** — Next.js App Router pages, progressive mobile-first UI components (`_components/`), and thin 3-line API delegates (`api/**/route.ts`).
 
 ### Tech Stack

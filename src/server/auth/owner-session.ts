@@ -2,12 +2,11 @@ import 'server-only';
 import {
   createHmac,
   randomBytes,
+  randomUUID,
   scrypt as scryptCallback,
   timingSafeEqual,
 } from 'node:crypto';
-import { and, eq, gt } from 'drizzle-orm';
 import type { NextRequest, NextResponse } from 'next/server';
-import { db, ownerSessions, shops } from '../db';
 import { env } from '../env';
 import { UnauthorizedError } from '../errors';
 
@@ -19,6 +18,21 @@ export interface AuthenticatedOwnerSession {
   shopId: string;
   shopName: string;
   ownerEmail: string;
+}
+
+interface OwnerJwtHeader {
+  alg: 'HS256';
+  typ: 'JWT';
+}
+
+interface OwnerJwtPayload {
+  sub: string;
+  shopId: string;
+  shopName: string;
+  ownerEmail: string;
+  jti: string;
+  iat: number;
+  exp: number;
 }
 
 function scryptAsync(
@@ -76,27 +90,129 @@ export async function verifyPassword(
   }
 }
 
-export function hashSessionToken(rawToken: string): string {
-  return createHmac('sha256', env.OWNER_SESSION_SECRET)
-    .update(rawToken)
-    .digest('hex');
+function encodeBase64UrlJson(value: object): string {
+  return Buffer.from(JSON.stringify(value), 'utf8').toString('base64url');
 }
 
-export async function createOwnerSession(shopId: string): Promise<{
+function decodeBase64UrlJson<T>(segment: string): T | null {
+  try {
+    const buf = Buffer.from(segment, 'base64url');
+    if (buf.length === 0 || buf.toString('base64url') !== segment) {
+      return null;
+    }
+    return JSON.parse(buf.toString('utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Signs a stateless HS256 JWT containing the authenticated owner's shop claims.
+ */
+export function signOwnerJwt(
+  claims: Omit<AuthenticatedOwnerSession, 'sessionId'> & { sessionId?: string },
+  ttlSeconds: number = SESSION_TTL_SECONDS,
+): { token: string; expiresAt: Date } {
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const expSeconds = nowSeconds + ttlSeconds;
+  const header: OwnerJwtHeader = { alg: 'HS256', typ: 'JWT' };
+  const payload: OwnerJwtPayload = {
+    sub: claims.shopId,
+    shopId: claims.shopId,
+    shopName: claims.shopName,
+    ownerEmail: claims.ownerEmail,
+    jti: claims.sessionId ?? randomUUID(),
+    iat: nowSeconds,
+    exp: expSeconds,
+  };
+
+  const signingInput = `${encodeBase64UrlJson(header)}.${encodeBase64UrlJson(payload)}`;
+  const signature = createHmac('sha256', env.OWNER_SESSION_SECRET)
+    .update(signingInput)
+    .digest('base64url');
+
+  return {
+    token: `${signingInput}.${signature}`,
+    expiresAt: new Date(expSeconds * 1000),
+  };
+}
+
+/**
+ * Verifies an HS256 JWT signature (timing-safe), header algorithm, and expiration.
+ */
+export function verifyOwnerJwt(token: string): AuthenticatedOwnerSession | null {
+  const parts = token.trim().split('.');
+  if (parts.length !== 3) {
+    return null;
+  }
+  const [headerPart, payloadPart, sigPart] = parts;
+  if (!headerPart || !payloadPart || !sigPart) {
+    return null;
+  }
+
+  const header = decodeBase64UrlJson<Partial<OwnerJwtHeader>>(headerPart);
+  if (!header || header.alg !== 'HS256' || header.typ !== 'JWT') {
+    return null;
+  }
+
+  try {
+    const signingInput = `${headerPart}.${payloadPart}`;
+    const expectedSig = createHmac('sha256', env.OWNER_SESSION_SECRET)
+      .update(signingInput)
+      .digest();
+    const providedSig = Buffer.from(sigPart, 'base64url');
+
+    if (
+      providedSig.length !== expectedSig.length ||
+      providedSig.toString('base64url') !== sigPart ||
+      !timingSafeEqual(providedSig, expectedSig)
+    ) {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+
+  const payload = decodeBase64UrlJson<Partial<OwnerJwtPayload>>(payloadPart);
+  if (
+    !payload ||
+    typeof payload.shopId !== 'string' ||
+    !payload.shopId ||
+    typeof payload.shopName !== 'string' ||
+    !payload.shopName ||
+    typeof payload.ownerEmail !== 'string' ||
+    !payload.ownerEmail ||
+    typeof payload.jti !== 'string' ||
+    !payload.jti ||
+    typeof payload.exp !== 'number' ||
+    !Number.isFinite(payload.exp)
+  ) {
+    return null;
+  }
+
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  if (payload.exp <= nowSeconds) {
+    return null;
+  }
+
+  return {
+    sessionId: payload.jti,
+    shopId: payload.shopId,
+    shopName: payload.shopName,
+    ownerEmail: payload.ownerEmail,
+  };
+}
+
+export async function createOwnerSession(claims: {
+  shopId: string;
+  shopName: string;
+  ownerEmail: string;
+}): Promise<{
   rawToken: string;
   expiresAt: Date;
 }> {
-  const rawToken = randomBytes(32).toString('base64url');
-  const tokenHash = hashSessionToken(rawToken);
-  const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000);
-
-  await db.insert(ownerSessions).values({
-    shopId,
-    tokenHash,
-    expiresAt,
-  });
-
-  return { rawToken, expiresAt };
+  const { token, expiresAt } = signOwnerJwt(claims);
+  return { rawToken: token, expiresAt };
 }
 
 export function setOwnerSessionCookie(
@@ -124,40 +240,31 @@ export function clearOwnerSessionCookie(response: NextResponse): void {
   });
 }
 
-function readSessionCookieToken(req: NextRequest): string | null {
-  const token = req.cookies.get(OWNER_SESSION_COOKIE_NAME)?.value?.trim();
-  return token && token.length > 0 ? token : null;
+function readSessionJwtFromRequest(req: NextRequest): string | null {
+  const cookieToken = req.cookies.get(OWNER_SESSION_COOKIE_NAME)?.value?.trim();
+  if (cookieToken && cookieToken.length > 0) {
+    return cookieToken;
+  }
+
+  const authHeader = req.headers.get('authorization')?.trim();
+  if (authHeader && /^Bearer\s+/i.test(authHeader)) {
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (bearerToken.length > 0) {
+      return bearerToken;
+    }
+  }
+
+  return null;
 }
 
 export async function getOptionalOwnerSession(
   req: NextRequest,
 ): Promise<AuthenticatedOwnerSession | null> {
-  const rawToken = readSessionCookieToken(req);
-  if (!rawToken) {
+  const jwt = readSessionJwtFromRequest(req);
+  if (!jwt) {
     return null;
   }
-
-  const tokenHash = hashSessionToken(rawToken);
-  const now = new Date();
-
-  const rows = await db
-    .select({
-      sessionId: ownerSessions.id,
-      shopId: shops.id,
-      shopName: shops.name,
-      ownerEmail: shops.ownerEmail,
-    })
-    .from(ownerSessions)
-    .innerJoin(shops, eq(ownerSessions.shopId, shops.id))
-    .where(
-      and(
-        eq(ownerSessions.tokenHash, tokenHash),
-        gt(ownerSessions.expiresAt, now),
-      ),
-    )
-    .limit(1);
-
-  return rows[0] ?? null;
+  return verifyOwnerJwt(jwt);
 }
 
 export async function requireOwnerSession(
@@ -168,13 +275,4 @@ export async function requireOwnerSession(
     throw new UnauthorizedError('Please sign in to continue.');
   }
   return session;
-}
-
-export async function revokeOwnerSession(req: NextRequest): Promise<void> {
-  const rawToken = readSessionCookieToken(req);
-  if (!rawToken) {
-    return;
-  }
-  const tokenHash = hashSessionToken(rawToken);
-  await db.delete(ownerSessions).where(eq(ownerSessions.tokenHash, tokenHash));
 }

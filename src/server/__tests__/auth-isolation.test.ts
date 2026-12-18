@@ -43,7 +43,15 @@ import {
   resolveRequestBaseUrl,
   safeBuildMagicLinkUrlFromEncrypted,
 } from '../auth/magic-link';
-import { hashPassword, verifyPassword } from '../auth/owner-session';
+import {
+  createOwnerSession,
+  hashPassword,
+  OWNER_SESSION_COOKIE_NAME,
+  requireOwnerSession,
+  signOwnerJwt,
+  verifyOwnerJwt,
+  verifyPassword,
+} from '../auth/owner-session';
 import { ForbiddenError, UnauthorizedError } from '../errors';
 
 describe('Auth, Cryptography & Customer Isolation', () => {
@@ -112,6 +120,63 @@ describe('Auth, Cryptography & Customer Isolation', () => {
     expect(() => assertSpaceBelongsToCustomer(spaceA, 'shop-1', 'cust-A')).not.toThrow();
     expect(() => assertSpaceBelongsToCustomer(spaceA, 'shop-1', 'cust-B')).toThrow();
     expect(() => buildCustomerSpaceId('shop/1', 'cust-A')).toThrow();
+  });
+
+  it('signs and verifies stateless HS256 owner JWTs and rejects tampered or expired tokens', async () => {
+    const { rawToken } = await createOwnerSession({
+      shopId: 'shop-1',
+      shopName: 'Maa Tara Store',
+      ownerEmail: 'owner@tabsync.test',
+    });
+
+    expect(rawToken.split('.')).toHaveLength(3);
+    const verified = verifyOwnerJwt(rawToken);
+    expect(verified).toMatchObject({
+      shopId: 'shop-1',
+      shopName: 'Maa Tara Store',
+      ownerEmail: 'owner@tabsync.test',
+    });
+    expect(verified?.sessionId).toBeTruthy();
+
+    // Reject tampered signature
+    const tamperedSig = `${rawToken.slice(0, -2)}xx`;
+    expect(verifyOwnerJwt(tamperedSig)).toBeNull();
+
+    // Reject alg=none attack
+    const [, payloadPart] = rawToken.split('.');
+    const algNoneHeader = Buffer.from(
+      JSON.stringify({ alg: 'none', typ: 'JWT' }),
+    ).toString('base64url');
+    expect(verifyOwnerJwt(`${algNoneHeader}.${payloadPart}.`)).toBeNull();
+
+    // Reject expired JWT
+    const { token: expiredJwt } = signOwnerJwt(
+      {
+        shopId: 'shop-1',
+        shopName: 'Maa Tara Store',
+        ownerEmail: 'owner@tabsync.test',
+      },
+      -10,
+    );
+    expect(verifyOwnerJwt(expiredJwt)).toBeNull();
+
+    // Accept JWT from HttpOnly cookie or Authorization Bearer header
+    const cookieReq = {
+      headers: new Headers(),
+      cookies: {
+        get: (name: string) =>
+          name === OWNER_SESSION_COOKIE_NAME ? { value: rawToken } : undefined,
+      },
+    } as unknown as NextRequest;
+    const fromCookie = await requireOwnerSession(cookieReq);
+    expect(fromCookie.shopId).toBe('shop-1');
+
+    const bearerReq = {
+      headers: new Headers({ authorization: `Bearer ${rawToken}` }),
+      cookies: { get: () => undefined },
+    } as unknown as NextRequest;
+    const fromBearer = await requireOwnerSession(bearerReq);
+    expect(fromBearer.shopId).toBe('shop-1');
   });
 
   it('derives magic link base URLs from live request headers and fails safely on key mismatch', () => {

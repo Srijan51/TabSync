@@ -5,7 +5,6 @@ import {
   createOwnerSession,
   clearOwnerSessionCookie,
   requireOwnerSession,
-  revokeOwnerSession,
   setOwnerSessionCookie,
   verifyPassword,
 } from '../auth/owner-session';
@@ -49,7 +48,11 @@ export const handleOwnerLogin = withApiHandler(async (req, _ctx, requestId) => {
     throw new UnauthorizedError('Incorrect email or password.');
   }
 
-  const { rawToken, expiresAt } = await createOwnerSession(shop.id);
+  const { rawToken, expiresAt } = await createOwnerSession({
+    shopId: shop.id,
+    shopName: shop.name,
+    ownerEmail: shop.ownerEmail,
+  });
   const payload: OwnerSessionResponse = {
     ok: true,
     authenticated: true,
@@ -67,8 +70,7 @@ export const handleOwnerLogin = withApiHandler(async (req, _ctx, requestId) => {
   return response;
 });
 
-export const handleOwnerLogout = withApiHandler(async (req, _ctx, requestId) => {
-  await revokeOwnerSession(req);
+export const handleOwnerLogout = withApiHandler(async (_req, _ctx, requestId) => {
   const response = jsonWithRequestId(
     { ok: true, authenticated: false, requestId },
     requestId,
