@@ -98,7 +98,9 @@ export default function CustomerLedgerDetailPage() {
     if (!customerId) {
       return;
     }
-    setIsLoading(true);
+    if (!data) {
+      setIsLoading(true);
+    }
     setErrorState(null);
     try {
       const res = await apiRequest<CustomerDetailResponse>(
@@ -106,21 +108,30 @@ export default function CustomerLedgerDetailPage() {
       );
       setData(res);
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setErrorState({
-          message: err.message,
-          status: err.status,
-          requestId: err.requestId,
+      const message =
+        err instanceof ApiClientError
+          ? err.message
+          : 'Could not load customer khata.';
+      const requestId =
+        err instanceof ApiClientError ? err.requestId : undefined;
+      if (data) {
+        showToast({
+          title: 'Could not refresh khata',
+          description: message,
+          requestId: requestId ?? undefined,
+          variant: 'error',
         });
       } else {
         setErrorState({
-          message: 'Could not load customer khata.',
+          message,
+          status: err instanceof ApiClientError ? err.status : undefined,
+          requestId,
         });
       }
     } finally {
       setIsLoading(false);
     }
-  }, [customerId]);
+  }, [customerId, data, showToast]);
 
   useEffect(() => {
     if (!customerId) {

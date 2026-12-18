@@ -53,7 +53,9 @@ export default function CustomerMagicLinkPage() {
     if (!token) {
       return;
     }
-    setIsLoading(true);
+    if (!profile) {
+      setIsLoading(true);
+    }
     setErrorState(null);
     try {
       const res = await apiRequest<CustomerMagicProfileResponse>(
@@ -61,21 +63,30 @@ export default function CustomerMagicLinkPage() {
       );
       setProfile(res);
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setErrorState({
-          message: err.message,
-          status: err.status,
-          requestId: err.requestId,
+      const message =
+        err instanceof ApiClientError
+          ? err.message
+          : 'Could not load your shop link right now.';
+      const requestId =
+        err instanceof ApiClientError ? err.requestId : undefined;
+      if (profile) {
+        showToast({
+          title: 'Refresh failed',
+          description: message,
+          requestId: requestId ?? undefined,
+          variant: 'error',
         });
       } else {
         setErrorState({
-          message: 'Could not load your shop link right now.',
+          message,
+          status: err instanceof ApiClientError ? err.status : undefined,
+          requestId,
         });
       }
     } finally {
       setIsLoading(false);
     }
-  }, [token]);
+  }, [token, profile, showToast]);
 
   useEffect(() => {
     if (!token) {

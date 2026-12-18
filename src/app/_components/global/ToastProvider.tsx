@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { CheckCircle2, AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Copy, X } from 'lucide-react';
 import { cn } from '../ui/utils';
 
 export type ToastVariant = 'default' | 'success' | 'error';
@@ -37,6 +37,7 @@ export function useToast(): ToastContextValue {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const dismiss = useCallback((id: string) => {
     setToasts((prev) => prev.filter((item) => item.id !== id));
@@ -51,10 +52,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       setToasts((prev) => [...prev.slice(-2), { ...toast, id }]);
       setTimeout(() => {
         dismiss(id);
-      }, 4500);
+      }, 5000);
     },
     [dismiss],
   );
+
+  const handleCopyRef = async (toastId: string, requestId: string) => {
+    try {
+      await navigator.clipboard.writeText(requestId);
+      setCopiedId(toastId);
+      setTimeout(() => setCopiedId(null), 1500);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
 
   const value = useMemo(() => ({ showToast }), [showToast]);
 
@@ -73,7 +84,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={toast.id}
               role="status"
               className={cn(
-                'pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-md',
+                'pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg',
                 isError && 'border-red-200 bg-red-50 text-red-900',
                 isSuccess && 'border-emerald-200 bg-emerald-50 text-emerald-900',
                 !isError &&
@@ -92,9 +103,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   <p className="mt-0.5 text-sm opacity-90">{toast.description}</p>
                 ) : null}
                 {toast.requestId ? (
-                  <p className="mt-1 font-mono text-xs opacity-75">
-                    Ref: {toast.requestId}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyRef(toast.id, toast.requestId!)}
+                    className="mt-1 inline-flex items-center gap-1 font-mono text-xs opacity-80 hover:opacity-100"
+                  >
+                    <span>Ref: {toast.requestId}</span>
+                    {copiedId === toast.id ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                  </button>
                 ) : null}
               </div>
               <button

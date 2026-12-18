@@ -46,37 +46,48 @@ export default function MemoryInspectorPage() {
     useState<CustomerMemoryEntryDto | null>(null);
   const [isForgetting, setIsForgetting] = useState(false);
 
-  const loadMemory = useCallback(async (filterCustomerId: string) => {
-    setIsLoading(true);
-    setErrorState(null);
-    try {
-      const qs = filterCustomerId
-        ? `?customerId=${encodeURIComponent(filterCustomerId)}`
-        : '';
-      const res = await apiRequest<MemoryInspectorResponse>(
-        `/api/owner/memory${qs}`,
-      );
-      setData(res);
-      if (!filterCustomerId) {
-        setCustomerOptions(
-          res.entries.map((e) => ({ id: e.customerId, name: e.customerName })),
+  const loadMemory = useCallback(
+    async (filterCustomerId: string) => {
+      if (!data) {
+        setIsLoading(true);
+      }
+      setErrorState(null);
+      try {
+        const qs = filterCustomerId
+          ? `?customerId=${encodeURIComponent(filterCustomerId)}`
+          : '';
+        const res = await apiRequest<MemoryInspectorResponse>(
+          `/api/owner/memory${qs}`,
         );
+        setData(res);
+        if (!filterCustomerId) {
+          setCustomerOptions(
+            res.entries.map((e) => ({ id: e.customerId, name: e.customerName })),
+          );
+        }
+      } catch (err) {
+        const message =
+          err instanceof ApiClientError
+            ? err.message
+            : 'Could not load shop memory right now.';
+        const requestId =
+          err instanceof ApiClientError ? err.requestId : undefined;
+        if (data) {
+          showToast({
+            title: 'Could not refresh memory',
+            description: message,
+            requestId: requestId ?? undefined,
+            variant: 'error',
+          });
+        } else {
+          setErrorState({ message, requestId });
+        }
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err) {
-      if (err instanceof ApiClientError) {
-        setErrorState({
-          message: err.message,
-          requestId: err.requestId,
-        });
-      } else {
-        setErrorState({
-          message: 'Could not load shop memory right now.',
-        });
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    },
+    [data, showToast],
+  );
 
   useEffect(() => {
     let active = true;

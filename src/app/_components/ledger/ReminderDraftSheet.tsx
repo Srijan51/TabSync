@@ -1,10 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { AlertCircle, Check, Copy, RotateCcw } from 'lucide-react';
 import type { LanguageCode, ReminderResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../api-client';
-import { SafeErrorCard } from '../global/SafeErrorCard';
 import { useToast } from '../global/ToastProvider';
 import { Button } from '../ui/button';
 import {
@@ -182,11 +181,35 @@ export function ReminderDraftSheet({
               <Skeleton className="h-12 w-full" />
             </div>
           ) : errorState ? (
-            <SafeErrorCard
-              message={errorState.message}
-              requestId={errorState.requestId}
-              onRetry={() => void fetchReminder(language)}
-            />
+            <div
+              role="alert"
+              className="space-y-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-900"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-red-700"
+                  aria-hidden="true"
+                />
+                <p className="font-medium leading-snug">{errorState.message}</p>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pl-6">
+                {errorState.requestId ? (
+                  <span className="font-mono text-xs text-red-700">
+                    Ref: {errorState.requestId}
+                  </span>
+                ) : (
+                  <span />
+                )}
+                <button
+                  type="button"
+                  onClick={() => void fetchReminder(language)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-red-800 underline-offset-2 hover:underline"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Try Again</span>
+                </button>
+              </div>
+            </div>
           ) : (
             <>
               <textarea

@@ -42,26 +42,34 @@ export default function TodayDashboardPage() {
     useState<TodayCollectionDto | null>(null);
 
   const loadToday = useCallback(async () => {
-    setIsLoading(true);
+    if (!data) {
+      setIsLoading(true);
+    }
     setErrorState(null);
     try {
       const res = await apiRequest<TodayDashboardResponse>('/api/owner/today');
       setData(res);
     } catch (err) {
-      if (err instanceof ApiClientError) {
-        setErrorState({
-          message: err.message || "Couldn't load today's list.",
-          requestId: err.requestId,
+      const message =
+        err instanceof ApiClientError
+          ? err.message || "Couldn't load today's list."
+          : "Couldn't load today's list.";
+      const requestId =
+        err instanceof ApiClientError ? err.requestId : undefined;
+      if (data) {
+        showToast({
+          title: 'Could not refresh list',
+          description: message,
+          requestId: requestId ?? undefined,
+          variant: 'error',
         });
       } else {
-        setErrorState({
-          message: "Couldn't load today's list.",
-        });
+        setErrorState({ message, requestId });
       }
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [data, showToast]);
 
   useEffect(() => {
     let active = true;
