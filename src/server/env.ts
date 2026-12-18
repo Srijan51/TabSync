@@ -34,10 +34,10 @@ const serverEnvSchema = z.object({
       (val) => val.startsWith('postgres://') || val.startsWith('postgresql://'),
       'DATABASE_URL must be a postgres:// or postgresql:// connection string',
     ),
-  GENIFFY_API_KEY: z
-    .string({ required_error: 'GENIFFY_API_KEY is required' })
-    .trim()
-    .min(1, 'GENIFFY_API_KEY cannot be empty'),
+  GENIFFY_API_KEY: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1, 'GENIFFY_API_KEY cannot be empty').optional(),
+  ),
   GENIFFY_BASE_URL: z.preprocess(
     emptyToUndefined,
     z.string().trim().url('GENIFFY_BASE_URL must be a valid URL').optional(),
@@ -53,13 +53,11 @@ const serverEnvSchema = z.object({
       (val) => decodeEncryptionKeyBytes(val) !== null,
       'MAGIC_LINK_ENCRYPTION_KEY must be a 32-byte key (64 hex chars or 44-char base64)',
     ),
-  LLM_PROVIDER: z.enum(['gemini', 'openai', 'anthropic'], {
-    required_error: 'LLM_PROVIDER is required (gemini | openai | anthropic)',
-  }),
-  LLM_API_KEY: z
-    .string({ required_error: 'LLM_API_KEY is required' })
-    .trim()
-    .min(1, 'LLM_API_KEY cannot be empty'),
+  LLM_PROVIDER: z.enum(['gemini', 'openai', 'anthropic']).default('gemini'),
+  LLM_API_KEY: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1, 'LLM_API_KEY cannot be empty').optional(),
+  ),
   DEMO_SHOP_NAME: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
   DEMO_OWNER_EMAIL: z.preprocess(
     emptyToUndefined,
