@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpenCheck, Loader2 } from 'lucide-react';
+import { BookOpenCheck, Eye, EyeOff, Loader2 } from 'lucide-react';
 import type { OwnerSessionResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../../_components/api-client';
 import { Button } from '../../_components/ui/button';
@@ -12,6 +12,7 @@ export default function OwnerLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorState, setErrorState] = useState<{
     message: string;
@@ -110,16 +111,33 @@ export default function OwnerLoginPage() {
             >
               Password
             </label>
-            <Input
-              id="owner-password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              disabled={isSubmitting}
-              required
-            />
+            <div className="relative flex items-center">
+              <Input
+                id="owner-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                disabled={isSubmitting}
+                className="pr-12"
+                required
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                disabled={isSubmitting}
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-0 flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-lg text-stone-500 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-900 disabled:opacity-50"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-5 w-5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           <Button
