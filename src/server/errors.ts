@@ -227,7 +227,7 @@ export function jsonWithRequestId<T extends object>(
 
 export async function parseJsonBody<T>(
   req: Request,
-  schema: z.ZodType<T>,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
 ): Promise<T> {
   let raw: unknown;
   try {

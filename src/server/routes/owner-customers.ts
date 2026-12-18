@@ -1,0 +1,480 @@
+import 'server-only';
+import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
+import { z } from 'zod';
+import { syncOrEnqueueAdd } from '@/memory/sync-queue';
+import {
+  buildMagicLinkUrl,
+  buildMagicLinkUrlFromEncrypted,
+  encryptMagicToken,
+  generateMagicToken,
+  hashMagicToken,
+} from '../auth/magic-link';
+import { requireOwnerSession } from '../auth/owner-session';
+import {
+  createCustomerRequestSchema,
+  reminderRequestSchema,
+  type CustomerDetailResponse,
+  type CustomerSummaryDto,
+  type LedgerEntryDto,
+  type OrderDto,
+  type OrderItemDto,
+  type PaymentDto,
+  type PaymentPromiseDto,
+  type ReminderResponse,
+} from '../contracts';
+import {
+  customers,
+  db,
+  ledgerEntries,
+  orderItems,
+  orders,
+  paymentPromises,
+  payments,
+} from '../db';
+import { createCustomerWithOpeningBalance } from '../db/ledger';
+import {
+  ConflictError,
+  jsonWithRequestId,
+  NotFoundError,
+  parseJsonBody,
+  ValidationError,
+  withApiHandler,
+  ZeroDueBlockedError,
+} from '../errors';
+import { draftPaymentReminder } from '../llm/reminder-drafter';
+
+const uuidSchema = z.string().uuid('Invalid customer ID format.');
+
+function parseCustomerId(rawId: string | undefined): string {
+  const parsed = uuidSchema.safeParse(rawId);
+  if (!parsed.success) {
+    throw new ValidationError('Invalid customer ID format.');
+  }
+  return parsed.data;
+}
+
+function toCustomerSummaryDto(
+  row: typeof customers.$inferSelect,
+  opts: {
+    pendingDeliveriesCount: number;
+    nextPromiseDate: string | null;
+    magicLinkUrl: string;
+  },
+): CustomerSummaryDto {
+  return {
+    id: row.id,
+    name: row.name,
+    phone: row.phone,
+    openingBalancePaise: row.openingBalancePaise,
+    balancePaise: row.cachedBalancePaise,
+    preferredLanguage: row.preferredLanguage,
+    quickNote: row.quickNote,
+    memoryLearningUntil: row.memoryLearningUntil
+      ? row.memoryLearningUntil.toISOString()
+      : null,
+    pendingDeliveriesCount: opts.pendingDeliveriesCount,
+    nextPromiseDate: opts.nextPromiseDate,
+    magicLinkUrl: opts.magicLinkUrl,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+export const handleCreateOwnerCustomer = withApiHandler(
+  async (req, _ctx, requestId) => {
+    const session = await requireOwnerSession(req);
+    const input = await parseJsonBody(req, createCustomerRequestSchema);
+
+    const existingPhone = await db
+      .select({ id: customers.id })
+      .from(customers)
+      .where(
+        and(
+          eq(customers.shopId, session.shopId),
+          eq(customers.phone, input.phone.trim()),
+        ),
+      )
+      .limit(1);
+
+    if (existingPhone[0]) {
+      throw new ConflictError('A customer with this phone number already exists.');
+    }
+
+    const rawToken = generateMagicToken();
+    const magicTokenHash = hashMagicToken(rawToken);
+    const magicTokenEncrypted = encryptMagicToken(rawToken);
+    const magicLinkUrl = buildMagicLinkUrl(rawToken);
+
+    const customer = await createCustomerWithOpeningBalance({
+      shopId: session.shopId,
+      name: input.name,
+      phone: input.phone,
+      magicTokenHash,
+      magicTokenEncrypted,
+      openingBalancePaise: input.openingBalancePaise,
+      preferredLanguage: input.preferredLanguage,
+      quickNote: input.quickNote,
+    });
+
+    let memorySyncStatus: 'pending' | 'synced' | 'failed' = 'synced';
+    const noteParts: string[] = [];
+    if (input.quickNote?.trim()) {
+      noteParts.push(`Customer quick note: ${input.quickNote.trim()}`);
+    }
+    if (input.openingBalancePaise !== 0) {
+      noteParts.push(
+        `Carried over opening balance from paper diary: ₹${(input.openingBalancePaise / 100).toFixed(2)}.`,
+      );
+    }
+
+    if (noteParts.length > 0) {
+      const syncRes = await syncOrEnqueueAdd({
+        shopId: session.shopId,
+        customerId: customer.id,
+        spaceId: customer.geniffySpaceId,
+        input: {
+          title: `Onboarding note for ${customer.name}`,
+          text: `${customer.name} (preferred language: ${customer.preferredLanguage}). ${noteParts.join(' ')}`,
+          externalId: `onboarding-${customer.id}`,
+          labels: { kind: 'onboarding' },
+        },
+        markLearning: Boolean(input.quickNote?.trim()),
+      });
+      memorySyncStatus = syncRes.memorySyncStatus;
+      if (syncRes.memoryLearningUntil) {
+        customer.memoryLearningUntil = syncRes.memoryLearningUntil;
+      }
+    }
+
+    const dto = toCustomerSummaryDto(customer, {
+      pendingDeliveriesCount: 0,
+      nextPromiseDate: null,
+      magicLinkUrl,
+    });
+
+    return jsonWithRequestId(
+      {
+        ok: true,
+        customer: dto,
+        magicLinkUrl,
+        memorySyncStatus,
+        requestId,
+      },
+      requestId,
+      201,
+    );
+  },
+);
+
+export const handleListOwnerCustomers = withApiHandler(
+  async (req, _ctx, requestId) => {
+    const session = await requireOwnerSession(req);
+    const search = req.nextUrl.searchParams.get('search')?.trim() ?? '';
+
+    const whereClause = search
+      ? and(
+          eq(customers.shopId, session.shopId),
+          or(
+            ilike(customers.name, `%${search}%`),
+            ilike(customers.phone, `%${search}%`),
+          ),
+        )
+      : eq(customers.shopId, session.shopId);
+
+    const rows = await db
+      .select()
+      .from(customers)
+      .where(whereClause)
+      .orderBy(desc(customers.cachedBalancePaise), asc(customers.name));
+
+    const customerIds = rows.map((r) => r.id);
+    const deliveryCounts = new Map<string, number>();
+    const nextPromises = new Map<string, string>();
+
+    if (customerIds.length > 0) {
+      const deliveryRows = await db
+        .select({
+          customerId: orders.customerId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(orders)
+        .where(
+          and(
+            eq(orders.shopId, session.shopId),
+            eq(orders.status, 'confirmed'),
+            inArray(orders.customerId, customerIds),
+          ),
+        )
+        .groupBy(orders.customerId);
+
+      for (const row of deliveryRows) {
+        deliveryCounts.set(row.customerId, row.count);
+      }
+
+      const promiseRows = await db
+        .select({
+          customerId: paymentPromises.customerId,
+          nextDate: sql<string>`MIN(${paymentPromises.promisedDate})::text`,
+        })
+        .from(paymentPromises)
+        .where(
+          and(
+            eq(paymentPromises.shopId, session.shopId),
+            eq(paymentPromises.status, 'pending'),
+            inArray(paymentPromises.customerId, customerIds),
+          ),
+        )
+        .groupBy(paymentPromises.customerId);
+
+      for (const row of promiseRows) {
+        if (row.nextDate) {
+          nextPromises.set(row.customerId, row.nextDate);
+        }
+      }
+    }
+
+    const list: CustomerSummaryDto[] = rows.map((row) =>
+      toCustomerSummaryDto(row, {
+        pendingDeliveriesCount: deliveryCounts.get(row.id) ?? 0,
+        nextPromiseDate: nextPromises.get(row.id) ?? null,
+        magicLinkUrl: buildMagicLinkUrlFromEncrypted(row.magicTokenEncrypted),
+      }),
+    );
+
+    return jsonWithRequestId(
+      {
+        ok: true,
+        customers: list,
+        requestId,
+      },
+      requestId,
+      200,
+    );
+  },
+);
+
+export const handleGetOwnerCustomerDetail = withApiHandler<{
+  customerId: string;
+}>(async (req, ctx, requestId) => {
+  const session = await requireOwnerSession(req);
+  const { customerId: rawId } = await ctx.params;
+  const customerId = parseCustomerId(rawId);
+
+  const customerRows = await db
+    .select()
+    .from(customers)
+    .where(
+      and(eq(customers.id, customerId), eq(customers.shopId, session.shopId)),
+    )
+    .limit(1);
+
+  const customer = customerRows[0];
+  if (!customer) {
+    throw new NotFoundError('Customer not found.');
+  }
+
+  const [orderRows, paymentRows, promiseRows, ledgerRows] = await Promise.all([
+    db
+      .select()
+      .from(orders)
+      .where(
+        and(eq(orders.shopId, session.shopId), eq(orders.customerId, customerId)),
+      )
+      .orderBy(desc(orders.createdAt)),
+    db
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.shopId, session.shopId),
+          eq(payments.customerId, customerId),
+        ),
+      )
+      .orderBy(desc(payments.recordedAt)),
+    db
+      .select()
+      .from(paymentPromises)
+      .where(
+        and(
+          eq(paymentPromises.shopId, session.shopId),
+          eq(paymentPromises.customerId, customerId),
+        ),
+      )
+      .orderBy(desc(paymentPromises.promisedDate), desc(paymentPromises.createdAt)),
+    db
+      .select()
+      .from(ledgerEntries)
+      .where(
+        and(
+          eq(ledgerEntries.shopId, session.shopId),
+          eq(ledgerEntries.customerId, customerId),
+        ),
+      )
+      .orderBy(desc(ledgerEntries.createdAt)),
+  ]);
+
+  const orderIds = orderRows.map((o) => o.id);
+  const itemsByOrder = new Map<string, OrderItemDto[]>();
+  if (orderIds.length > 0) {
+    const itemRows = await db
+      .select()
+      .from(orderItems)
+      .where(inArray(orderItems.orderId, orderIds));
+    for (const item of itemRows) {
+      const list = itemsByOrder.get(item.orderId) ?? [];
+      list.push({
+        id: item.id,
+        catalogItemId: item.catalogItemId,
+        itemName: item.itemName,
+        quantity: Number(item.quantity),
+        unit: item.unit,
+        unitPricePaise: item.unitPricePaise,
+        lineTotalPaise: item.lineTotalPaise,
+        isUnpriced: item.isUnpriced,
+      });
+      itemsByOrder.set(item.orderId, list);
+    }
+  }
+
+  const pendingDeliveriesCount = orderRows.filter(
+    (o) => o.status === 'confirmed',
+  ).length;
+  const pendingPromiseDates = promiseRows
+    .filter((p) => p.status === 'pending')
+    .map((p) => p.promisedDate)
+    .sort();
+
+  const orderDtos: OrderDto[] = orderRows.map((o) => ({
+    id: o.id,
+    source: o.source,
+    status: o.status,
+    rawInputText: o.rawInputText,
+    draftedFromMemory: o.draftedFromMemory,
+    totalPaise: o.totalPaise,
+    cancellationReason: o.cancellationReason,
+    confirmedAt: o.confirmedAt ? o.confirmedAt.toISOString() : null,
+    deliveredAt: o.deliveredAt ? o.deliveredAt.toISOString() : null,
+    cancelledAt: o.cancelledAt ? o.cancelledAt.toISOString() : null,
+    createdAt: o.createdAt.toISOString(),
+    items: itemsByOrder.get(o.id) ?? [],
+  }));
+
+  const paymentDtos: PaymentDto[] = paymentRows.map((p) => ({
+    id: p.id,
+    orderId: p.orderId,
+    amountPaise: p.amountPaise,
+    method: p.method,
+    note: p.note,
+    isUndone: p.isUndone,
+    undoneReason: p.undoneReason,
+    undoneAt: p.undoneAt ? p.undoneAt.toISOString() : null,
+    recordedAt: p.recordedAt.toISOString(),
+  }));
+
+  const promiseDtos: PaymentPromiseDto[] = promiseRows.map((p) => ({
+    id: p.id,
+    promisedAmountPaise: p.promisedAmountPaise,
+    promisedDate: p.promisedDate,
+    status: p.status,
+    note: p.note,
+    createdAt: p.createdAt.toISOString(),
+  }));
+
+  const ledgerDtos: LedgerEntryDto[] = ledgerRows.map((l) => ({
+    id: l.id,
+    entryType: l.entryType,
+    referenceId: l.referenceId,
+    deltaPaise: l.deltaPaise,
+    note: l.note,
+    createdAt: l.createdAt.toISOString(),
+  }));
+
+  const customerDto = toCustomerSummaryDto(customer, {
+    pendingDeliveriesCount,
+    nextPromiseDate: pendingPromiseDates[0] ?? null,
+    magicLinkUrl: buildMagicLinkUrlFromEncrypted(customer.magicTokenEncrypted),
+  });
+
+  const payload: CustomerDetailResponse = {
+    ok: true,
+    customer: customerDto,
+    orders: orderDtos,
+    payments: paymentDtos,
+    promises: promiseDtos,
+    ledger: ledgerDtos,
+    memoryLearningUntil: customerDto.memoryLearningUntil,
+    requestId,
+  };
+
+  return jsonWithRequestId(payload, requestId, 200);
+});
+
+export const handleDraftCustomerReminder = withApiHandler<{
+  customerId: string;
+}>(async (req, ctx, requestId) => {
+  const session = await requireOwnerSession(req);
+  const { customerId: rawId } = await ctx.params;
+  const customerId = parseCustomerId(rawId);
+
+  let bodyLanguage: 'en' | 'bn' | 'banglish' | undefined;
+  const rawBody = await req.text();
+  if (rawBody.trim().length > 0) {
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(rawBody);
+    } catch {
+      throw new ValidationError('Invalid JSON request body.');
+    }
+    const parsed = reminderRequestSchema.parse(parsedJson);
+    bodyLanguage = parsed.language;
+  }
+
+  const customerRows = await db
+    .select()
+    .from(customers)
+    .where(
+      and(eq(customers.id, customerId), eq(customers.shopId, session.shopId)),
+    )
+    .limit(1);
+
+  const customer = customerRows[0];
+  if (!customer) {
+    throw new NotFoundError('Customer not found.');
+  }
+
+  if (customer.cachedBalancePaise <= 0) {
+    throw new ZeroDueBlockedError(
+      'Cannot draft a payment reminder when pending due is zero.',
+    );
+  }
+
+  const pendingPromises = await db
+    .select({ promisedDate: paymentPromises.promisedDate })
+    .from(paymentPromises)
+    .where(
+      and(
+        eq(paymentPromises.shopId, session.shopId),
+        eq(paymentPromises.customerId, customerId),
+        eq(paymentPromises.status, 'pending'),
+      ),
+    )
+    .orderBy(asc(paymentPromises.promisedDate))
+    .limit(1);
+
+  const reminder = await draftPaymentReminder({
+    customerName: customer.name,
+    shopName: session.shopName,
+    amountPaise: customer.cachedBalancePaise,
+    language: bodyLanguage ?? customer.preferredLanguage,
+    promisedDate: pendingPromises[0]?.promisedDate ?? null,
+  });
+
+  const payload: ReminderResponse = {
+    ok: true,
+    reminderText: reminder.reminderText,
+    amountPaise: reminder.amountPaise,
+    language: reminder.language,
+    requestId,
+  };
+
+  return jsonWithRequestId(payload, requestId, 200);
+});
