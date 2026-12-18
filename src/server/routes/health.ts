@@ -1,8 +1,8 @@
 import 'server-only';
 import { inArray, sql } from 'drizzle-orm';
+import { checkMemoryHealth } from '@/memory/client';
 import type { HealthResponse } from '../contracts';
 import { db, memorySyncQueue } from '../db';
-import { env } from '../env';
 import { jsonWithRequestId, withApiHandler } from '../errors';
 
 export const handleGetHealth = withApiHandler(async (_req, _ctx, requestId) => {
@@ -24,11 +24,7 @@ export const handleGetHealth = withApiHandler(async (_req, _ctx, requestId) => {
     console.error('[TabSync Health DB Error]', { requestId, message });
   }
 
-  // Updated in Phase 5 to check live Geniffy reachability via src/memory/
-  const memoryLayer: 'online' | 'offline' =
-    env.GENIFFY_API_KEY && env.GENIFFY_API_KEY.trim().length > 0
-      ? 'online'
-      : 'offline';
+  const memoryLayer = await checkMemoryHealth();
 
   const payload: HealthResponse = {
     ok: database === 'ok',
