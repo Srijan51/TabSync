@@ -53,7 +53,10 @@ const serverEnvSchema = z.object({
       (val) => decodeEncryptionKeyBytes(val) !== null,
       'MAGIC_LINK_ENCRYPTION_KEY must be a 32-byte key (64 hex chars or 44-char base64)',
     ),
-  LLM_PROVIDER: z.enum(['gemini', 'openai', 'anthropic']).default('gemini'),
+  LLM_PROVIDER: z.preprocess(
+    emptyToUndefined,
+    z.enum(['gemini', 'openai', 'anthropic']).default('gemini'),
+  ),
   LLM_API_KEY: z.preprocess(
     emptyToUndefined,
     z.string().trim().min(1, 'LLM_API_KEY cannot be empty').optional(),
