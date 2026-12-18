@@ -398,12 +398,12 @@ export default function OwnerCatalogPage() {
             </SheetHeader>
 
             {formError ? (
-              <div
+              <p
                 role="alert"
-                className="rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm font-bold text-black"
+                className="border-l-2 border-black pl-3 py-0.5 text-sm font-bold text-black"
               >
                 {formError}
-              </div>
+              </p>
             ) : null}
 
             <div className="space-y-1.5">

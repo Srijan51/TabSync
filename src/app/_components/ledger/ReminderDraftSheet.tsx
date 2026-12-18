@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Check, Copy, RotateCcw } from 'lucide-react';
+import { Check, Copy, RotateCcw } from 'lucide-react';
 import type { LanguageCode, ReminderResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../api-client';
 import { useToast } from '../global/ToastProvider';
@@ -184,16 +184,10 @@ export function ReminderDraftSheet({
           ) : errorState ? (
             <div
               role="alert"
-              className="space-y-2.5 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-4 text-sm text-black"
+              className="space-y-2 border-l-2 border-black pl-3 py-1 text-sm text-black"
             >
-              <div className="flex items-start gap-2">
-                <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-black"
-                  aria-hidden="true"
-                />
-                <p className="font-bold leading-snug">{errorState.message}</p>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pl-6">
+              <p className="font-bold leading-snug">{errorState.message}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 {errorState.requestId ? (
                   <span className="font-mono text-xs text-[#666664]">
                     Ref: {errorState.requestId}

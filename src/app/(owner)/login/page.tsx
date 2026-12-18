@@ -73,11 +73,11 @@ export default function OwnerLoginPage() {
         {errorState ? (
           <div
             role="alert"
-            className="mb-5 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-black"
+            className="mb-5 border-l-2 border-black pl-3 py-0.5 text-black"
           >
             <p className="text-sm font-bold">{errorState.message}</p>
             {errorState.requestId ? (
-              <p className="mt-1 font-mono text-xs text-[#666664]">
+              <p className="mt-0.5 font-mono text-xs text-[#666664]">
                 Ref: {errorState.requestId}
               </p>
             ) : null}

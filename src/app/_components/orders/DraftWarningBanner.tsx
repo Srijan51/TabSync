@@ -18,7 +18,7 @@ export function DraftWarningBanner({
           <div
             key={`${warning.code}-${idx}`}
             role="status"
-            className="flex items-start gap-2.5 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm text-black"
+            className="flex items-start gap-2 border-l-2 border-black pl-3 py-1 text-sm text-black"
           >
             {isFirstTime ? (
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-black" aria-hidden="true" />

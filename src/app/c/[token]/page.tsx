@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { Eraser, Link2Off, ShoppingBag, Store } from 'lucide-react';
+import { Eraser, ShoppingBag, Store } from 'lucide-react';
 import type { CustomerMagicProfileResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../../_components/api-client';
 import { DestructiveConfirmDialog } from '../../_components/global/DestructiveConfirmDialog';
@@ -181,18 +181,11 @@ export default function CustomerMagicLinkPage() {
 
   if (errorState?.status === 404) {
     return (
-      <main className="mx-auto flex min-h-[calc(100dvh-40px)] max-w-lg flex-col justify-center px-4 py-10">
-        <div className="space-y-4 rounded-[20px] border-[1.5px] border-black bg-white p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-black bg-[#ffd801] text-black">
-            <Link2Off className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h1 className="font-display text-2xl font-extrabold text-black">
-            Shop Link Not Found
-          </h1>
-          <p className="text-base leading-relaxed text-[#666664]">
-            This shop link is invalid or expired. Please ask your shopkeeper for your link.
-          </p>
-        </div>
+      <main className="mx-auto w-full max-w-lg px-4 py-8 sm:px-6">
+        <SafeErrorCard
+          title="Shop Link Not Found"
+          message="This shop link is invalid or expired. Please ask your shopkeeper for your link."
+        />
       </main>
     );
   }

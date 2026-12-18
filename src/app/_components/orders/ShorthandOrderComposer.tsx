@@ -20,6 +20,14 @@ import type {
 } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../api-client';
 import { formatPaiseToRupees, MoneyDisplay } from '../ledger/MoneyDisplay';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../ui/alert-dialog';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
 import { Skeleton } from '../ui/skeleton';
@@ -307,58 +315,7 @@ export function ShorthandOrderComposer({
               </div>
             ) : null}
 
-            {!isDrafting && errorState ? (
-              <div
-                role="alert"
-                className="flex flex-col gap-2.5 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] px-4 py-3 text-sm text-black"
-              >
-                <div className="flex items-start gap-2">
-                  <AlertCircle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-black"
-                    aria-hidden="true"
-                  />
-                  <p className="font-bold leading-snug">{errorState.message}</p>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 pl-6">
-                  {errorState.requestId ? (
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyId()}
-                      className="inline-flex items-center gap-1 font-mono text-xs text-[#666664] hover:text-black"
-                    >
-                      <span>Ref: {errorState.requestId}</span>
-                      {copiedId ? (
-                        <Check className="h-3 w-3" />
-                      ) : (
-                        <Copy className="h-3 w-3" />
-                      )}
-                    </button>
-                  ) : (
-                    <span />
-                  )}
-                  <div className="flex flex-wrap items-center gap-2">
-                    {errorState.isLlmUnavailable ? (
-                      <button
-                        type="button"
-                        onClick={switchToManualMode}
-                        className="inline-flex items-center gap-1 rounded-full border border-black bg-[#ffd801] px-3 py-1 text-xs font-bold text-black hover:bg-[#f2cc00]"
-                      >
-                        <ShoppingBasket className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Pick from Price List</span>
-                      </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      onClick={() => void runDraft()}
-                      className="inline-flex items-center gap-1 rounded-full border border-black bg-white px-3 py-1 text-xs font-bold text-black hover:bg-[#ffd801]"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Try Again</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : null}
+            {!isDrafting ? null : null}
 
             <Button
               type="submit"
@@ -396,23 +353,23 @@ export function ShorthandOrderComposer({
             ) : catalogError ? (
               <div
                 role="alert"
-                className="flex items-center justify-between gap-2 rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3.5 text-sm font-bold text-black"
+                className="flex items-center justify-between gap-2 border-l-2 border-black pl-3 py-1 text-sm font-medium text-black"
               >
                 <span>{catalogError}</span>
                 <button
                   type="button"
                   onClick={() => void loadCatalog()}
-                  className="rounded-full border border-black bg-white px-3 py-1 text-xs"
+                  className="text-xs font-bold underline underline-offset-4"
                 >
                   Retry
                 </button>
               </div>
             ) : filteredCatalog.length === 0 ? (
-              <div className="rounded-[16px] border border-dashed border-[#cccbc7] bg-[#fff6d2]/50 p-5 text-center text-sm text-[#666664]">
+              <p className="py-4 text-center text-sm text-[#666664]">
                 {catalog && catalog.length === 0
                   ? 'No active items in the shop price list yet.'
                   : 'No matching items found.'}
-              </div>
+              </p>
             ) : (
               <div className="max-h-80 divide-y divide-[#cccbc7] overflow-y-auto pr-1">
                 {filteredCatalog.map((item) => {
@@ -472,15 +429,6 @@ export function ShorthandOrderComposer({
               </div>
             )}
 
-            {errorState ? (
-              <div
-                role="alert"
-                className="rounded-[16px] border-[1.5px] border-black bg-[#fff6d2] p-3 text-sm font-bold text-black"
-              >
-                {errorState.message}
-              </div>
-            ) : null}
-
             <div className="flex items-center justify-between border-t border-black pt-3">
               <span className="text-sm font-bold text-black">
                 Selected ({selectedCount})
@@ -503,17 +451,6 @@ export function ShorthandOrderComposer({
         )}
       </div>
 
-      {isDrafting && mode === 'ai' ? (
-        <div className="space-y-3 rounded-[20px] border border-black bg-white p-6">
-          <p className="font-display text-sm font-bold text-black">
-            Checking usual items &amp; prices…
-          </p>
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-12 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
-      ) : null}
-
       {!isDrafting && draft ? (
         <InlineDraftReceiptCard
           key={draft.draftOrderId}
@@ -524,10 +461,99 @@ export function ShorthandOrderComposer({
             setDraft(null);
             setRawInputText('');
             setSelectedQty({});
+            setErrorState(null);
             onOrderConfirmed(result);
           }}
         />
       ) : null}
+
+      <AlertDialog
+        open={Boolean(errorState)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setErrorState(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <div className="mb-1 flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-[#ffd801]">
+                <AlertCircle className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <AlertDialogTitle>
+                {errorState?.isLlmUnavailable
+                  ? 'Smart Drafting Unavailable'
+                  : 'Could Not Draft Order'}
+              </AlertDialogTitle>
+            </div>
+            <AlertDialogDescription className="text-black">
+              {errorState?.message}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {errorState?.requestId ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs text-[#666664]">
+                Ref: {errorState.requestId}
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleCopyId()}
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-black px-3 text-xs font-bold text-black hover:bg-[#fff6d2]"
+              >
+                {copiedId ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Copy ID</span>
+                  </>
+                )}
+              </button>
+            </div>
+          ) : null}
+
+          <AlertDialogFooter className="flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setErrorState(null)}
+              className="w-full sm:w-auto"
+            >
+              Close
+            </Button>
+            {errorState?.isLlmUnavailable ? (
+              <Button
+                type="button"
+                onClick={switchToManualMode}
+                className="w-full sm:w-auto"
+              >
+                <ShoppingBasket className="h-4 w-4" aria-hidden="true" />
+                <span>Pick from Price List</span>
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={() => {
+                  if (mode === 'manual') {
+                    void handleManualDraft();
+                  } else {
+                    void runDraft();
+                  }
+                }}
+                className="w-full sm:w-auto"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Try Again</span>
+              </Button>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
