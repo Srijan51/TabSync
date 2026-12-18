@@ -145,7 +145,7 @@ export function RecordPaymentSheet({
             </SheetDescription>
           </SheetHeader>
 
-          <div className="flex items-center justify-between rounded-[16px] border border-black bg-[#fff6d2] px-4 py-3">
+          <div className="flex items-center justify-between border-y border-black py-2.5">
             <span className="text-sm font-medium text-black">Current Balance</span>
             <MoneyDisplay paise={currentBalancePaise} size="md" />
           </div>
@@ -196,7 +196,7 @@ export function RecordPaymentSheet({
               highlightColor="#fff6d2"
               textColor="#000000"
               size="md"
-              radius={9999}
+              radius={12}
               placement="bottom"
               align="left"
               popDuration={180}
@@ -219,7 +219,7 @@ export function RecordPaymentSheet({
           </div>
 
           {parsedPaise !== null && parsedPaise > 0 ? (
-            <div className="flex items-center justify-between rounded-[16px] border border-[#cccbc7] bg-[#fff6d2]/60 px-4 py-3">
+            <div className="flex items-center justify-between border-t border-[#cccbc7] pt-3">
               <span className="text-sm font-medium text-black">After Payment</span>
               <MoneyDisplay paise={projectedBalance} size="md" />
             </div>

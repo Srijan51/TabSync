@@ -11,7 +11,6 @@ import {
   paiseToInputRupees,
   rupeesInputToPaise,
 } from '../../_components/ledger/MoneyDisplay';
-import { Badge } from '../../_components/ui/badge';
 import { Button } from '../../_components/ui/button';
 import GlideSelect from '../../_components/ui/GlideSelect';
 import { Input } from '../../_components/ui/input';
@@ -242,10 +241,10 @@ export default function OwnerCatalogPage() {
   const query = search.trim().toLowerCase();
   const filteredItems = query
     ? items.filter(
-        (item) =>
-          item.canonicalName.toLowerCase().includes(query) ||
-          item.aliases.some((a) => a.toLowerCase().includes(query)),
-      )
+      (item) =>
+        item.canonicalName.toLowerCase().includes(query) ||
+        item.aliases.some((a) => a.toLowerCase().includes(query)),
+    )
     : items;
 
   return (
@@ -330,28 +329,25 @@ export default function OwnerCatalogPage() {
           {filteredItems.map((item) => (
             <div
               key={item.id}
-              className={`flex flex-col gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${
-                item.isActive ? 'bg-white' : 'bg-[#fff6d2]/50 opacity-75'
-              }`}
+              className={`flex flex-col gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${item.isActive ? 'bg-white' : 'bg-[#fff6d2]/50 opacity-75'
+                }`}
             >
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-baseline gap-2.5">
                   <h2 className="font-display text-lg font-extrabold text-black">
                     {item.canonicalName}
                   </h2>
-                  <Badge variant={item.isActive ? 'advance' : 'neutral'}>
-                    {item.isActive ? 'Active' : 'Paused'}
-                  </Badge>
+                  {!item.isActive ? (
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#666664]">
+                      Paused
+                    </span>
+                  ) : null}
                 </div>
 
                 {item.aliases.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {item.aliases.map((alias, idx) => (
-                      <Badge key={`${alias}-${idx}`} variant="neutral">
-                        {alias}
-                      </Badge>
-                    ))}
-                  </div>
+                  <p className="text-sm text-[#666664]">
+                    {item.aliases.join(', ')}
+                  </p>
                 ) : null}
               </div>
 
@@ -439,7 +435,7 @@ export default function OwnerCatalogPage() {
                   highlightColor="#fff6d2"
                   textColor="#000000"
                   size="md"
-                  radius={9999}
+                  radius={12}
                   placement="bottom"
                   align="left"
                   popDuration={180}

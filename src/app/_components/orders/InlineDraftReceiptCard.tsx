@@ -290,7 +290,7 @@ export function InlineDraftReceiptCard({
         </div>
       )}
 
-      <div className="space-y-2 rounded-[16px] border border-black bg-[#fff6d2] p-4">
+      <div className="space-y-2 border-t border-black pt-3">
         <div className="flex items-center justify-between text-base">
           <span className="font-bold text-black">Order Total</span>
           <MoneyDisplay paise={orderTotalPaise} mode="neutral" size="md" />

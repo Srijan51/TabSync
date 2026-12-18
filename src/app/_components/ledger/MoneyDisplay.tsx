@@ -82,10 +82,8 @@ export function MoneyDisplay({
       {showLabel ? (
         <span
           className={cn(
-            'rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider',
-            isDue && 'border-black bg-black text-white',
-            isAdvance && 'border-black bg-[#ffd801] text-black',
-            !isDue && !isAdvance && 'border-[#cccbc7] bg-[#fff6d2] text-[#666664]',
+            'text-xs font-bold uppercase tracking-wider',
+            isDue || isAdvance ? 'text-black' : 'text-[#666664]',
           )}
         >
           {statusText}

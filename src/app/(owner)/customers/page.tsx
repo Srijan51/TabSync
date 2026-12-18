@@ -141,9 +141,8 @@ export default function CustomersLedgerListPage() {
         </Button>
       </div>
 
-      {/* Sticky Search Bar */}
-      <div className="sticky top-[98px] z-20 rounded-[20px] bg-[#fff6d2]/95 py-1 backdrop-blur sm:top-[104px]">
-        <div className="relative flex items-center">
+      {/* Search Bar */}
+      <div className="relative flex items-center">
           <Search
             className="pointer-events-none absolute left-4 h-5 w-5 text-[#666664]"
             aria-hidden="true"
@@ -171,7 +170,6 @@ export default function CustomersLedgerListPage() {
               <X className="h-4 w-4" />
             </button>
           ) : null}
-        </div>
       </div>
 
       {isLoading ? (

@@ -222,11 +222,8 @@ export default function GlideSelect({
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           {showTags && selectedOption?.tag ? (
-            <span
-              style={{ backgroundColor: accentColor, color: textColor }}
-              className="shrink-0 rounded-full border border-black px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
-            >
-              {selectedOption.tag}
+            <span className="shrink-0 text-xs font-normal text-[#666664]">
+              · {selectedOption.tag}
             </span>
           ) : null}
         </span>
@@ -270,7 +267,7 @@ export default function GlideSelect({
                 transitionDuration: `${glideDuration}ms`,
                 transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="pointer-events-none absolute inset-x-0 top-0 rounded-full border border-black/15"
+              className="pointer-events-none absolute inset-x-0 top-0 rounded-[10px] border border-black/15"
             />
 
             {options.map((option, idx) => {
@@ -287,7 +284,7 @@ export default function GlideSelect({
                   onMouseEnter={() => setActiveIndex(idx)}
                   onFocus={() => setActiveIndex(idx)}
                   onClick={() => selectOption(option, idx)}
-                  className="relative z-10 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-full px-3.5 py-2 text-left text-sm font-medium transition-colors cursor-pointer"
+                  className="relative z-10 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-[10px] px-3.5 py-2 text-left text-sm font-medium transition-colors cursor-pointer"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <span
@@ -312,13 +309,7 @@ export default function GlideSelect({
                   </span>
 
                   {showTags && option.tag ? (
-                    <span
-                      style={{
-                        backgroundColor: isSelected ? accentColor : highlightColor,
-                        color: textColor,
-                      }}
-                      className="shrink-0 rounded-full border border-black/30 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider"
-                    >
+                    <span className="shrink-0 text-xs font-normal text-[#666664]">
                       {option.tag}
                     </span>
                   ) : null}

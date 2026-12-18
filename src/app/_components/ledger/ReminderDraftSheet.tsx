@@ -167,7 +167,7 @@ export function ReminderDraftSheet({
             highlightColor="#fff6d2"
             textColor="#000000"
             size="md"
-            radius={9999}
+            radius={12}
             placement="bottom"
             align="left"
             popDuration={180}
@@ -179,7 +179,7 @@ export function ReminderDraftSheet({
           {isLoading ? (
             <div className="space-y-3">
               <Skeleton className="h-28 w-full" />
-              <Skeleton className="h-12 w-full rounded-full" />
+              <Skeleton className="h-12 w-full" />
             </div>
           ) : errorState ? (
             <div

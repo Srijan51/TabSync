@@ -22,7 +22,6 @@ import { DestructiveConfirmDialog } from '../../_components/global/DestructiveCo
 import { SafeErrorCard } from '../../_components/global/SafeErrorCard';
 import { StillLearningIndicator } from '../../_components/global/StillLearningIndicator';
 import { useToast } from '../../_components/global/ToastProvider';
-import { Badge } from '../../_components/ui/badge';
 import { Button } from '../../_components/ui/button';
 import GlideSelect from '../../_components/ui/GlideSelect';
 import { Skeleton } from '../../_components/ui/skeleton';
@@ -251,7 +250,7 @@ export default function MemoryInspectorPage() {
             highlightColor="#fff6d2"
             textColor="#000000"
             size="md"
-            radius={9999}
+            radius={12}
             placement="bottom"
             align="right"
             popDuration={180}
@@ -266,9 +265,8 @@ export default function MemoryInspectorPage() {
         <div className="flex flex-col gap-3 rounded-[20px] border border-black bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black ${
-                data.memoryOnline ? 'bg-[#ffd801] text-black' : 'bg-[#fff6d2] text-black'
-              }`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black ${data.memoryOnline ? 'bg-[#ffd801] text-black' : 'bg-[#fff6d2] text-black'
+                }`}
             >
               {data.memoryOnline ? (
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
@@ -317,7 +315,7 @@ export default function MemoryInspectorPage() {
               <Skeleton className="h-6 w-40" />
               <Skeleton className="h-4 w-full" />
               <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-12 w-full rounded-full" />
+              <Skeleton className="h-12 w-full" />
             </div>
           ))}
         </div>
@@ -364,23 +362,19 @@ export default function MemoryInspectorPage() {
                 </div>
 
                 {entry.contextSummary ? (
-                  <p className="whitespace-pre-line rounded-[16px] border border-[#cccbc7] bg-[#fff6d2]/60 p-4 text-sm leading-relaxed text-black">
+                  <p className="whitespace-pre-line text-sm leading-relaxed text-black">
                     {entry.contextSummary}
                   </p>
                 ) : (
-                  <p className="rounded-[16px] border border-dashed border-[#cccbc7] bg-[#fff6d2]/40 p-4 text-sm text-[#666664]">
+                  <p className="text-sm text-[#666664]">
                     TabSync hasn&apos;t learned anything about this customer yet. Add a quick note or confirm an order.
                   </p>
                 )}
 
                 {entry.sources.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {entry.sources.map((src, idx) => (
-                      <Badge key={`${src}-${idx}`} variant="neutral">
-                        {src}
-                      </Badge>
-                    ))}
-                  </div>
+                  <p className="text-xs text-[#666664]">
+                    Sources: {entry.sources.join(', ')}
+                  </p>
                 ) : null}
               </div>
 

@@ -287,7 +287,7 @@ export function EditOrderSheet({
             </Button>
           </div>
 
-          <div className="flex items-center justify-between rounded-[16px] border border-black bg-[#fff6d2] px-4 py-3">
+          <div className="flex items-center justify-between border-t border-black pt-3">
             <span className="text-sm font-bold text-black">New Order Total</span>
             <MoneyDisplay paise={computedTotalPaise} mode="neutral" size="md" />
           </div>

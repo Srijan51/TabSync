@@ -45,7 +45,7 @@ export function SafeErrorCard({
           <p className="font-display text-lg font-bold text-black">{message}</p>
           {requestId ? (
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-[#cccbc7] bg-[#fff6d2] px-3 py-1 font-mono text-xs text-black">
+              <span className="font-mono text-xs text-[#666664]">
                 Ref: {requestId}
               </span>
               <button

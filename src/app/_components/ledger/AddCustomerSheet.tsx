@@ -239,7 +239,7 @@ export function AddCustomerSheet({
                 highlightColor="#fff6d2"
                 textColor="#000000"
                 size="md"
-                radius={9999}
+                radius={12}
                 placement="top"
                 align="left"
                 popDuration={180}

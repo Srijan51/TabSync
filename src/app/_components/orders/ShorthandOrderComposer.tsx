@@ -238,11 +238,10 @@ export function ShorthandOrderComposer({
               setMode('ai');
               setErrorState(null);
             }}
-            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors cursor-pointer ${
-              mode === 'ai'
-                ? 'bg-[#ffd801] text-black border border-black'
-                : 'text-black hover:bg-black/5'
-            }`}
+            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors cursor-pointer ${mode === 'ai'
+              ? 'bg-[#ffd801] text-black border border-black'
+              : 'text-black hover:bg-black/5'
+              }`}
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             <span>Quick Text</span>
@@ -250,11 +249,10 @@ export function ShorthandOrderComposer({
           <button
             type="button"
             onClick={switchToManualMode}
-            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors cursor-pointer ${
-              mode === 'manual'
-                ? 'bg-[#ffd801] text-black border border-black'
-                : 'text-black hover:bg-black/5'
-            }`}
+            className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors cursor-pointer ${mode === 'manual'
+              ? 'bg-[#ffd801] text-black border border-black'
+              : 'text-black hover:bg-black/5'
+              }`}
           >
             <ShoppingBasket className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -288,7 +286,8 @@ export function ShorthandOrderComposer({
             />
 
             {exampleChips.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                <span className="text-xs font-medium text-[#666664]">Try:</span>
                 {exampleChips.map((chip) => (
                   <button
                     key={chip}
@@ -300,7 +299,7 @@ export function ShorthandOrderComposer({
                         setErrorState(null);
                       }
                     }}
-                    className="min-h-[40px] rounded-full border border-black bg-[#fff6d2] px-4 py-1.5 text-sm font-medium text-black transition-colors hover:bg-[#ffd801] disabled:opacity-50"
+                    className="py-1 text-left text-sm font-medium text-black underline decoration-[#cccbc7] underline-offset-4 transition-colors hover:decoration-black disabled:opacity-50"
                   >
                     {chip}
                   </button>
@@ -415,16 +414,14 @@ export function ShorthandOrderComposer({
                   : 'No matching items found.'}
               </div>
             ) : (
-              <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+              <div className="max-h-80 divide-y divide-[#cccbc7] overflow-y-auto pr-1">
                 {filteredCatalog.map((item) => {
                   const qty = selectedQty[item.id] ?? 0;
                   return (
                     <div
                       key={item.id}
-                      className={`flex items-center justify-between gap-3 rounded-[16px] border p-3.5 ${
-                        qty > 0
-                          ? 'border-black bg-[#fff6d2]'
-                          : 'border-[#cccbc7] bg-white'
+                      className={`flex items-center justify-between gap-3 py-3 ${
+                        qty > 0 ? 'bg-[#fff6d2]/50 px-2' : ''
                       }`}
                     >
                       <div className="min-w-0 flex-1">
@@ -485,7 +482,7 @@ export function ShorthandOrderComposer({
               </div>
             ) : null}
 
-            <div className="flex items-center justify-between rounded-[16px] border border-black bg-[#fff6d2] px-4 py-2.5">
+            <div className="flex items-center justify-between border-t border-black pt-3">
               <span className="text-sm font-bold text-black">
                 Selected ({selectedCount})
               </span>

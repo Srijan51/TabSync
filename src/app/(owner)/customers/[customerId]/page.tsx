@@ -264,9 +264,9 @@ export default function CustomerLedgerDetailPage() {
       <div className="space-y-4">
         <Skeleton className="h-44 w-full" />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Skeleton className="h-12 w-full rounded-full" />
-          <Skeleton className="h-12 w-full rounded-full" />
-          <Skeleton className="h-12 w-full rounded-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
         </div>
         <div className="space-y-3">
           <Skeleton className="h-24 w-full" />
@@ -688,10 +688,8 @@ export default function CustomerLedgerDetailPage() {
                             </p>
                           </div>
                           <span
-                            className={`rounded-full border px-3 py-1 font-mono text-sm font-medium tabular-nums ${
-                              isDebit
-                                ? 'border-black bg-black text-white'
-                                : 'border-black bg-[#ffd801] text-black'
+                            className={`font-mono text-sm font-bold tabular-nums ${
+                              isDebit ? 'text-black' : 'text-[#666664]'
                             }`}
                           >
                             {isDebit ? '+' : '-'}
