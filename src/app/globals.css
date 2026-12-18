@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), var(--font-noto-bengali), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --paper-canvas: #faf8f5;
+  --surface-card: #ffffff;
+  --ledger-border: #e5e0d8;
+  --primary-ink: #1c1917;
+  --secondary-ink: #57534e;
+}
+
+html,
+body {
+  background-color: var(--paper-canvas);
+  color: var(--primary-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Prevent iOS Safari zoom on input focus */
+input,
+textarea,
+select {
+  font-size: 16px;
+}
