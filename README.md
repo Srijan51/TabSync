@@ -27,7 +27,33 @@ TabSync enforces strict module boundaries inside `src/`:
 
 ---
 
-## Local Setup
+## Quick Setup Across Devices (Docker + Neon DB)
+
+To run TabSync on any laptop/device without installing Node toolchains or generating secrets manually, while still pointing at the shared **Neon PostgreSQL** database:
+
+1. **Copy or bootstrap environment variables:**
+   - Either copy `.env.local` from your primary machine (recommended if sharing existing encrypted customer Magic Links in Neon), **or** create `.env.local` with just your `DATABASE_URL` (and optional `GENIFFY_API_KEY`):
+     ```env
+     DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
+     GENIFFY_API_KEY=
+     ```
+   - Missing `OWNER_SESSION_SECRET`, `MAGIC_LINK_ENCRYPTION_KEY`, and demo defaults are automatically generated and persisted in the container volume on first boot (or locally via `npm run env:init`).
+
+2. **Start with Docker Compose:**
+   ```bash
+   docker compose up --build
+   ```
+   Open `http://localhost:3000/login`. Copied Magic Links automatically adapt to whatever URL the browser requests from (`localhost:3000`, LAN IP, or the live judge URL).
+
+   > For production/self-hosted container builds against Neon DB, use `Dockerfile`:
+   > ```bash
+   > docker build -t tabsync-prod .
+   > docker run -p 3000:3000 --env-file .env.local tabsync-prod
+   > ```
+
+---
+
+## Local Setup (Without Docker)
 
 ### 1. Install dependencies
 ```bash
@@ -35,9 +61,9 @@ npm install
 ```
 
 ### 2. Configure environment variables
-Copy `.env.example` to `.env.local` and fill in your credentials:
+Run the bootstrap script to generate `.env.local` with `OWNER_SESSION_SECRET`, `MAGIC_LINK_ENCRYPTION_KEY`, and demo defaults, then paste your Neon `DATABASE_URL`:
 ```bash
-cp .env.example .env.local
+npm run env:init
 ```
 Required keys:
 - `DATABASE_URL` — Pooled PostgreSQL URL (Neon or Supabase)

@@ -23,7 +23,12 @@ export function CopyMagicLinkButton({
   const [copied, setCopied] = useState(false);
   const { showToast } = useToast();
 
+  const isUnavailable = !url;
+
   const handleCopy = async () => {
+    if (isUnavailable) {
+      return;
+    }
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -47,6 +52,12 @@ export function CopyMagicLinkButton({
       type="button"
       variant={variant}
       size={size}
+      disabled={isUnavailable}
+      title={
+        isUnavailable
+          ? 'Magic link unavailable (MAGIC_LINK_ENCRYPTION_KEY mismatch with stored token)'
+          : undefined
+      }
       onClick={handleCopy}
       className={className}
     >

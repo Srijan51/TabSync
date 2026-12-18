@@ -4,10 +4,11 @@ import { z } from 'zod';
 import { syncOrEnqueueAdd } from '@/memory/sync-queue';
 import {
   buildMagicLinkUrl,
-  buildMagicLinkUrlFromEncrypted,
   encryptMagicToken,
   generateMagicToken,
   hashMagicToken,
+  resolveRequestBaseUrl,
+  safeBuildMagicLinkUrlFromEncrypted,
 } from '../auth/magic-link';
 import { requireOwnerSession } from '../auth/owner-session';
 import {
@@ -102,7 +103,8 @@ export const handleCreateOwnerCustomer = withApiHandler(
     const rawToken = generateMagicToken();
     const magicTokenHash = hashMagicToken(rawToken);
     const magicTokenEncrypted = encryptMagicToken(rawToken);
-    const magicLinkUrl = buildMagicLinkUrl(rawToken);
+    const baseUrl = resolveRequestBaseUrl(req);
+    const magicLinkUrl = buildMagicLinkUrl(rawToken, baseUrl);
 
     const customer = await createCustomerWithOpeningBalance({
       shopId: session.shopId,
@@ -232,11 +234,15 @@ export const handleListOwnerCustomers = withApiHandler(
       }
     }
 
+    const baseUrl = resolveRequestBaseUrl(req);
     const list: CustomerSummaryDto[] = rows.map((row) =>
       toCustomerSummaryDto(row, {
         pendingDeliveriesCount: deliveryCounts.get(row.id) ?? 0,
         nextPromiseDate: nextPromises.get(row.id) ?? null,
-        magicLinkUrl: buildMagicLinkUrlFromEncrypted(row.magicTokenEncrypted),
+        magicLinkUrl: safeBuildMagicLinkUrlFromEncrypted(
+          row.magicTokenEncrypted,
+          baseUrl,
+        ),
       }),
     );
 
@@ -388,10 +394,14 @@ export const handleGetOwnerCustomerDetail = withApiHandler<{
     createdAt: l.createdAt.toISOString(),
   }));
 
+  const baseUrl = resolveRequestBaseUrl(req);
   const customerDto = toCustomerSummaryDto(customer, {
     pendingDeliveriesCount,
     nextPromiseDate: pendingPromiseDates[0] ?? null,
-    magicLinkUrl: buildMagicLinkUrlFromEncrypted(customer.magicTokenEncrypted),
+    magicLinkUrl: safeBuildMagicLinkUrlFromEncrypted(
+      customer.magicTokenEncrypted,
+      baseUrl,
+    ),
   });
 
   const payload: CustomerDetailResponse = {

@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: tabsync-app
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.local
+        required: false
+      - path: .env
+        required: false
+    environment:
+      - WATCHPACK_POLLING=true
+    volumes:
+      - .:/app
+      - tabsync_node_modules:/app/node_modules
+      - tabsync_next:/app/.next
+      - tabsync_secrets:/app/.tabsync
+    restart: unless-stopped
+
+  # Optional offline local PostgreSQL (only started if running: docker compose --profile local-db up)
+  # By default, TabSync connects directly to your Neon DATABASE_URL.
+  local-db:
+    image: postgres:16-alpine
+    profiles: ["local-db"]
+    container_name: tabsync-local-db
+    environment:
+      POSTGRES_USER: tabsync
+      POSTGRES_PASSWORD: tabsync_dev_password
+      POSTGRES_DB: tabsync
+    ports:
+      - "5432:5432"
+    volumes:
+      - tabsync_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tabsync -d tabsync"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  tabsync_node_modules:
+  tabsync_next:
+  tabsync_secrets:
+  tabsync_pgdata:

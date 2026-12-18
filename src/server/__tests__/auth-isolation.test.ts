@@ -34,11 +34,14 @@ vi.mock('../db', async () => {
 });
 
 import {
+  buildMagicLinkUrl,
   decryptMagicToken,
   encryptMagicToken,
   generateMagicToken,
   hashMagicToken,
   resolveHybridActor,
+  resolveRequestBaseUrl,
+  safeBuildMagicLinkUrlFromEncrypted,
 } from '../auth/magic-link';
 import { hashPassword, verifyPassword } from '../auth/owner-session';
 import { ForbiddenError, UnauthorizedError } from '../errors';
@@ -109,5 +112,24 @@ describe('Auth, Cryptography & Customer Isolation', () => {
     expect(() => assertSpaceBelongsToCustomer(spaceA, 'shop-1', 'cust-A')).not.toThrow();
     expect(() => assertSpaceBelongsToCustomer(spaceA, 'shop-1', 'cust-B')).toThrow();
     expect(() => buildCustomerSpaceId('shop/1', 'cust-A')).toThrow();
+  });
+
+  it('derives magic link base URLs from live request headers and fails safely on key mismatch', () => {
+    const proxiedReq = {
+      headers: new Headers({
+        'x-forwarded-host': 'tabsync-demo.vercel.app',
+        'x-forwarded-proto': 'https',
+      }),
+      nextUrl: { origin: 'http://localhost:3000', protocol: 'http:' },
+    } as unknown as NextRequest;
+
+    const baseUrl = resolveRequestBaseUrl(proxiedReq);
+    expect(baseUrl).toBe('https://tabsync-demo.vercel.app');
+    expect(buildMagicLinkUrl('tok_123', baseUrl)).toBe(
+      'https://tabsync-demo.vercel.app/c/tok_123',
+    );
+    expect(safeBuildMagicLinkUrlFromEncrypted('not-a-valid-cipher', baseUrl)).toBe(
+      '',
+    );
   });
 });

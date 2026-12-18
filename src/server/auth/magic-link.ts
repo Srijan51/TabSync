@@ -89,13 +89,64 @@ export function decryptMagicToken(encryptedPayload: string): string {
   return plaintext.toString('utf8');
 }
 
-export function buildMagicLinkUrl(rawToken: string): string {
-  const baseUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '');
+export function resolveRequestBaseUrl(req?: NextRequest): string {
+  if (req) {
+    const forwardedHost = req.headers
+      .get('x-forwarded-host')
+      ?.split(',')[0]
+      ?.trim();
+    const hostHeader = req.headers.get('host')?.split(',')[0]?.trim();
+    const host = forwardedHost || hostHeader;
+
+    if (host) {
+      const forwardedProto = req.headers
+        .get('x-forwarded-proto')
+        ?.split(',')[0]
+        ?.trim();
+      const urlProto = req.nextUrl?.protocol?.replace(/:$/, '');
+      const defaultProto =
+        host.startsWith('localhost') || host.startsWith('127.0.0.1')
+          ? 'http'
+          : 'https';
+      const proto = forwardedProto || urlProto || defaultProto;
+      return `${proto}://${host}`.replace(/\/+$/, '');
+    }
+
+    if (req.nextUrl?.origin && req.nextUrl.origin !== 'null') {
+      return req.nextUrl.origin.replace(/\/+$/, '');
+    }
+  }
+
+  return env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, '');
+}
+
+export function buildMagicLinkUrl(
+  rawToken: string,
+  baseUrlOverride?: string,
+): string {
+  const baseUrl = (baseUrlOverride ?? env.NEXT_PUBLIC_APP_URL).replace(
+    /\/+$/,
+    '',
+  );
   return `${baseUrl}/c/${rawToken}`;
 }
 
-export function buildMagicLinkUrlFromEncrypted(encryptedToken: string): string {
-  return buildMagicLinkUrl(decryptMagicToken(encryptedToken));
+export function buildMagicLinkUrlFromEncrypted(
+  encryptedToken: string,
+  baseUrlOverride?: string,
+): string {
+  return buildMagicLinkUrl(decryptMagicToken(encryptedToken), baseUrlOverride);
+}
+
+export function safeBuildMagicLinkUrlFromEncrypted(
+  encryptedToken: string,
+  baseUrlOverride?: string,
+): string {
+  try {
+    return buildMagicLinkUrlFromEncrypted(encryptedToken, baseUrlOverride);
+  } catch {
+    return '';
+  }
 }
 
 export interface ResolvedCustomerContext {
