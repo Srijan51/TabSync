@@ -420,9 +420,8 @@ export function ShorthandOrderComposer({
                   return (
                     <div
                       key={item.id}
-                      className={`flex items-center justify-between gap-3 py-3 ${
-                        qty > 0 ? 'bg-[#fff6d2]/50 px-2' : ''
-                      }`}
+                      className={`flex items-center justify-between gap-3 py-3 ${qty > 0 ? 'bg-[#fff6d2]/50 px-2' : ''
+                        }`}
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-black">
