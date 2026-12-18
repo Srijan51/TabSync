@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookOpen, Brain, CalendarCheck2, LogOut, Store } from 'lucide-react';
+import { BookOpen, Brain, CalendarCheck2, LogOut, Store, Tag } from 'lucide-react';
 import type { HealthResponse, OwnerSessionResponse, RetrySyncResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../_components/api-client';
 import { MemoryOfflineBanner } from '../_components/global/MemoryOfflineBanner';
@@ -16,6 +16,7 @@ import { cn } from '../_components/ui/utils';
 const DESKTOP_NAV_ITEMS = [
   { href: '/today', label: 'Today', icon: CalendarCheck2 },
   { href: '/customers', label: 'Ledger', icon: BookOpen },
+  { href: '/catalog', label: 'Price List', icon: Tag },
   { href: '/memory', label: 'Memory', icon: Brain },
 ] as const;
 

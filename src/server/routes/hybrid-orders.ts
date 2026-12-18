@@ -19,6 +19,8 @@ import {
 } from '../contracts';
 import { catalogItems, customers, db, orderItems, orders } from '../db';
 import {
+  computeLineTotalPaise,
+  computeOrderTotalPaise,
   confirmOrderInLedger,
   formatQuantityDecimal,
 } from '../db/ledger';
@@ -55,20 +57,21 @@ export const handleDraftOrder = withApiHandler(
     );
 
     const effectiveSource =
-      actor.kind === 'customer' ? 'customer_magic_link' : input.source;
+      actor.kind === 'customer'
+        ? 'customer_magic_link'
+        : input.manualItems && input.manualItems.length > 0
+          ? 'owner_manual'
+          : input.source;
 
-    const [memoryBriefing, catalogRows] = await Promise.all([
-      briefingForCustomer(actor.customer.geniffySpaceId, input.rawInputText),
-      db
-        .select()
-        .from(catalogItems)
-        .where(
-          and(
-            eq(catalogItems.shopId, actor.shopId),
-            eq(catalogItems.isActive, true),
-          ),
+    const catalogRows = await db
+      .select()
+      .from(catalogItems)
+      .where(
+        and(
+          eq(catalogItems.shopId, actor.shopId),
+          eq(catalogItems.isActive, true),
         ),
-    ]);
+      );
 
     const catalogDtos: CatalogItemDto[] = catalogRows.map((c) => ({
       id: c.id,
@@ -79,11 +82,52 @@ export const handleDraftOrder = withApiHandler(
       isActive: c.isActive,
     }));
 
-    const parsed = await parseMultilingualOrder({
-      rawInputText: input.rawInputText,
-      catalog: catalogDtos,
-      memoryBriefing,
-    });
+    let parsed: Awaited<ReturnType<typeof parseMultilingualOrder>>;
+    let rawInputForOrder: string;
+
+    if (input.manualItems && input.manualItems.length > 0) {
+      const catalogById = new Map(catalogDtos.map((c) => [c.id, c]));
+      const manualResolved: OrderItemDto[] = input.manualItems.map((m, idx) => {
+        const cat = m.catalogItemId ? catalogById.get(m.catalogItemId) : undefined;
+        const unitPricePaise = cat ? cat.unitPricePaise : (m.unitPricePaise ?? 0);
+        const isUnpriced = unitPricePaise <= 0;
+        const lineTotalPaise = computeLineTotalPaise(m.quantity, unitPricePaise);
+        return {
+          id: `manual-item-${idx + 1}`,
+          catalogItemId: cat ? cat.id : (m.catalogItemId ?? null),
+          itemName: cat ? cat.canonicalName : m.itemName.trim(),
+          quantity: m.quantity,
+          unit: cat ? cat.defaultUnit : m.unit.trim(),
+          unitPricePaise,
+          lineTotalPaise,
+          isUnpriced,
+        };
+      });
+
+      rawInputForOrder =
+        input.rawInputText?.trim() ||
+        manualResolved.map((i) => `${i.quantity} ${i.unit} ${i.itemName}`).join(', ');
+
+      parsed = {
+        detectedLanguage: actor.customer.preferredLanguage,
+        draftedFromMemory: false,
+        memoryOfflineFallback: false,
+        items: manualResolved,
+        warnings: [],
+        orderTotalPaise: computeOrderTotalPaise(manualResolved),
+      };
+    } else {
+      rawInputForOrder = input.rawInputText?.trim() ?? '';
+      const memoryBriefing = await briefingForCustomer(
+        actor.customer.geniffySpaceId,
+        rawInputForOrder,
+      );
+      parsed = await parseMultilingualOrder({
+        rawInputText: rawInputForOrder,
+        catalog: catalogDtos,
+        memoryBriefing,
+      });
+    }
 
     const persisted = await db.transaction(async (tx) => {
       const insertedOrders = await tx
@@ -93,7 +137,7 @@ export const handleDraftOrder = withApiHandler(
           customerId: actor.customerId,
           source: effectiveSource,
           status: 'draft',
-          rawInputText: input.rawInputText,
+          rawInputText: rawInputForOrder,
           draftedFromMemory: parsed.draftedFromMemory,
           totalPaise: parsed.orderTotalPaise,
         })

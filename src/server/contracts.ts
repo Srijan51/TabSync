@@ -222,6 +222,20 @@ export const catalogItemCreateSchema = z.object({
 });
 export type CatalogItemCreateRequest = z.infer<typeof catalogItemCreateSchema>;
 
+export const catalogItemUpdateSchema = z
+  .object({
+    canonicalName: z.string().trim().min(1).max(120).optional(),
+    aliases: z.array(z.string().trim().min(1).max(80)).optional(),
+    defaultUnit: z.string().trim().min(1).max(20).optional(),
+    unitPricePaise: z.number().int().positive('Unit price must be greater than zero.').optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine(
+    (obj) => Object.values(obj).some((v) => v !== undefined),
+    'At least one field must be provided to update.',
+  );
+export type CatalogItemUpdateRequest = z.infer<typeof catalogItemUpdateSchema>;
+
 export interface CatalogItemDto {
   id: string;
   canonicalName: string;
@@ -288,11 +302,31 @@ export interface TodayDashboardResponse {
 // D. Hybrid Order Drafting & Confirmation Contracts
 // ---------------------------------------------------------------------------
 
-export const draftOrderRequestSchema = z.object({
-  customerId: z.string().uuid().optional(),
-  rawInputText: z.string().trim().min(1, 'Please type what is needed.').max(2000),
-  source: orderSourceSchema,
+export const orderItemMutationSchema = z.object({
+  catalogItemId: z.string().uuid().nullable().optional(),
+  itemName: z.string().trim().min(1, 'Item name is required.').max(140),
+  quantity: z.number().positive('Quantity must be greater than zero.'),
+  unit: z.string().trim().min(1, 'Unit is required.').max(20),
+  unitPricePaise: z.number().int().nonnegative().optional(),
 });
+export type OrderItemMutationInput = z.infer<typeof orderItemMutationSchema>;
+
+export const draftOrderRequestSchema = z
+  .object({
+    customerId: z.string().uuid().optional(),
+    rawInputText: z.string().trim().max(2000).optional(),
+    source: orderSourceSchema,
+    manualItems: z.array(orderItemMutationSchema).min(1).optional(),
+  })
+  .refine(
+    (val) =>
+      (val.manualItems && val.manualItems.length > 0) ||
+      Boolean(val.rawInputText && val.rawInputText.trim().length > 0),
+    {
+      message: 'Please type what is needed or pick items from the price list.',
+      path: ['rawInputText'],
+    },
+  );
 export type DraftOrderRequest = z.infer<typeof draftOrderRequestSchema>;
 
 export interface DraftWarningDto {
@@ -315,15 +349,6 @@ export interface DraftOrderResponse {
   canConfirm: boolean;
   requestId: string;
 }
-
-export const orderItemMutationSchema = z.object({
-  catalogItemId: z.string().uuid().nullable().optional(),
-  itemName: z.string().trim().min(1, 'Item name is required.').max(140),
-  quantity: z.number().positive('Quantity must be greater than zero.'),
-  unit: z.string().trim().min(1, 'Unit is required.').max(20),
-  unitPricePaise: z.number().int().nonnegative().optional(),
-});
-export type OrderItemMutationInput = z.infer<typeof orderItemMutationSchema>;
 
 export const confirmOrderRequestSchema = z.object({
   items: z.array(orderItemMutationSchema).min(1).optional(),

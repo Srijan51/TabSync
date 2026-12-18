@@ -1,16 +1,17 @@
 import 'server-only';
-import { and, desc, eq, inArray, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ne } from 'drizzle-orm';
 import { checkMemoryHealth } from '@/memory/client';
 import { assertSpaceBelongsToCustomer } from '@/memory/spaces';
 import { syncOrEnqueueForget } from '@/memory/sync-queue';
 import { requireCustomerByMagicToken } from '../auth/magic-link';
 import {
   forgetConfirmSchema,
+  type CatalogItemDto,
   type CustomerMagicProfileResponse,
   type OrderDto,
   type OrderItemDto,
 } from '../contracts';
-import { customers, db, orderItems, orders } from '../db';
+import { catalogItems, customers, db, orderItems, orders } from '../db';
 import {
   jsonWithRequestId,
   parseJsonBody,
@@ -132,6 +133,43 @@ export const handleForgetMagicCustomer = withApiHandler<{ token: string }>(
         forgotten: true,
         memorySyncStatus: syncRes.memorySyncStatus,
         message: 'Your personal ordering history has been erased from memory.',
+        requestId,
+      },
+      requestId,
+      200,
+    );
+  },
+);
+
+export const handleGetMagicCatalog = withApiHandler<{ token: string }>(
+  async (_req, ctx, requestId) => {
+    const { token } = await ctx.params;
+    const { customer } = await requireCustomerByMagicToken(token);
+
+    const rows = await db
+      .select()
+      .from(catalogItems)
+      .where(
+        and(
+          eq(catalogItems.shopId, customer.shopId),
+          eq(catalogItems.isActive, true),
+        ),
+      )
+      .orderBy(asc(catalogItems.canonicalName));
+
+    const items: CatalogItemDto[] = rows.map((row) => ({
+      id: row.id,
+      canonicalName: row.canonicalName,
+      aliases: row.aliases,
+      defaultUnit: row.defaultUnit,
+      unitPricePaise: row.unitPricePaise,
+      isActive: row.isActive,
+    }));
+
+    return jsonWithRequestId(
+      {
+        ok: true,
+        items,
         requestId,
       },
       requestId,
