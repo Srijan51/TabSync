@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, Store } from 'lucide-react';
+import { BookOpen, Brain, CalendarCheck2, LogOut, Store } from 'lucide-react';
 import type { HealthResponse, OwnerSessionResponse, RetrySyncResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../_components/api-client';
 import { MemoryOfflineBanner } from '../_components/global/MemoryOfflineBanner';
@@ -10,6 +11,13 @@ import { OwnerBottomNav } from '../_components/global/OwnerBottomNav';
 import { useToast } from '../_components/global/ToastProvider';
 import { Button } from '../_components/ui/button';
 import { Skeleton } from '../_components/ui/skeleton';
+import { cn } from '../_components/ui/utils';
+
+const DESKTOP_NAV_ITEMS = [
+  { href: '/today', label: 'Today', icon: CalendarCheck2 },
+  { href: '/customers', label: 'Ledger', icon: BookOpen },
+  { href: '/memory', label: 'Memory', icon: Brain },
+] as const;
 
 export default function OwnerShellLayout({
   children,
@@ -152,7 +160,7 @@ export default function OwnerShellLayout({
 
   if (authState !== 'authenticated') {
     return (
-      <div className="mx-auto max-w-lg space-y-4 px-4 pb-24 pt-4">
+      <div className="mx-auto w-full max-w-lg space-y-4 px-4 pb-24 pt-4 sm:px-6 md:max-w-3xl md:pb-10 lg:max-w-5xl">
         <Skeleton className="h-14 w-full rounded-xl" />
         <Skeleton className="h-32 w-full rounded-xl" />
         <Skeleton className="h-28 w-full rounded-xl" />
@@ -162,8 +170,8 @@ export default function OwnerShellLayout({
 
   return (
     <div className="min-h-dvh bg-[#FAF8F5]">
-      <header className="border-b border-[#E5E0D8] bg-white">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-3 px-4 py-3">
+      <header className="sticky top-8 z-30 border-b border-[#E5E0D8] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-lg items-center justify-between gap-3 px-4 py-3 sm:px-6 md:max-w-3xl lg:max-w-5xl">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-900 text-white">
               <Store className="h-5 w-5" aria-hidden="true" />
@@ -178,6 +186,32 @@ export default function OwnerShellLayout({
             </div>
           </div>
 
+          <nav
+            aria-label="Owner desktop navigation"
+            className="hidden items-center gap-1 md:flex"
+          >
+            {DESKTOP_NAV_ITEMS.map((item) => {
+              const isActive =
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    'inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors',
+                    isActive
+                      ? 'bg-blue-50 text-blue-900'
+                      : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
           <Button
             type="button"
             variant="outline"
@@ -191,7 +225,7 @@ export default function OwnerShellLayout({
         </div>
       </header>
 
-      <main className="mx-auto max-w-lg space-y-4 px-4 pb-24 pt-3">
+      <main className="mx-auto w-full max-w-lg space-y-5 px-4 pb-24 pt-4 sm:px-6 md:max-w-3xl md:pb-10 lg:max-w-5xl">
         <MemoryOfflineBanner
           memoryOnline={health.memoryOnline}
           pendingSyncCount={health.pendingSyncCount}

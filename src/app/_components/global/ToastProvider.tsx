@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 top-10 z-50 mx-auto flex max-w-lg flex-col gap-2 px-4"
+        className="pointer-events-none fixed inset-x-0 top-10 z-50 mx-auto flex max-w-lg flex-col gap-2 px-4 md:left-auto md:right-4 md:mx-0 md:w-full md:max-w-sm"
       >
         {toasts.map((toast) => {
           const isError = toast.variant === 'error';

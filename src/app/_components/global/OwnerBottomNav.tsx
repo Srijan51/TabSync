@@ -17,7 +17,7 @@ export function OwnerBottomNav() {
   return (
     <nav
       aria-label="Owner primary navigation"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E0D8] bg-white/95 backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E5E0D8] bg-white/95 backdrop-blur md:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-3">
         {NAV_ITEMS.map((item) => {
