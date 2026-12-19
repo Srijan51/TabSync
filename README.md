@@ -22,7 +22,7 @@ TabSync enforces strict module boundaries inside `src/`:
 - **UI:** Tailwind CSS v4, Radix UI primitives (`Dialog`, `AlertDialog`, `Tabs`), `lucide-react`, `Inter` + `Noto Sans Bengali`
 - **Database & ORM:** PostgreSQL (Neon/Supabase pooled), Drizzle ORM, `postgres`
 - **Memory Layer:** Geniffy (`geniffy` TypeScript SDK)
-- **LLM Adapter:** Provider-agnostic `LLMProvider` (Gemini / OpenAI / Anthropic)
+- **LLM Adapter:** Provider-agnostic `LLMProvider` (Gemini / OpenAI / Anthropic / Groq)
 - **Testing & CLI:** Vitest, `tsx`
 
 ---
@@ -70,7 +70,7 @@ Required keys:
 - `OWNER_SESSION_SECRET` — 32+ char random secret
 - `MAGIC_LINK_ENCRYPTION_KEY` — 32-byte AES-256-GCM key (64 hex chars or 44-char base64)
 - `GENIFFY_API_KEY` — Geniffy server API key (if omitted, app runs in offline-memory fallback mode)
-- `LLM_PROVIDER` (`gemini` | `openai` | `anthropic`) and `LLM_API_KEY`
+- `LLM_PROVIDER` (`gemini` | `openai` | `anthropic` | `groq`), `LLM_API_KEY`, and optional `LLM_MODEL`
 - `DEMO_SHOP_NAME`, `DEMO_OWNER_EMAIL`, `DEMO_OWNER_PASSWORD` (test-only credentials for seeding)
 - `NEXT_PUBLIC_APP_URL` (`http://localhost:3000` locally)
 

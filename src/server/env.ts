@@ -55,7 +55,11 @@ const serverEnvSchema = z.object({
     ),
   LLM_PROVIDER: z.preprocess(
     emptyToUndefined,
-    z.enum(['gemini', 'openai', 'anthropic']).default('gemini'),
+    z.enum(['gemini', 'openai', 'anthropic', 'groq']).default('gemini'),
+  ),
+  LLM_MODEL: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1, 'LLM_MODEL cannot be empty').optional(),
   ),
   LLM_API_KEY: z.preprocess(
     emptyToUndefined,

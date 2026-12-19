@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { env } from '../env';
 import { LlmUnavailableError } from '../errors';
 
-export type SupportedLlmProviderName = 'gemini' | 'openai' | 'anthropic';
+export type SupportedLlmProviderName = 'gemini' | 'openai' | 'anthropic' | 'groq';
 
 export interface LlmGenerateTextOptions {
   systemPrompt: string;
@@ -53,10 +53,16 @@ async function fetchWithTimeout(
 class HttpLlmProvider implements LLMProvider {
   public readonly providerName: SupportedLlmProviderName;
   private readonly apiKey: string;
+  private readonly modelOverride?: string;
 
-  constructor(providerName: SupportedLlmProviderName, apiKey: string) {
+  constructor(
+    providerName: SupportedLlmProviderName,
+    apiKey: string,
+    modelOverride?: string,
+  ) {
     this.providerName = providerName;
     this.apiKey = apiKey;
+    this.modelOverride = modelOverride;
   }
 
   async generateText(options: LlmGenerateTextOptions): Promise<string> {
@@ -103,7 +109,8 @@ class HttpLlmProvider implements LLMProvider {
     const temperature = options.temperature ?? 0.1;
 
     if (this.providerName === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+      const model = this.modelOverride ?? 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
       const res = await fetchWithTimeout(
         url,
         {
@@ -143,39 +150,26 @@ class HttpLlmProvider implements LLMProvider {
       return text;
     }
 
-    if (this.providerName === 'openai') {
-      const res = await fetchWithTimeout(
-        'https://api.openai.com/v1/chat/completions',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${this.apiKey}`,
-          },
-          body: JSON.stringify({
-            model: 'gpt-4o-mini',
-            temperature,
-            ...(expectJson ? { response_format: { type: 'json_object' } } : {}),
-            messages: [
-              { role: 'system', content: options.systemPrompt },
-              { role: 'user', content: options.userPrompt },
-            ],
-          }),
-        },
-        LLM_TIMEOUT_MS,
-      );
-
-      if (!res.ok) {
-        throw new Error(`OpenAI HTTP ${res.status}`);
-      }
-      const data = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string | null } }>;
-      };
-      const text = data.choices?.[0]?.message?.content;
-      if (!text) {
-        throw new Error('Empty OpenAI response');
-      }
-      return text;
+    if (this.providerName === 'openai' || this.providerName === 'groq') {
+      const config =
+        this.providerName === 'groq'
+          ? {
+              label: 'Groq',
+              endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+              defaultModel: 'openai/gpt-oss-120b',
+            }
+          : {
+              label: 'OpenAI',
+              endpoint: 'https://api.openai.com/v1/chat/completions',
+              defaultModel: 'gpt-4o-mini',
+            };
+      return this.callOpenAiCompatibleChat({
+        ...config,
+        model: this.modelOverride ?? config.defaultModel,
+        options,
+        expectJson,
+        temperature,
+      });
     }
 
     // Anthropic
@@ -189,7 +183,7 @@ class HttpLlmProvider implements LLMProvider {
           'anthropic-version': '2023-06-01',
         },
         body: JSON.stringify({
-          model: 'claude-3-5-haiku-20241022',
+          model: this.modelOverride ?? 'claude-3-5-haiku-20241022',
           max_tokens: 1024,
           temperature,
           system: options.systemPrompt,
@@ -211,6 +205,56 @@ class HttpLlmProvider implements LLMProvider {
     }
     return text;
   }
+
+  private async callOpenAiCompatibleChat(params: {
+    label: string;
+    endpoint: string;
+    model: string;
+    options: LlmGenerateTextOptions;
+    expectJson: boolean;
+    temperature: number;
+  }): Promise<string> {
+    const res = await fetchWithTimeout(
+      params.endpoint,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: params.model,
+          temperature: params.temperature,
+          ...(params.expectJson ? { response_format: { type: 'json_object' } } : {}),
+          messages: [
+            { role: 'system', content: params.options.systemPrompt },
+            { role: 'user', content: params.options.userPrompt },
+          ],
+        }),
+      },
+      LLM_TIMEOUT_MS,
+    );
+
+    if (!res.ok) {
+      throw new Error(`${params.label} HTTP ${res.status}`);
+    }
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string | null } }>;
+    };
+    const text = data.choices?.[0]?.message?.content;
+    if (!text) {
+      throw new Error(`Empty ${params.label} response`);
+    }
+    return text;
+  }
+}
+
+export function createLlmProvider(
+  providerName: SupportedLlmProviderName,
+  apiKey: string,
+  modelOverride?: string,
+): LLMProvider {
+  return new HttpLlmProvider(providerName, apiKey, modelOverride);
 }
 
 export function getLLMProvider(override?: LLMProvider): LLMProvider {
@@ -221,5 +265,5 @@ export function getLLMProvider(override?: LLMProvider): LLMProvider {
   if (!apiKey) {
     throw new LlmUnavailableError();
   }
-  return new HttpLlmProvider(env.LLM_PROVIDER, apiKey);
+  return createLlmProvider(env.LLM_PROVIDER, apiKey, env.LLM_MODEL);
 }

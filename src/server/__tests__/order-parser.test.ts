@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { BriefingResult } from '@/memory/operations';
 import type { CatalogItemDto } from '../contracts';
+import { loadServerEnv } from '../env';
 import { LlmUnavailableError, ValidationError } from '../errors';
 import { parseMultilingualOrder } from '../llm/order-parser';
-import type { LLMProvider } from '../llm/provider';
+import { createLlmProvider, type LLMProvider } from '../llm/provider';
 
 const CATALOG: CatalogItemDto[] = [
   {
@@ -219,5 +220,52 @@ describe('Multilingual Order Parser & Edge-Case Guards', () => {
         llmProvider: offlineProvider,
       }),
     ).rejects.toThrow(LlmUnavailableError);
+  });
+
+  it('supports groq via LLM_PROVIDER=groq using OpenAI-compatible chat completions', async () => {
+    const parsedEnv = loadServerEnv({
+      ...process.env,
+      DATABASE_URL: 'postgresql://user:pass@localhost:5432/tabsync',
+      OWNER_SESSION_SECRET: 'a'.repeat(32),
+      MAGIC_LINK_ENCRYPTION_KEY: 'b'.repeat(64),
+      LLM_PROVIDER: 'groq',
+      LLM_API_KEY: 'gsk_test_key_123',
+      LLM_MODEL: 'openai/gpt-oss-120b',
+    });
+
+    expect(parsedEnv.LLM_PROVIDER).toBe('groq');
+    expect(parsedEnv.LLM_MODEL).toBe('openai/gpt-oss-120b');
+
+    const fetchMock = vi.fn<typeof fetch>(
+      async () =>
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: 'Please pay at your convenience.' } }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+    );
+
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const groqProvider = createLlmProvider(
+        parsedEnv.LLM_PROVIDER,
+        parsedEnv.LLM_API_KEY ?? '',
+        parsedEnv.LLM_MODEL,
+      );
+      const text = await groqProvider.generateText({
+        systemPrompt: 'sys',
+        userPrompt: 'usr',
+      });
+      expect(text).toBe('Please pay at your convenience.');
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [calledUrl, calledInit] = fetchMock.mock.calls[0] ?? [];
+      expect(calledUrl).toBe('https://api.groq.com/openai/v1/chat/completions');
+      expect(JSON.parse(String(calledInit?.body))).toMatchObject({
+        model: 'openai/gpt-oss-120b',
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
