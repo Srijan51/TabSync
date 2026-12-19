@@ -87,7 +87,20 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
  * Never includes secret values in thrown error messages.
  */
 export function loadServerEnv(source: NodeJS.ProcessEnv = process.env): ServerEnv {
-  const result = serverEnvSchema.safeParse(source);
+  const vercelHost =
+    source.VERCEL_PROJECT_PRODUCTION_URL?.trim() || source.VERCEL_URL?.trim();
+  const normalizedSource: NodeJS.ProcessEnv = {
+    ...source,
+    ...(!source.NEXT_PUBLIC_APP_URL?.trim() && vercelHost
+      ? {
+          NEXT_PUBLIC_APP_URL: vercelHost.startsWith('http')
+            ? vercelHost
+            : `https://${vercelHost}`,
+        }
+      : {}),
+  };
+
+  const result = serverEnvSchema.safeParse(normalizedSource);
   if (!result.success) {
     const issueLines = result.error.issues.map((issue) => {
       const key = issue.path.length > 0 ? issue.path.join('.') : 'ENV';

@@ -111,7 +111,7 @@ export default function TodayDashboardPage() {
     setDeliveringIds((prev) => new Set(prev).add(delivery.orderId));
     try {
       await apiRequest(`/api/owner/orders/${delivery.orderId}/deliver`, {
-        method: 'POST',
+        method: 'PATCH',
       });
       setData((prev) =>
         prev

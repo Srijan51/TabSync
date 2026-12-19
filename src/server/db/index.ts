@@ -14,7 +14,9 @@ const globalForDb = globalThis as unknown as {
 function createPgClient() {
   return postgres(env.DATABASE_URL, {
     prepare: false, // Required for Neon / Supabase transaction-mode pooling
-    max: 10,
+    max: env.NODE_ENV === 'production' ? 5 : 10,
+    idle_timeout: 20,
+    connect_timeout: 15,
   });
 }
 
