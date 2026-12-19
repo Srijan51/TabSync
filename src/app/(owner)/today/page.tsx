@@ -475,6 +475,7 @@ export default function TodayDashboardPage() {
               alt=""
               width={400}
               height={400}
+              loading="eager"
               className="h-44 w-auto select-none mix-blend-multiply"
             />
           </div>

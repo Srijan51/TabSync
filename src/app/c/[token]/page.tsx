@@ -280,6 +280,7 @@ export default function CustomerMagicLinkPage() {
                 alt=""
                 width={400}
                 height={400}
+                loading="eager"
                 className="h-auto w-full select-none mix-blend-multiply"
               />
             </div>
