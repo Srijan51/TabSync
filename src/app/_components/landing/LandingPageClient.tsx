@@ -6,7 +6,7 @@ import { Check, Plus, Star } from 'lucide-react';
 import { Button } from '../ui/button';
 import { cn } from '../ui/utils';
 import { HeroTypewriter } from './HeroTypewriter';
-import { SignInModal } from './SignInModal';
+import { SignInModal, type AuthModalMode } from './SignInModal';
 
 const STORE_MARQUEE = [
   'BENGAL GROCERS',
@@ -72,10 +72,19 @@ function FeatureSplitBlock({
 }
 
 export function LandingPageClient() {
-  const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const openModal = () => setIsSignInOpen(true);
+  const openLoginModal = () => {
+    setAuthModalMode('login');
+    setIsAuthModalOpen(true);
+  };
+
+  const openRegisterModal = () => {
+    setAuthModalMode('register');
+    setIsAuthModalOpen(true);
+  };
 
   return (
     <div className="min-h-[calc(100dvh-28px)] bg-white text-[#0f172b]">
@@ -130,10 +139,10 @@ export function LandingPageClient() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <Button type="button" variant="outline" size="sm" onClick={openModal}>
+            <Button type="button" variant="outline" size="sm" onClick={openLoginModal}>
               Sign in
             </Button>
-            <Button type="button" size="sm" onClick={openModal}>
+            <Button type="button" size="sm" onClick={openRegisterModal}>
               Get started
             </Button>
           </div>
@@ -176,7 +185,7 @@ export function LandingPageClient() {
               <Button
                 type="button"
                 size="lg"
-                onClick={openModal}
+                onClick={openRegisterModal}
                 className="bg-white text-[#0c2764] shadow-[0_14px_34px_-10px_rgba(0,0,0,0.45)] hover:bg-[#f1f5f9]"
               >
                 Get started
@@ -310,7 +319,7 @@ export function LandingPageClient() {
                   ₹484.00
                 </span>
               </div>
-              <Button type="button" onClick={openModal} className="mt-4 w-full">
+              <Button type="button" onClick={openLoginModal} className="mt-4 w-full">
                 Confirm Order
               </Button>
             </div>
@@ -358,7 +367,7 @@ export function LandingPageClient() {
           </div>
 
           <div className="flex justify-center pt-2">
-            <Button type="button" variant="outline" onClick={openModal}>
+            <Button type="button" variant="outline" onClick={openRegisterModal}>
               Learn more
             </Button>
           </div>
@@ -393,7 +402,7 @@ export function LandingPageClient() {
                 <span className="text-xs font-medium text-[#314158] sm:text-sm">
                   Send WhatsApp payment reminder
                 </span>
-                <Button type="button" size="sm" onClick={openModal}>
+                <Button type="button" size="sm" onClick={openLoginModal}>
                   Remind
                 </Button>
               </div>
@@ -401,7 +410,7 @@ export function LandingPageClient() {
                 <span className="text-xs font-medium text-[#314158] sm:text-sm">
                   Log cash or UPI collection
                 </span>
-                <Button type="button" size="sm" onClick={openModal}>
+                <Button type="button" size="sm" onClick={openLoginModal}>
                   Record
                 </Button>
               </div>
@@ -561,7 +570,7 @@ export function LandingPageClient() {
               Get started with TabSync
             </h2>
             <div className="mt-8">
-              <Button type="button" size="lg" onClick={openModal}>
+              <Button type="button" size="lg" onClick={openRegisterModal}>
                 Get started
               </Button>
             </div>
@@ -616,7 +625,7 @@ export function LandingPageClient() {
                 <li>
                   <button
                     type="button"
-                    onClick={openModal}
+                    onClick={openLoginModal}
                     className="cursor-pointer hover:text-white"
                   >
                     Owner Sign in
@@ -625,10 +634,10 @@ export function LandingPageClient() {
                 <li>
                   <button
                     type="button"
-                    onClick={openModal}
+                    onClick={openRegisterModal}
                     className="cursor-pointer hover:text-white"
                   >
-                    Open Dashboard
+                    Create Shop Account
                   </button>
                 </li>
               </ul>
@@ -642,7 +651,12 @@ export function LandingPageClient() {
         </div>
       </footer>
 
-      <SignInModal open={isSignInOpen} onOpenChange={setIsSignInOpen} />
+      <SignInModal
+        open={isAuthModalOpen}
+        mode={authModalMode}
+        onModeChange={setAuthModalMode}
+        onOpenChange={setIsAuthModalOpen}
+      />
     </div>
   );
 }

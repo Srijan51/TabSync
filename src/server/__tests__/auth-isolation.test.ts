@@ -52,6 +52,7 @@ import {
   verifyOwnerJwt,
   verifyPassword,
 } from '../auth/owner-session';
+import { ownerRegisterRequestSchema } from '../contracts';
 import { ForbiddenError, UnauthorizedError } from '../errors';
 
 describe('Auth, Cryptography & Customer Isolation', () => {
@@ -196,5 +197,31 @@ describe('Auth, Cryptography & Customer Isolation', () => {
     expect(safeBuildMagicLinkUrlFromEncrypted('not-a-valid-cipher', baseUrl)).toBe(
       '',
     );
+  });
+
+  it('validates shop registration payloads and rejects mismatched passwords', () => {
+    const valid = ownerRegisterRequestSchema.safeParse({
+      shopName: 'Lakshmi Stores',
+      email: 'lakshmi@shop.test',
+      password: 'strong-password-1',
+      confirmPassword: 'strong-password-1',
+    });
+    expect(valid.success).toBe(true);
+
+    const mismatch = ownerRegisterRequestSchema.safeParse({
+      shopName: 'Lakshmi Stores',
+      email: 'lakshmi@shop.test',
+      password: 'strong-password-1',
+      confirmPassword: 'different-password',
+    });
+    expect(mismatch.success).toBe(false);
+
+    const shortPass = ownerRegisterRequestSchema.safeParse({
+      shopName: 'Lakshmi Stores',
+      email: 'lakshmi@shop.test',
+      password: 'short',
+      confirmPassword: 'short',
+    });
+    expect(shortPass.success).toBe(false);
   });
 });
