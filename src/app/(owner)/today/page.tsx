@@ -1,15 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
-  AlertCircle,
+  Check,
   CheckCircle2,
-  Clock,
   IndianRupee,
   MessageSquareText,
   PackageCheck,
-  Truck,
 } from 'lucide-react';
 import type {
   TodayCollectionDto,
@@ -19,12 +18,24 @@ import type {
 import { apiRequest, ApiClientError } from '../../_components/api-client';
 import { SafeErrorCard } from '../../_components/global/SafeErrorCard';
 import { useToast } from '../../_components/global/ToastProvider';
-import { MoneyDisplay } from '../../_components/ledger/MoneyDisplay';
+import {
+  formatPaiseToRupees,
+  MoneyDisplay,
+} from '../../_components/ledger/MoneyDisplay';
 import { RecordPaymentSheet } from '../../_components/ledger/RecordPaymentSheet';
 import { ReminderDraftSheet } from '../../_components/ledger/ReminderDraftSheet';
 import { Badge } from '../../_components/ui/badge';
 import { Button } from '../../_components/ui/button';
 import { Skeleton } from '../../_components/ui/skeleton';
+import SmoothTab, { type SwipeTabItem } from '../../_components/ui/SmoothTab';
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase() || 'CU';
+}
 
 export default function TodayDashboardPage() {
   const { showToast } = useToast();
@@ -34,46 +45,36 @@ export default function TodayDashboardPage() {
     message: string;
     requestId?: string | null;
   } | null>(null);
-  const [deliveringIds, setDeliveringIds] = useState<Set<string>>(new Set());
 
-  const [paymentTarget, setPaymentTarget] =
-    useState<TodayCollectionDto | null>(null);
-  const [reminderTarget, setReminderTarget] =
-    useState<TodayCollectionDto | null>(null);
+  const [deliveringIds, setDeliveringIds] = useState<Set<string>>(new Set());
+  const [paymentTarget, setPaymentTarget] = useState<TodayCollectionDto | null>(null);
+  const [reminderTarget, setReminderTarget] = useState<TodayCollectionDto | null>(null);
 
   const loadToday = useCallback(async () => {
-    if (!data) {
-      setIsLoading(true);
-    }
+    setIsLoading(true);
     setErrorState(null);
     try {
       const res = await apiRequest<TodayDashboardResponse>('/api/owner/today');
       setData(res);
     } catch (err) {
-      const message =
-        err instanceof ApiClientError
-          ? err.message || "Couldn't load today's list."
-          : "Couldn't load today's list.";
-      const requestId =
-        err instanceof ApiClientError ? err.requestId : undefined;
-      if (data) {
-        showToast({
-          title: 'Could not refresh list',
-          description: message,
-          requestId: requestId ?? undefined,
-          variant: 'error',
+      if (err instanceof ApiClientError) {
+        setErrorState({
+          message: err.message,
+          requestId: err.requestId,
         });
       } else {
-        setErrorState({ message, requestId });
+        setErrorState({
+          message: "Couldn't load today's list. Please try again.",
+        });
       }
     } finally {
       setIsLoading(false);
     }
-  }, [data, showToast]);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    const initLoad = async () => {
+    const run = async () => {
       try {
         const res = await apiRequest<TodayDashboardResponse>('/api/owner/today');
         if (active) {
@@ -86,12 +87,12 @@ export default function TodayDashboardPage() {
         }
         if (err instanceof ApiClientError) {
           setErrorState({
-            message: err.message || "Couldn't load today's list.",
+            message: err.message,
             requestId: err.requestId,
           });
         } else {
           setErrorState({
-            message: "Couldn't load today's list.",
+            message: "Couldn't load today's list. Please try again.",
           });
         }
       } finally {
@@ -100,34 +101,30 @@ export default function TodayDashboardPage() {
         }
       }
     };
-    void initLoad();
+    void run();
     return () => {
       active = false;
     };
   }, []);
 
   const handleMarkDelivered = async (delivery: TodayDeliveryDto) => {
-    if (deliveringIds.has(delivery.orderId)) {
-      return;
-    }
-
     setDeliveringIds((prev) => new Set(prev).add(delivery.orderId));
     try {
       await apiRequest(`/api/owner/orders/${delivery.orderId}/deliver`, {
-        method: 'PATCH',
+        method: 'POST',
       });
       setData((prev) =>
         prev
           ? {
-            ...prev,
-            deliveries: prev.deliveries.filter(
-              (d) => d.orderId !== delivery.orderId,
-            ),
-          }
+              ...prev,
+              deliveries: prev.deliveries.filter(
+                (d) => d.orderId !== delivery.orderId,
+              ),
+            }
           : prev,
       );
       showToast({
-        title: `Delivered to ${delivery.customerName}`,
+        title: `Marked delivered for ${delivery.customerName}`,
         variant: 'success',
       });
     } catch (err) {
@@ -150,19 +147,19 @@ export default function TodayDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <section className="space-y-3 lg:col-span-5">
-          <Skeleton className="h-7 w-44" />
-          <Skeleton className="h-36 w-full" />
-          <Skeleton className="h-36 w-full" />
-          <Skeleton className="h-36 w-full" />
-        </section>
-        <section className="space-y-3 lg:col-span-7">
-          <Skeleton className="h-7 w-48" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
-        </section>
+      <div className="space-y-8">
+        <div className="mx-auto max-w-2xl space-y-2.5 text-center">
+          <Skeleton className="mx-auto h-10 w-72" />
+          <Skeleton className="mx-auto h-5 w-96 max-w-full" />
+        </div>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="order-2 lg:order-1 lg:col-span-7">
+            <Skeleton className="h-80 w-full" />
+          </div>
+          <div className="order-1 lg:order-2 lg:col-span-5">
+            <Skeleton className="h-64 w-full" />
+          </div>
+        </div>
       </div>
     );
   }
@@ -177,202 +174,348 @@ export default function TodayDashboardPage() {
     );
   }
 
-  const totalCollections =
-    data.collections.overduePromises.length +
-    data.collections.dueTodayPromises.length +
-    data.collections.otherDues.length;
+  const allCollections: Array<{
+    item: TodayCollectionDto;
+    tone: 'overdue' | 'today' | 'other';
+  }> = [
+    ...data.collections.overduePromises.map((item) => ({
+      item,
+      tone: 'overdue' as const,
+    })),
+    ...data.collections.dueTodayPromises.map((item) => ({
+      item,
+      tone: 'today' as const,
+    })),
+    ...data.collections.otherDues.map((item) => ({
+      item,
+      tone: 'other' as const,
+    })),
+  ];
 
-  const renderCollectionGroup = (
-    title: string,
-    items: TodayCollectionDto[],
-    tone: 'overdue' | 'today' | 'other',
-  ) => {
-    if (items.length === 0) {
-      return null;
-    }
+  const totalPendingDuesPaise = allCollections.reduce(
+    (sum, entry) => sum + entry.item.balancePaise,
+    0,
+  );
+  const totalDeliveriesPaise = data.deliveries.reduce(
+    (sum, d) => sum + d.totalPaise,
+    0,
+  );
+  const overdueCount = data.collections.overduePromises.length;
 
-    return (
-      <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          {tone === 'overdue' ? (
-            <AlertCircle className="h-4 w-4 text-black" aria-hidden="true" />
-          ) : tone === 'today' ? (
-            <Clock className="h-4 w-4 text-black" aria-hidden="true" />
-          ) : null}
-          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-black">
-            {title} ({items.length})
-          </h3>
+  const renderDeliveryRows = () =>
+    data.deliveries.map((delivery) => {
+      const isDelivering = deliveringIds.has(delivery.orderId);
+      return (
+        <div
+          key={`del-${delivery.orderId}`}
+          className="flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex min-w-0 flex-1 items-start gap-3.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#0c2764]">
+              {getInitials(delivery.customerName)}
+            </div>
+            <div className="min-w-0 flex-1">
+              <Link
+                href={`/customers/${delivery.customerId}`}
+                className="block truncate text-[15px] font-semibold text-[#0f172b] hover:text-[#0c2764] hover:underline"
+              >
+                {delivery.customerName}
+              </Link>
+              <p className="mt-0.5 text-sm text-[#45556c]">
+                {delivery.items
+                  .map((i) => `${i.quantity} ${i.unit} ${i.itemName}`)
+                  .join(', ')}
+              </p>
+              <p className="mt-1 text-xs text-[#62748e]">
+                Delivery queued · {delivery.items.length}{' '}
+                {delivery.items.length === 1 ? 'item' : 'items'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pl-12 sm:flex-col sm:items-end sm:gap-2 sm:pl-0">
+            <div className="flex items-center gap-2">
+              <span className="text-[15px] font-bold text-[#0f172b] tabular-nums">
+                {formatPaiseToRupees(delivery.totalPaise)}
+              </span>
+              <Badge variant="warning">DELIVERY</Badge>
+            </div>
+            <button
+              type="button"
+              disabled={isDelivering}
+              onClick={() => void handleMarkDelivered(delivery)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172b] transition-colors hover:bg-[#f1f5f9] disabled:opacity-50"
+            >
+              <PackageCheck className="h-3.5 w-3.5 text-[#065f46]" aria-hidden="true" />
+              <span>
+                {isDelivering ? 'Delivering…' : 'Mark Delivered'}
+              </span>
+            </button>
+          </div>
+        </div>
+      );
+    });
+
+  const renderCollectionRows = () =>
+    allCollections.map(({ item, tone }) => (
+      <div
+        key={`col-${item.customerId}`}
+        className="flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="flex min-w-0 flex-1 items-start gap-3.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#0c2764]">
+            {getInitials(item.customerName)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <Link
+              href={`/customers/${item.customerId}`}
+              className="block truncate text-[15px] font-semibold text-[#0f172b] hover:text-[#0c2764] hover:underline"
+            >
+              {item.customerName}
+            </Link>
+            <p className="mt-0.5 text-sm text-[#45556c] tabular-nums">
+              {item.customerPhone}
+            </p>
+            <p className="mt-1 text-xs text-[#62748e]">
+              {item.promisedDate
+                ? tone === 'overdue'
+                  ? `Overdue promise: ${item.promisedDate}`
+                  : `Promised for ${item.promisedDate}`
+                : 'Pending ledger due'}
+            </p>
+          </div>
         </div>
 
-        <div className="space-y-3">
-          {items.map((item) => (
-            <div
-              key={item.customerId}
-              className={`rounded-[20px] bg-white p-6 ${tone === 'overdue'
-                ? 'border-[1.5px] border-black'
-                : 'border border-[#cccbc7]'
-                }`}
+        <div className="flex flex-wrap items-center justify-between gap-3 pl-12 sm:flex-col sm:items-end sm:gap-2 sm:pl-0">
+          <div className="flex items-center gap-2">
+            <span className="text-[15px] font-bold text-[#0f172b] tabular-nums">
+              {formatPaiseToRupees(item.balancePaise)}
+            </span>
+            <Badge
+              variant={
+                tone === 'overdue'
+                  ? 'due'
+                  : tone === 'today'
+                    ? 'warning'
+                    : 'default'
+              }
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <Link
-                    href={`/customers/${item.customerId}`}
-                    className="block truncate font-display text-lg font-extrabold text-black underline-offset-4 hover:underline"
-                  >
-                    {item.customerName}
-                  </Link>
-                  <p className="font-mono text-sm text-[#666664] tabular-nums">
-                    {item.customerPhone}
-                  </p>
-                  {item.promisedDate ? (
-                    <div className="mt-2">
-                      <Badge variant={tone === 'overdue' ? 'due' : 'advance'}>
-                        {tone === 'overdue'
-                          ? `Overdue promise: ${item.promisedDate}`
-                          : `Promised: ${item.promisedDate}`}
-                      </Badge>
-                    </div>
-                  ) : null}
-                </div>
-                <MoneyDisplay paise={item.balancePaise} size="md" />
-              </div>
+              {tone === 'overdue'
+                ? 'OVERDUE'
+                : tone === 'today'
+                  ? 'DUE TODAY'
+                  : 'DUE'}
+            </Badge>
+          </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setPaymentTarget(item)}
-                >
-                  <IndianRupee className="h-4 w-4" aria-hidden="true" />
-                  <span>Record Payment</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setReminderTarget(item)}
-                >
-                  <MessageSquareText className="h-4 w-4" aria-hidden="true" />
-                  <span>Remind</span>
-                </Button>
-              </div>
-            </div>
-          ))}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaymentTarget(item)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-[12px] border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172b] transition-colors hover:bg-[#f1f5f9]"
+            >
+              <Check className="h-3.5 w-3.5 text-[#065f46]" aria-hidden="true" />
+              <span>Record Pay</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setReminderTarget(item)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-[12px] border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#45556c] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172b]"
+            >
+              <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Remind</span>
+            </button>
+          </div>
         </div>
       </div>
-    );
-  };
+    ));
+
+  const renderEmptyPanel = (title: string) => (
+    <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
+      <CheckCircle2 className="h-7 w-7 text-[#065f46]" aria-hidden="true" />
+      <p className="text-base font-semibold text-[#0f172b]">{title}</p>
+      <p className="text-sm text-[#62748e]">
+        Everything in your daily checklist is up to date.
+      </p>
+    </div>
+  );
+
+  const feedTabs: SwipeTabItem[] = [
+    {
+      id: 'all',
+      title: `All (${data.deliveries.length + allCollections.length})`,
+      content:
+        data.deliveries.length + allCollections.length === 0 ? (
+          renderEmptyPanel('Nothing pending today')
+        ) : (
+          <div className="divide-y divide-[#e2e8f0]">
+            {renderDeliveryRows()}
+            {renderCollectionRows()}
+          </div>
+        ),
+    },
+    {
+      id: 'deliveries',
+      title: `Deliveries (${data.deliveries.length})`,
+      content:
+        data.deliveries.length === 0 ? (
+          renderEmptyPanel('All deliveries done for today')
+        ) : (
+          <div className="divide-y divide-[#e2e8f0]">{renderDeliveryRows()}</div>
+        ),
+    },
+    {
+      id: 'collections',
+      title: `Dues (${allCollections.length})`,
+      content:
+        allCollections.length === 0 ? (
+          renderEmptyPanel('No pending dues right now')
+        ) : (
+          <div className="divide-y divide-[#e2e8f0]">{renderCollectionRows()}</div>
+        ),
+    },
+  ];
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black pb-4">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
-          Today&apos;s Checklist
+      {/* Compact Centered Editorial Headline */}
+      <section className="mx-auto max-w-2xl text-center">
+        <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-4xl">
+          Daily Ledger &amp; Collections
         </h1>
-        <Badge variant="default">
-          {data.deliveries.length} deliveries · {totalCollections} dues
-        </Badge>
-      </div>
+        <p className="mt-2 text-sm leading-relaxed text-[#314158] sm:text-base">
+          Review active deliveries, follow up on promised dues, and keep every
+          neighbourhood balance transparent.
+        </p>
+      </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        {/* Section 1: Deliveries */}
-        <section className="space-y-4 lg:col-span-5">
-          <div className="flex items-center gap-2">
-            <Truck className="h-5 w-5 text-black" aria-hidden="true" />
-            <h2 className="font-display text-lg font-extrabold text-black">
-              Deliveries to Make
-            </h2>
+      {/* Mobile: Pending Amount First (order-1), Today's Ledger Second (order-2); Desktop: Ledger Left, Balance Right */}
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        {/* Today's Ledger Feed (order-2 on mobile, left 7 cols on desktop) */}
+        <div className="order-2 lg:order-1 lg:col-span-7">
+          <SmoothTab
+            items={feedTabs}
+            defaultTabId="all"
+            label="Daily ledger filter"
+            panelClassName="p-0"
+            headerAction={
+              <Link
+                href="/customers"
+                className="text-xs font-semibold text-[#0c2764] hover:underline sm:text-sm"
+              >
+                Open Full Ledger →
+              </Link>
+            }
+          />
+        </div>
+
+        {/* Total Pending Summary (order-1 on mobile BEFORE ledger, right 5 cols on desktop above the fold) */}
+        <div className="order-1 space-y-5 lg:order-2 lg:col-span-5">
+          <div className="relative z-10 rounded-[16px] border border-[#e2e8f0] bg-white p-6 shadow-[0_18px_40px_-12px_rgba(12,39,100,0.12)]">
+            <div className="divide-y divide-[#e2e8f0]">
+              <div className="pb-4">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#62748e]">
+                  <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Total Pending Dues</span>
+                </p>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <MoneyDisplay
+                    paise={totalPendingDuesPaise}
+                    mode="neutral"
+                    size="hero"
+                  />
+                  <span className="text-sm font-normal text-[#62748e]">INR</span>
+                </div>
+              </div>
+
+              <div className="py-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#62748e]">
+                  Queued Deliveries Value
+                </p>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <MoneyDisplay
+                    paise={totalDeliveriesPaise}
+                    mode="neutral"
+                    size="md"
+                  />
+                  <span className="text-sm font-normal text-[#62748e]">
+                    ({data.deliveries.length}{' '}
+                    {data.deliveries.length === 1 ? 'order' : 'orders'})
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#62748e]">
+                  Overdue Payment Promises
+                </p>
+                <p className="mt-1 text-xl font-bold tracking-[-0.025em] text-[#0f172b] tabular-nums">
+                  {overdueCount}{' '}
+                  <span className="text-sm font-normal text-[#62748e]">
+                    {overdueCount === 1 ? 'customer' : 'customers'}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#e2e8f0] pt-4">
+              <Button asChild size="sm" className="flex-1">
+                <Link href="/customers">View All Customers</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/catalog">Catalogue</Link>
+              </Button>
+            </div>
           </div>
 
-          {data.deliveries.length === 0 ? (
-            <div className="flex items-center gap-3 rounded-[20px] border border-black bg-white p-6 text-black">
-              <CheckCircle2 className="h-6 w-6 shrink-0 text-black" aria-hidden="true" />
-              <p className="text-base font-bold">
-                All deliveries done for today
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {data.deliveries.map((delivery) => {
-                const isDelivering = deliveringIds.has(delivery.orderId);
-                return (
-                  <div
-                    key={delivery.orderId}
-                    className="rounded-[20px] border border-black bg-white p-6"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          href={`/customers/${delivery.customerId}`}
-                          className="block truncate font-display text-lg font-extrabold text-black underline-offset-4 hover:underline"
-                        >
-                          {delivery.customerName}
-                        </Link>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[#666664]">
-                          {delivery.items
-                            .map((i) => `${i.quantity} ${i.unit} ${i.itemName}`)
-                            .join(', ')}
-                        </p>
-                      </div>
-                      <MoneyDisplay
-                        paise={delivery.totalPaise}
-                        mode="neutral"
-                        size="md"
-                        showLabel={false}
-                      />
-                    </div>
+          {/* Watercolor Inspector Illustration tucked cleanly below summary card on desktop */}
+          <div className="hidden justify-center lg:flex">
+            <Image
+              src="/illustrations/ledger-inspector.jpg"
+              alt=""
+              width={400}
+              height={400}
+              className="h-44 w-auto select-none mix-blend-multiply"
+            />
+          </div>
+        </div>
+      </section>
 
-                    <div className="mt-4">
-                      <Button
-                        type="button"
-                        disabled={isDelivering}
-                        onClick={() => void handleMarkDelivered(delivery)}
-                        className="w-full"
-                      >
-                        <PackageCheck className="h-5 w-5" aria-hidden="true" />
-                        <span>
-                          {isDelivering ? 'Marking Delivered…' : 'Mark Delivered'}
-                        </span>
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* Section 2: Collections */}
-        <section className="space-y-4 lg:col-span-7">
-          <h2 className="font-display text-lg font-extrabold text-black">
-            Payments to Collect
-          </h2>
-
-          {totalCollections === 0 ? (
-            <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-[#666664]">
-              <p className="text-base font-medium">No pending dues right now.</p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {renderCollectionGroup(
-                'Overdue Promises',
-                data.collections.overduePromises,
-                'overdue',
-              )}
-              {renderCollectionGroup(
-                'Due Today',
-                data.collections.dueTodayPromises,
-                'today',
-              )}
-              {renderCollectionGroup(
-                'Other Dues',
-                data.collections.otherDues,
-                'other',
-              )}
-            </div>
-          )}
-        </section>
-      </div>
+      {/* Sage Watercolor Stats Band (Open Collective Screenshot 3) */}
+      <section
+        className="relative overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-[#edf3e8] bg-cover bg-center px-6 py-10 text-center sm:px-12 sm:py-12"
+        style={{ backgroundImage: "url('/illustrations/sage-wash.jpg')" }}
+      >
+        <h2 className="text-xl font-bold tracking-[-0.025em] text-[#1d293d] sm:text-2xl">
+          Today&apos;s Ledger, By the Numbers
+        </h2>
+        <div className="mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-8 sm:grid-cols-3">
+          <div>
+            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#0c2764] tabular-nums sm:text-4xl">
+              {allCollections.length}
+            </p>
+            <p className="mt-1 text-sm font-medium text-[#314158]">
+              Open Balances
+            </p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#0c2764] tabular-nums sm:text-4xl">
+              {data.deliveries.length}
+            </p>
+            <p className="mt-1 text-sm font-medium text-[#314158]">
+              Deliveries Queued
+            </p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#0c2764] tabular-nums sm:text-4xl">
+              {formatPaiseToRupees(totalPendingDuesPaise)}
+            </p>
+            <p className="mt-1 text-sm font-medium text-[#314158]">
+              Total Receivables
+            </p>
+          </div>
+        </div>
+      </section>
 
       {paymentTarget ? (
         <RecordPaymentSheet

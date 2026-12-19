@@ -46,19 +46,19 @@ export function MoneyDisplay({
 
   const sizeClass =
     size === 'hero'
-      ? 'font-mono text-3xl font-medium leading-[1.25] tracking-tight tabular-nums sm:text-4xl'
+      ? 'text-3xl font-bold leading-tight tracking-[-0.025em] tabular-nums sm:text-4xl'
       : size === 'sm'
-        ? 'font-mono text-sm font-medium leading-snug tabular-nums'
-        : 'font-mono text-lg font-medium leading-snug tabular-nums';
+        ? 'text-sm font-semibold leading-snug tabular-nums'
+        : 'text-lg font-semibold leading-snug tabular-nums';
 
   const symbolEndIdx = formatted.startsWith('₹') ? 1 : 0;
   const currencySymbol = symbolEndIdx ? '₹' : '';
   const numericText = symbolEndIdx ? formatted.slice(1) : formatted;
 
   const renderAmount = () => (
-    <span className={cn(sizeClass, 'inline-flex items-baseline')}>
+    <span className={cn(sizeClass, 'inline-flex items-baseline font-display')}>
       {currencySymbol ? (
-        <span className="mr-0.5 font-sans font-bold leading-none">
+        <span className="mr-0.5 font-display font-normal leading-none text-[#62748e]">
           {currencySymbol}
         </span>
       ) : null}
@@ -68,7 +68,7 @@ export function MoneyDisplay({
 
   if (mode === 'neutral') {
     return (
-      <span className={cn('text-black', className)}>{renderAmount()}</span>
+      <span className={cn('text-[#0f172b]', className)}>{renderAmount()}</span>
     );
   }
 
@@ -77,13 +77,15 @@ export function MoneyDisplay({
   const statusText = isDue ? 'DUE' : isAdvance ? 'ADVANCE' : 'SETTLED';
 
   return (
-    <span className={cn('inline-flex items-center gap-2 text-black', className)}>
+    <span className={cn('inline-flex items-center gap-2 text-[#0f172b]', className)}>
       {renderAmount()}
       {showLabel ? (
         <span
           className={cn(
-            'text-xs font-bold uppercase tracking-wider',
-            isDue || isAdvance ? 'text-black' : 'text-[#666664]',
+            'rounded-[12px] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-tight',
+            isDue && 'bg-[#fef2f2] text-[#991b1b]',
+            isAdvance && 'bg-[#ecfdf5] text-[#065f46]',
+            !isDue && !isAdvance && 'bg-[#f1f5f9] text-[#62748e]',
           )}
         >
           {statusText}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BookOpen, Brain, CalendarCheck2, LogOut, Store, Tag } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import type { HealthResponse, OwnerSessionResponse, RetrySyncResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../_components/api-client';
 import { MemoryOfflineBanner } from '../_components/global/MemoryOfflineBanner';
@@ -14,10 +14,10 @@ import { Skeleton } from '../_components/ui/skeleton';
 import { cn } from '../_components/ui/utils';
 
 const DESKTOP_NAV_ITEMS = [
-  { href: '/today', label: 'Today', icon: CalendarCheck2 },
-  { href: '/customers', label: 'Ledger', icon: BookOpen },
-  { href: '/catalog', label: 'Price List', icon: Tag },
-  { href: '/memory', label: 'Memory', icon: Brain },
+  { href: '/today', label: 'Dashboard' },
+  { href: '/customers', label: 'Ledger' },
+  { href: '/catalog', label: 'Catalogue' },
+  { href: '/memory', label: 'Memory' },
 ] as const;
 
 export default function OwnerShellLayout({
@@ -170,63 +170,87 @@ export default function OwnerShellLayout({
   }
 
   return (
-    <div className="min-h-dvh bg-[#fff6d2]">
-      <header className="sticky top-8 z-30 border-b border-black/15 bg-[#fff6d2]/95 backdrop-blur">
-        <div className="mx-auto flex min-h-[64px] w-full max-w-lg items-center justify-between gap-3 px-4 py-2.5 sm:px-6 md:max-w-3xl lg:max-w-[1200px]">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-black bg-[#ffd801] text-black">
-              <Store className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate font-display text-lg font-extrabold tracking-tight text-black">
-                {shop?.name ?? 'TabSync Shop'}
-              </p>
-              <p className="truncate text-xs font-medium text-[#666664]">
-                Owner Khata
-              </p>
-            </div>
-          </div>
+    <div className="min-h-dvh bg-white">
+      <header className="sticky top-7 z-30 border-b border-[#e2e8f0] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/today"
+            className="flex min-w-0 items-center gap-3 rounded-[12px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764]"
+          >
+            <svg
+              width="38"
+              height="38"
+              viewBox="0 0 28 28"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+              className="shrink-0 drop-shadow-xs"
+            >
+              <path
+                d="M14 3C7.92487 3 3 7.92487 3 14C3 20.0751 7.92487 25 14 25C17.8557 25 21.2478 23.0169 23.2087 20.017"
+                stroke="#0c2764"
+                strokeWidth="3.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M23.2087 7.98301C21.2478 4.98313 17.8557 3 14 3"
+                stroke="#94a3b8"
+                strokeWidth="3.4"
+                strokeLinecap="round"
+              />
+              <circle cx="14" cy="14" r="3.4" fill="#0c2764" />
+            </svg>
+            <span className="truncate font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[26px]">
+              TabSync
+            </span>
+            {shop?.name ? (
+              <span className="hidden truncate text-sm font-normal text-[#62748e] lg:inline">
+                · {shop.name}
+              </span>
+            ) : null}
+          </Link>
 
           <nav
             aria-label="Owner desktop navigation"
-            className="hidden items-center gap-2 md:flex"
+            className="hidden h-full items-center gap-7 md:flex"
           >
             {DESKTOP_NAV_ITEMS.map((item) => {
               const isActive =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
-              const Icon = item.icon;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'inline-flex min-h-[44px] items-center gap-2 rounded-full border-[1.5px] px-5 py-2 text-sm font-bold transition-colors',
+                    'relative inline-flex h-16 items-center px-1 text-[15px] transition-colors',
                     isActive
-                      ? 'border-black bg-[#ffd801] text-black'
-                      : 'border-transparent text-black hover:border-black',
+                      ? 'font-semibold text-[#0c2764] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[#0c2764]'
+                      : 'font-medium text-[#45556c] hover:text-[#0f172b]',
                   )}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isLoggingOut}
-            onClick={handleLogout}
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>{isLoggingOut ? 'Signing out…' : 'Sign Out'}</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isLoggingOut}
+              onClick={handleLogout}
+              className="text-[#45556c] hover:text-[#0f172b]"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>{isLoggingOut ? 'Signing out…' : 'Sign Out'}</span>
+            </Button>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-lg space-y-6 px-4 pb-24 pt-6 sm:px-6 md:max-w-3xl md:pb-12 lg:max-w-[1200px]">
+      <main className="mx-auto w-full max-w-[1200px] space-y-8 px-4 pb-24 pt-6 sm:px-6 md:pb-16 lg:px-8">
         <MemoryOfflineBanner
           memoryOnline={health.memoryOnline}
           pendingSyncCount={health.pendingSyncCount}

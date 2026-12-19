@@ -55,7 +55,7 @@ export function CopyMagicLinkButton({
       disabled={isUnavailable}
       title={
         isUnavailable
-          ? 'Magic link unavailable (MAGIC_LINK_ENCRYPTION_KEY mismatch with stored token)'
+          ? 'Magic link unavailable on this device'
           : undefined
       }
       onClick={handleCopy}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertCircle, Check, Copy, RotateCcw } from 'lucide-react';
+import { AlertCircle, RotateCcw } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -23,28 +23,13 @@ export interface SafeErrorCardProps {
 export function SafeErrorCard({
   title = 'Something went wrong',
   message,
-  requestId,
   onRetry,
   retryLabel = 'Try Again',
 }: SafeErrorCardProps) {
-  const errorKey = `${title}::${message}::${requestId ?? ''}`;
+  const errorKey = `${title}::${message}`;
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const isOpen = dismissedKey !== errorKey;
-
-  const handleCopy = async () => {
-    if (!requestId || typeof navigator === 'undefined' || !navigator.clipboard) {
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(requestId);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failures
-    }
-  };
 
   return (
     <>
@@ -59,40 +44,15 @@ export function SafeErrorCard({
         <AlertDialogContent>
           <AlertDialogHeader>
             <div className="mb-1 flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-[#ffd801]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#fef2f2] text-[#991b1b]">
                 <AlertCircle className="h-5 w-5" aria-hidden="true" />
               </div>
               <AlertDialogTitle>{title}</AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-black">
+            <AlertDialogDescription className="text-[#314158]">
               {message}
             </AlertDialogDescription>
           </AlertDialogHeader>
-
-          {requestId ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs text-[#666664]">
-                Ref: {requestId}
-              </span>
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-black px-3 text-xs font-bold text-black hover:bg-[#fff6d2]"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy ID</span>
-                  </>
-                )}
-              </button>
-            </div>
-          ) : null}
 
           <AlertDialogFooter>
             <Button
@@ -124,7 +84,7 @@ export function SafeErrorCard({
       {/* Lightweight inline fallback on the page if the user closes the popup */}
       <div
         role="alert"
-        className="flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-[#666664]"
+        className="flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-[#62748e]"
       >
         <span>{message}</span>
         {onRetry ? (

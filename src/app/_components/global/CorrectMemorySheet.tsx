@@ -80,7 +80,7 @@ export function CorrectMemorySheet({
     } catch (err) {
       const msg =
         err instanceof ApiClientError
-          ? `${err.message}${err.requestId ? ` (Ref: ${err.requestId})` : ''}`
+          ? err.message
           : 'Could not save memory correction. Please try again.';
       setErrorMsg(msg);
     } finally {
@@ -96,21 +96,21 @@ export function CorrectMemorySheet({
             <SheetTitle>Correct Memory</SheetTitle>
             <SheetDescription>
               Update what TabSync remembers for{' '}
-              <strong className="text-black">{customerName}</strong> so future order drafts stay accurate.
+              <strong className="font-semibold text-[#0f172b]">{customerName}</strong> so future order drafts stay accurate.
             </SheetDescription>
           </SheetHeader>
 
           {errorMsg ? (
             <p
               role="alert"
-              className="border-l-2 border-black pl-3 py-0.5 text-sm font-bold text-black"
+              className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
             >
               {errorMsg}
             </p>
           ) : null}
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-black">
+            <label className="block text-sm font-medium text-[#0f172b]">
               Correction or Updated Habit <span aria-hidden="true">*</span>
             </label>
             <textarea
@@ -119,7 +119,7 @@ export function CorrectMemorySheet({
               onChange={(e) => setCorrectionText(e.target.value)}
               disabled={isSubmitting}
               placeholder="e.g., Switched from 5kg Miniket rice to 2kg Aashirvaad atta; usually pays on the 10th now."
-              className="w-full rounded-[16px] border-[1.5px] border-[#cccbc7] bg-white p-4 text-base leading-relaxed text-black placeholder:text-[#666664] focus-visible:border-black focus-visible:outline-none"
+              className="w-full rounded-[12px] border border-[#e2e8f0] bg-white p-3.5 text-base leading-relaxed text-[#0f172b] placeholder:text-[#62748e] focus-visible:border-[#0c2764] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0c2764]"
               required
             />
           </div>

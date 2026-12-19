@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Copy, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { cn } from '../ui/utils';
 
 export type ToastVariant = 'default' | 'success' | 'error';
@@ -37,7 +37,6 @@ export function useToast(): ToastContextValue {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const dismiss = useCallback((id: string) => {
     setToasts((prev) => prev.filter((item) => item.id !== id));
@@ -57,16 +56,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [dismiss],
   );
 
-  const handleCopyRef = async (toastId: string, requestId: string) => {
-    try {
-      await navigator.clipboard.writeText(requestId);
-      setCopiedId(toastId);
-      setTimeout(() => setCopiedId(null), 1500);
-    } catch {
-      // Ignore clipboard failures
-    }
-  };
-
   const value = useMemo(() => ({ showToast }), [showToast]);
 
   return (
@@ -84,42 +73,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={toast.id}
               role="status"
               className={cn(
-                'pointer-events-auto flex items-start gap-3 rounded-[20px] border-[1.5px] border-black p-4 shadow-[0_4px_12px_rgba(70,58,0,0.1)]',
-                isError && 'bg-black text-white',
-                isSuccess && 'bg-[#ffd801] text-black',
-                !isError && !isSuccess && 'bg-white text-black',
+                'pointer-events-auto flex items-start gap-3 rounded-[12px] border p-4 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)]',
+                isError && 'border-[#fecaca] bg-[#fef2f2] text-[#991b1b]',
+                isSuccess && 'border-[#e2e8f0] bg-white text-[#0f172b]',
+                !isError && !isSuccess && 'border-[#e2e8f0] bg-white text-[#0f172b]',
               )}
             >
               {isError ? (
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#ffd801]" />
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#991b1b]" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-black" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0c2764]" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">{toast.title}</p>
                 {toast.description ? (
                   <p className="mt-0.5 text-sm opacity-90">{toast.description}</p>
                 ) : null}
-                {toast.requestId ? (
-                  <button
-                    type="button"
-                    onClick={() => void handleCopyRef(toast.id, toast.requestId!)}
-                    className="mt-1 inline-flex items-center gap-1 font-mono text-xs opacity-85 hover:opacity-100"
-                  >
-                    <span>Ref: {toast.requestId}</span>
-                    {copiedId === toast.id ? (
-                      <Check className="h-3 w-3" />
-                    ) : (
-                      <Copy className="h-3 w-3" />
-                    )}
-                  </button>
-                ) : null}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Close notification"
-                className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full hover:bg-black/10"
+                className="flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[12px] text-[#62748e] hover:bg-[#f1f5f9] hover:text-[#0f172b]"
               >
                 <X className="h-4 w-4" />
               </button>

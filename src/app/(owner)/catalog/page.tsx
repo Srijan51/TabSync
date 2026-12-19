@@ -197,7 +197,7 @@ export default function OwnerCatalogPage() {
     } catch (err) {
       const msg =
         err instanceof ApiClientError
-          ? `${err.message}${err.requestId ? ` (Ref: ${err.requestId})` : ''}`
+          ? err.message
           : 'Could not save item. Please try again.';
       setFormError(msg);
     } finally {
@@ -248,54 +248,57 @@ export default function OwnerCatalogPage() {
     : items;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 border-b border-black pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
-            Shop Price List
-          </h1>
-          <p className="text-sm text-[#666664]">
-            Used for manual item picking and deterministic pricing of shorthand orders
-          </p>
+    <div className="space-y-8">
+      <div className="mx-auto max-w-2xl text-center">
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-5xl">
+          Shop Catalogue
+        </h1>
+        <p className="mt-3 text-base text-[#314158]">
+          Authoritative unit prices used for manual picking and bilingual shorthand orders.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex flex-1 items-center sm:max-w-md">
+          <Search
+            className="pointer-events-none absolute left-4 h-4 w-4 text-[#62748e]"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search items or Bengali/Banglish aliases…"
+            className="pl-11 pr-11"
+          />
+          {search ? (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => setSearch('')}
+              className="absolute right-1.5 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[12px] text-[#62748e] hover:bg-[#f1f5f9] hover:text-[#0f172b]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : null}
         </div>
+
         <Button
           type="button"
           onClick={openCreateSheet}
           className="w-full sm:w-auto"
         >
-          <Plus className="h-5 w-5" aria-hidden="true" />
-          <span>+ Add Item</span>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Add Item</span>
         </Button>
       </div>
 
-      <div className="relative flex items-center">
-        <Search
-          className="pointer-events-none absolute left-4 h-5 w-5 text-[#666664]"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search items or Bengali/Banglish aliases…"
-          className="pl-12 pr-12"
-        />
-        {search ? (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={() => setSearch('')}
-            className="absolute right-1.5 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-black hover:bg-[#fff6d2]"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        ) : null}
-      </div>
-
       {isLoading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-20 w-full" />
+        <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white">
+          {Array.from({ length: 5 }).map((_, idx) => (
+            <div key={idx} className="p-6">
+              <Skeleton className="h-10 w-full" />
+            </div>
           ))}
         </div>
       ) : errorState ? (
@@ -305,12 +308,12 @@ export default function OwnerCatalogPage() {
           onRetry={() => void loadCatalog()}
         />
       ) : filteredItems.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-black bg-white p-8 text-center">
-          <Tag className="mx-auto mb-2 h-7 w-7 text-black" aria-hidden="true" />
-          <p className="font-display text-lg font-bold text-black">
+        <div className="rounded-[16px] border border-dashed border-[#e2e8f0] bg-white p-12 text-center">
+          <Tag className="mx-auto mb-2 h-6 w-6 text-[#62748e]" aria-hidden="true" />
+          <p className="text-lg font-bold text-[#0f172b]">
             {query ? `No items matching "${search.trim()}"` : 'Your price list is empty'}
           </p>
-          <p className="mt-1 text-sm text-[#666664]">
+          <p className="mt-1 text-sm text-[#62748e]">
             Add staples like rice, atta, and mustard oil so customers and staff can tap to order.
           </p>
           {!query ? (
@@ -319,69 +322,76 @@ export default function OwnerCatalogPage() {
               onClick={openCreateSheet}
               className="mt-4 w-full sm:w-auto"
             >
-              <Plus className="h-5 w-5" aria-hidden="true" />
-              <span>+ Add First Item</span>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Add First Item</span>
             </Button>
           ) : null}
         </div>
       ) : (
-        <div className="divide-y divide-[#cccbc7] overflow-hidden rounded-[20px] border border-black bg-white">
-          {filteredItems.map((item) => (
-            <div
-              key={item.id}
-              className={`flex flex-col gap-3 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${item.isActive ? 'bg-white' : 'bg-[#fff6d2]/50 opacity-75'
+        <div className="overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white shadow-[0_14px_34px_-12px_rgba(12,39,100,0.08)]">
+          <div className="hidden items-center justify-between border-b border-[#e2e8f0] bg-[#f8fafc] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#62748e] sm:flex">
+            <span>Item &amp; Aliases</span>
+            <span>Unit Rate</span>
+          </div>
+          <div className="divide-y divide-[#e2e8f0]">
+            {filteredItems.map((item) => (
+              <div
+                key={item.id}
+                className={`flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between ${
+                  item.isActive ? '' : 'bg-[#f8fafc]/70 opacity-75'
                 }`}
-            >
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-baseline gap-2.5">
-                  <h2 className="font-display text-lg font-extrabold text-black">
-                    {item.canonicalName}
-                  </h2>
-                  {!item.isActive ? (
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#666664]">
-                      Paused
-                    </span>
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <h2 className="text-[15px] font-semibold text-[#0f172b]">
+                      {item.canonicalName}
+                    </h2>
+                    {!item.isActive ? (
+                      <span className="text-xs font-semibold uppercase tracking-tight text-[#62748e]">
+                        Paused
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {item.aliases.length > 0 ? (
+                    <p className="text-sm text-[#62748e]">
+                      {item.aliases.join(', ')}
+                    </p>
                   ) : null}
                 </div>
 
-                {item.aliases.length > 0 ? (
-                  <p className="text-sm text-[#666664]">
-                    {item.aliases.join(', ')}
+                <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
+                  <p className="text-[15px] font-semibold text-[#0f172b] tabular-nums">
+                    {formatPaiseToRupees(item.unitPricePaise)}{' '}
+                    <span className="text-sm font-normal text-[#62748e]">
+                      / {item.defaultUnit}
+                    </span>
                   </p>
-                ) : null}
-              </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-                <p className="font-mono text-lg font-medium text-black tabular-nums">
-                  {formatPaiseToRupees(item.unitPricePaise)}{' '}
-                  <span className="font-sans text-sm text-[#666664]">
-                    / {item.defaultUnit}
-                  </span>
-                </p>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => openEditSheet(item)}
-                  >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
-                    <span>Edit</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={togglingId === item.id}
-                    onClick={() => void handleToggleActive(item)}
-                  >
-                    <span>{item.isActive ? 'Pause' : 'Activate'}</span>
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEditSheet(item)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Edit</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      disabled={togglingId === item.id}
+                      onClick={() => void handleToggleActive(item)}
+                    >
+                      <span>{item.isActive ? 'Pause' : 'Activate'}</span>
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
 
@@ -400,14 +410,14 @@ export default function OwnerCatalogPage() {
             {formError ? (
               <p
                 role="alert"
-                className="border-l-2 border-black pl-3 py-0.5 text-sm font-bold text-black"
+                className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
               >
                 {formError}
               </p>
             ) : null}
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-bold text-black">
+              <label className="block text-sm font-medium text-[#0f172b]">
                 Item Name <span aria-hidden="true">*</span>
               </label>
               <Input
@@ -421,7 +431,7 @@ export default function OwnerCatalogPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-bold text-black">
+                <label className="block text-sm font-medium text-[#0f172b]">
                   Unit <span aria-hidden="true">*</span>
                 </label>
                 <GlideSelect
@@ -430,10 +440,10 @@ export default function OwnerCatalogPage() {
                   onChange={setDefaultUnit}
                   ariaLabel="Default Unit"
                   showTags
-                  accentColor="#ffd801"
+                  accentColor="#0c2764"
                   surfaceColor="#ffffff"
-                  highlightColor="#fff6d2"
-                  textColor="#000000"
+                  highlightColor="#f1f5f9"
+                  textColor="#0f172b"
                   size="md"
                   radius={12}
                   placement="bottom"
@@ -446,7 +456,7 @@ export default function OwnerCatalogPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-bold text-black">
+                <label className="block text-sm font-medium text-[#0f172b]">
                   Price per {defaultUnit} (₹) <span aria-hidden="true">*</span>
                 </label>
                 <Input
@@ -463,7 +473,7 @@ export default function OwnerCatalogPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-bold text-black">
+              <label className="block text-sm font-medium text-[#0f172b]">
                 Aliases (comma-separated)
               </label>
               <Input

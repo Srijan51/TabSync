@@ -5,18 +5,18 @@ import { Button } from '../ui/button';
 
 export interface MemoryOfflineBannerProps {
   memoryOnline: boolean;
-  memoryOfflineFallback?: boolean;
   pendingSyncCount?: number;
   isRetrying?: boolean;
   onRetrySync?: () => void;
+  memoryOfflineFallback?: boolean;
 }
 
 export function MemoryOfflineBanner({
   memoryOnline,
-  memoryOfflineFallback = false,
   pendingSyncCount = 0,
   isRetrying = false,
   onRetrySync,
+  memoryOfflineFallback = false,
 }: MemoryOfflineBannerProps) {
   if (memoryOnline && !memoryOfflineFallback) {
     return null;
@@ -25,18 +25,18 @@ export function MemoryOfflineBanner({
   return (
     <div
       role="status"
-      className="rounded-[20px] border-[1.5px] border-black bg-white p-4 text-black"
+      className="rounded-[12px] border border-[#e2e8f0] bg-[#f1f5f9] p-4 text-[#0f172b]"
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black bg-[#fff6d2]">
-          <WifiOff className="h-4 w-4 text-black" aria-hidden="true" />
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#e2e8f0] bg-white text-[#45556c]">
+          <WifiOff className="h-4 w-4" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold leading-snug">
+          <p className="text-sm font-semibold leading-snug text-[#0f172b]">
             Memory is temporarily offline — you can still place orders and record payments normally.
           </p>
           {pendingSyncCount > 0 ? (
-            <p className="mt-1 text-sm text-[#666664]">
+            <p className="mt-1 text-sm text-[#62748e]">
               {pendingSyncCount} {pendingSyncCount === 1 ? 'update' : 'updates'} queued to sync automatically.
             </p>
           ) : null}

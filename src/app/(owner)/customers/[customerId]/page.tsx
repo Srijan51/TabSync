@@ -279,11 +279,11 @@ export default function CustomerLedgerDetailPage() {
 
   if (errorState?.status === 404) {
     return (
-      <div className="space-y-4 rounded-[20px] border border-black bg-white p-8 text-center">
-        <h1 className="font-display text-2xl font-extrabold text-black">
+      <div className="space-y-4 rounded-[12px] border border-[#e2e8f0] bg-white p-8 text-center">
+        <h1 className="text-2xl font-bold tracking-[-0.025em] text-[#0c2764]">
           Customer not found
         </h1>
-        <p className="text-sm text-[#666664]">
+        <p className="text-sm text-[#62748e]">
           This customer link may be incorrect or no longer exists.
         </p>
         <Button asChild variant="outline" className="w-full sm:w-auto">
@@ -313,42 +313,42 @@ export default function CustomerLedgerDetailPage() {
       <div>
         <Link
           href="/customers"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-black bg-white px-4 text-sm font-bold text-black hover:bg-[#ffd801]"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-[12px] border border-[#e2e8f0] bg-white px-3.5 text-sm font-medium text-[#0f172b] transition-colors hover:bg-[#f1f5f9]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Customer Khata</span>
+          <ArrowLeft className="h-4 w-4 text-[#62748e]" aria-hidden="true" />
+          <span>Back to Customer Ledger</span>
         </Link>
       </div>
 
-      {/* Physical Khata Header */}
-      <section className="space-y-5 rounded-[20px] border-[1.5px] border-black bg-white p-6 sm:p-8">
+      {/* Physical Ledger Header */}
+      <section className="space-y-5 rounded-[12px] border border-[#e2e8f0] bg-white p-6 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.06),0_4px_6px_-4px_rgba(0,0,0,0.05)] sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
+              <h1 className="text-3xl font-extrabold tracking-[-0.025em] text-[#0c2764] sm:text-4xl">
                 {customer.name}
               </h1>
               <Badge variant="default" className="uppercase">
                 {customer.preferredLanguage}
               </Badge>
             </div>
-            <p className="font-mono text-sm text-[#666664] tabular-nums">
+            <p className="text-sm text-[#62748e] tabular-nums">
               {customer.phone}
             </p>
             {customer.quickNote ? (
-              <p className="pt-1 text-sm text-black">{customer.quickNote}</p>
+              <p className="pt-1 text-sm text-[#314158]">{customer.quickNote}</p>
             ) : null}
           </div>
 
-          <div className="flex flex-col items-start gap-1.5 sm:items-end">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#666664]">
+          <div className="flex flex-col items-start gap-1 sm:items-end">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#62748e]">
               Current Balance
             </span>
             <MoneyDisplay paise={customer.balancePaise} size="hero" />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#cccbc7] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e2e8f0] pt-4">
           <CopyMagicLinkButton
             url={customer.magicLinkUrl}
             label="Copy Customer Magic Link"
@@ -360,7 +360,7 @@ export default function CustomerLedgerDetailPage() {
           />
         </div>
 
-        {/* 3 Quick Action Pills */}
+        {/* 3 Quick Action Buttons */}
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <Button
             type="button"
@@ -398,10 +398,10 @@ export default function CustomerLedgerDetailPage() {
       </section>
 
       {/* Progressive Two-Column Layout on Desktop */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Owner Shorthand Entry */}
         <section className="space-y-3 lg:col-span-5">
-          <h2 className="font-display text-lg font-extrabold text-black">
+          <h2 className="text-lg font-bold tracking-[-0.025em] text-[#0f172b]">
             Log Phone / Walk-In Order
           </h2>
           <ShorthandOrderComposer
@@ -418,15 +418,15 @@ export default function CustomerLedgerDetailPage() {
           />
         </section>
 
-        {/* Chronological Khata History Tabs */}
+        {/* Chronological Ledger History Tabs */}
         <section className="space-y-3 lg:col-span-7">
-          <h2 className="font-display text-lg font-extrabold text-black">
-            Khata History
+          <h2 className="text-lg font-bold tracking-[-0.025em] text-[#0f172b]">
+            Ledger History
           </h2>
 
           {!hasAnyActivity && ledger.length === 0 ? (
-            <div className="rounded-[20px] border border-dashed border-black bg-white p-8 text-center text-[#666664]">
-              <p className="font-display text-base font-bold text-black">
+            <div className="rounded-[12px] border border-dashed border-[#e2e8f0] bg-white p-8 text-center text-[#62748e]">
+              <p className="text-base font-semibold text-[#0f172b]">
                 No entries yet.
               </p>
               <p className="mt-1 text-sm">
@@ -450,246 +450,250 @@ export default function CustomerLedgerDetailPage() {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="orders" className="space-y-3">
+              <TabsContent value="orders">
                 {visibleOrders.length === 0 ? (
-                  <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-sm text-[#666664]">
+                  <div className="rounded-[12px] border border-[#e2e8f0] bg-white p-6 text-center text-sm text-[#62748e]">
                     No orders yet. Type an order above or share their Magic Link.
                   </div>
                 ) : (
-                  visibleOrders.map((order) => (
-                    <div
-                      key={order.id}
-                      className="space-y-3 rounded-[20px] border border-[#cccbc7] bg-white p-5"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge
-                              variant={
-                                order.status === 'delivered'
-                                  ? 'advance'
-                                  : order.status === 'cancelled'
-                                    ? 'due'
-                                    : 'default'
-                              }
-                            >
-                              {order.status}
-                            </Badge>
-                            {order.draftedFromMemory ? (
-                              <Badge variant="warning">
-                                <Sparkles className="h-3 w-3" aria-hidden="true" />
-                                <span>From memory</span>
+                  <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[12px] border border-[#e2e8f0] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.06),0_4px_6px_-4px_rgba(0,0,0,0.05)]">
+                    {visibleOrders.map((order) => (
+                      <div key={order.id} className="space-y-3 p-6">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Badge
+                                variant={
+                                  order.status === 'delivered'
+                                    ? 'advance'
+                                    : order.status === 'cancelled'
+                                      ? 'due'
+                                      : 'default'
+                                }
+                              >
+                                {order.status}
                               </Badge>
-                            ) : null}
-                            <span className="text-xs text-[#666664]">
-                              {formatShortDateTime(order.createdAt)}
-                            </span>
+                              {order.draftedFromMemory ? (
+                                <Badge variant="learning">
+                                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                                  <span>From memory</span>
+                                </Badge>
+                              ) : null}
+                              <span className="text-xs text-[#62748e]">
+                                {formatShortDateTime(order.createdAt)}
+                              </span>
+                            </div>
+                            <p className="text-sm text-[#45556c]">
+                              &ldquo;{order.rawInputText}&rdquo;
+                            </p>
                           </div>
-                          <p className="text-sm italic text-[#666664]">
-                            &ldquo;{order.rawInputText}&rdquo;
-                          </p>
+                          <MoneyDisplay
+                            paise={order.totalPaise}
+                            mode="neutral"
+                            size="md"
+                            showLabel={false}
+                          />
                         </div>
-                        <MoneyDisplay
-                          paise={order.totalPaise}
-                          mode="neutral"
-                          size="md"
-                          showLabel={false}
-                        />
-                      </div>
 
-                      <ul className="space-y-1.5 border-t border-[#cccbc7] pt-3 text-sm text-black">
-                        {order.items.map((item) => (
-                          <li
-                            key={item.id}
-                            className="flex items-center justify-between gap-2"
-                          >
-                            <span>
-                              {item.quantity} {item.unit} {item.itemName}
-                            </span>
-                            <span className="font-mono tabular-nums text-[#666664]">
-                              {formatPaiseToRupees(item.lineTotalPaise)}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
+                        <ul className="space-y-1.5 border-t border-[#e2e8f0] pt-3 text-sm text-[#0f172b]">
+                          {order.items.map((item) => (
+                            <li
+                              key={item.id}
+                              className="flex items-center justify-between gap-2"
+                            >
+                              <span>
+                                {item.quantity} {item.unit} {item.itemName}
+                              </span>
+                              <span className="tabular-nums text-[#62748e]">
+                                {formatPaiseToRupees(item.lineTotalPaise)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
 
-                      {order.status === 'cancelled' && order.cancellationReason ? (
-                        <p className="rounded-[12px] border border-black bg-[#fff6d2] px-3 py-2 text-xs font-bold text-black">
-                          Cancelled: {order.cancellationReason}
-                        </p>
-                      ) : null}
+                        {order.status === 'cancelled' && order.cancellationReason ? (
+                          <p className="border-l-2 border-[#991b1b] pl-3 text-xs font-medium text-[#991b1b]">
+                            Cancelled: {order.cancellationReason}
+                          </p>
+                        ) : null}
 
-                      {(order.status === 'confirmed' ||
-                        order.status === 'delivered') ? (
-                        <div className="flex flex-wrap gap-2 border-t border-[#cccbc7] pt-3">
-                          {order.status === 'confirmed' ? (
+                        {(order.status === 'confirmed' ||
+                          order.status === 'delivered') ? (
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            {order.status === 'confirmed' ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                disabled={deliveringOrderId === order.id}
+                                onClick={() => void handleMarkDelivered(order.id)}
+                              >
+                                <PackageCheck className="h-4 w-4" aria-hidden="true" />
+                                <span>
+                                  {deliveringOrderId === order.id
+                                    ? 'Delivering…'
+                                    : 'Deliver'}
+                                </span>
+                              </Button>
+                            ) : null}
                             <Button
                               type="button"
+                              variant="outline"
                               size="sm"
-                              disabled={deliveringOrderId === order.id}
-                              onClick={() => void handleMarkDelivered(order.id)}
+                              onClick={() => setEditOrderTarget(order)}
                             >
-                              <PackageCheck className="h-4 w-4" aria-hidden="true" />
-                              <span>
-                                {deliveringOrderId === order.id
-                                  ? 'Delivering…'
-                                  : 'Deliver'}
-                              </span>
+                              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Edit</span>
                             </Button>
-                          ) : null}
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setEditOrderTarget(order)}
-                          >
-                            <Pencil className="h-4 w-4" aria-hidden="true" />
-                            <span>Edit</span>
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setCancelOrderTarget(order)}
-                          >
-                            <XCircle className="h-4 w-4" aria-hidden="true" />
-                            <span>Cancel</span>
-                          </Button>
-                        </div>
-                      ) : null}
-                    </div>
-                  ))
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => setCancelOrderTarget(order)}
+                            >
+                              <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Cancel</span>
+                            </Button>
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
                 )}
               </TabsContent>
 
-              <TabsContent value="payments" className="space-y-3">
+              <TabsContent value="payments">
                 {payments.length === 0 ? (
-                  <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-sm text-[#666664]">
+                  <div className="rounded-[12px] border border-[#e2e8f0] bg-white p-6 text-center text-sm text-[#62748e]">
                     No payments recorded yet.
                   </div>
                 ) : (
-                  payments.map((payment) => (
-                    <div
-                      key={payment.id}
-                      className="flex flex-col gap-2.5 rounded-[20px] border border-[#cccbc7] bg-white p-5 sm:flex-row sm:items-center sm:justify-between"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant={payment.isUndone ? 'due' : 'advance'}>
-                            {payment.isUndone
-                              ? 'Undone'
-                              : payment.method.toUpperCase()}
-                          </Badge>
-                          <span className="text-xs text-[#666664]">
-                            {formatShortDateTime(payment.recordedAt)}
-                          </span>
+                  <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[12px] border border-[#e2e8f0] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.06),0_4px_6px_-4px_rgba(0,0,0,0.05)]">
+                    {payments.map((payment) => (
+                      <div
+                        key={payment.id}
+                        className="flex flex-col gap-2.5 p-5 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant={payment.isUndone ? 'due' : 'advance'}>
+                              {payment.isUndone
+                                ? 'Undone'
+                                : payment.method.toUpperCase()}
+                            </Badge>
+                            <span className="text-xs text-[#62748e]">
+                              {formatShortDateTime(payment.recordedAt)}
+                            </span>
+                          </div>
+                          {payment.note ? (
+                            <p className="text-sm text-[#0f172b]">{payment.note}</p>
+                          ) : null}
+                          {payment.isUndone && payment.undoneReason ? (
+                            <p className="text-xs font-medium text-[#991b1b]">
+                              Reason: {payment.undoneReason}
+                            </p>
+                          ) : null}
                         </div>
-                        {payment.note ? (
-                          <p className="text-sm text-black">{payment.note}</p>
-                        ) : null}
-                        {payment.isUndone && payment.undoneReason ? (
-                          <p className="text-xs font-bold text-black">
-                            Reason: {payment.undoneReason}
-                          </p>
-                        ) : null}
-                      </div>
 
-                      <div className="flex items-center justify-between gap-3 sm:justify-end">
-                        <MoneyDisplay
-                          paise={payment.amountPaise}
-                          mode="neutral"
-                          size="md"
-                          showLabel={false}
-                          className={payment.isUndone ? 'line-through opacity-50' : ''}
-                        />
-                        {!payment.isUndone ? (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setUndoPaymentTarget(payment)}
-                          >
-                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                            <span>Undo</span>
-                          </Button>
-                        ) : null}
+                        <div className="flex items-center justify-between gap-3 sm:justify-end">
+                          <MoneyDisplay
+                            paise={payment.amountPaise}
+                            mode="neutral"
+                            size="md"
+                            showLabel={false}
+                            className={payment.isUndone ? 'line-through opacity-50' : ''}
+                          />
+                          {!payment.isUndone ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setUndoPaymentTarget(payment)}
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Undo</span>
+                            </Button>
+                          ) : null}
+                        </div>
                       </div>
-                    </div>
-                  ))
+                    ))}
+                  </div>
                 )}
               </TabsContent>
 
-              <TabsContent value="promises" className="space-y-3">
+              <TabsContent value="promises">
                 {promises.length === 0 ? (
-                  <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-sm text-[#666664]">
+                  <div className="rounded-[12px] border border-[#e2e8f0] bg-white p-6 text-center text-sm text-[#62748e]">
                     No payment promises set yet.
                   </div>
                 ) : (
-                  promises.map((promise) => (
-                    <div
-                      key={promise.id}
-                      className="flex items-center justify-between gap-3 rounded-[20px] border border-[#cccbc7] bg-white p-5"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <Badge
-                            variant={
-                              promise.status === 'fulfilled'
-                                ? 'advance'
-                                : promise.status === 'broken'
-                                  ? 'due'
-                                  : 'warning'
-                            }
-                          >
-                            {promise.status}
-                          </Badge>
-                          <span className="font-mono text-sm font-bold text-black tabular-nums">
-                            Due {promise.promisedDate}
-                          </span>
+                  <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[12px] border border-[#e2e8f0] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.06),0_4px_6px_-4px_rgba(0,0,0,0.05)]">
+                    {promises.map((promise) => (
+                      <div
+                        key={promise.id}
+                        className="flex items-center justify-between gap-3 p-5"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <Badge
+                              variant={
+                                promise.status === 'fulfilled'
+                                  ? 'advance'
+                                  : promise.status === 'broken'
+                                    ? 'due'
+                                    : 'warning'
+                              }
+                            >
+                              {promise.status}
+                            </Badge>
+                            <span className="text-sm font-semibold text-[#0f172b] tabular-nums">
+                              Due {promise.promisedDate}
+                            </span>
+                          </div>
+                          {promise.note ? (
+                            <p className="text-sm text-[#62748e]">{promise.note}</p>
+                          ) : null}
                         </div>
-                        {promise.note ? (
-                          <p className="text-sm text-[#666664]">{promise.note}</p>
-                        ) : null}
+                        <MoneyDisplay
+                          paise={promise.promisedAmountPaise}
+                          mode="neutral"
+                          size="md"
+                          showLabel={false}
+                        />
                       </div>
-                      <MoneyDisplay
-                        paise={promise.promisedAmountPaise}
-                        mode="neutral"
-                        size="md"
-                        showLabel={false}
-                      />
-                    </div>
-                  ))
+                    ))}
+                  </div>
                 )}
               </TabsContent>
 
-              <TabsContent value="ledger" className="space-y-2">
+              <TabsContent value="ledger">
                 {ledger.length === 0 ? (
-                  <div className="rounded-[20px] border border-[#cccbc7] bg-white p-6 text-center text-sm text-[#666664]">
+                  <div className="rounded-[12px] border border-[#e2e8f0] bg-white p-6 text-center text-sm text-[#62748e]">
                     No ledger entries yet.
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#cccbc7] rounded-[20px] border border-black bg-white">
+                  <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[12px] border border-[#e2e8f0] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.06),0_4px_6px_-4px_rgba(0,0,0,0.05)]">
                     {ledger.map((entry) => {
                       const isDebit = entry.deltaPaise > 0;
                       return (
                         <div
                           key={entry.id}
-                          className="flex items-start justify-between gap-3 p-4"
+                          className="flex items-start justify-between gap-3 p-5"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold text-black">
+                            <p className="text-sm font-semibold text-[#0f172b]">
                               {LEDGER_LABELS[entry.entryType]}
                             </p>
                             {entry.note ? (
-                              <p className="text-xs text-[#666664]">{entry.note}</p>
+                              <p className="text-xs text-[#45556c]">{entry.note}</p>
                             ) : null}
-                            <p className="mt-0.5 text-xs text-[#666664]">
+                            <p className="mt-0.5 text-xs text-[#62748e]">
                               {formatShortDateTime(entry.createdAt)}
                             </p>
                           </div>
                           <span
-                            className={`font-mono text-sm font-bold tabular-nums ${isDebit ? 'text-black' : 'text-[#666664]'
-                              }`}
+                            className={`text-sm font-semibold tabular-nums ${
+                              isDebit ? 'text-[#0f172b]' : 'text-[#065f46]'
+                            }`}
                           >
                             {isDebit ? '+' : '-'}
                             {formatPaiseToRupees(entry.deltaPaise)}

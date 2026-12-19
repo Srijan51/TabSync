@@ -18,13 +18,13 @@ export function DraftWarningBanner({
           <div
             key={`${warning.code}-${idx}`}
             role="status"
-            className="flex items-start gap-2 border-l-2 border-black pl-3 py-1 text-sm text-black"
+            className="flex items-start gap-2 border-l-2 border-[#0c2764] pl-3 py-1 text-sm text-[#314158]"
           >
             {isFirstTime ? (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-black" aria-hidden="true" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#0c2764]" aria-hidden="true" />
             ) : (
               <AlertTriangle
-                className="mt-0.5 h-4 w-4 shrink-0 text-black"
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#854d0e]"
                 aria-hidden="true"
               />
             )}

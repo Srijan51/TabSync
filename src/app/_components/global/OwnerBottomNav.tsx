@@ -6,9 +6,9 @@ import { BookOpen, Brain, CalendarCheck2, Tag } from 'lucide-react';
 import { cn } from '../ui/utils';
 
 const NAV_ITEMS = [
-  { href: '/today', label: 'Today', icon: CalendarCheck2 },
+  { href: '/today', label: 'Dashboard', icon: CalendarCheck2 },
   { href: '/customers', label: 'Ledger', icon: BookOpen },
-  { href: '/catalog', label: 'Prices', icon: Tag },
+  { href: '/catalog', label: 'Catalogue', icon: Tag },
   { href: '/memory', label: 'Memory', icon: Brain },
 ] as const;
 
@@ -18,7 +18,7 @@ export function OwnerBottomNav() {
   return (
     <nav
       aria-label="Owner primary navigation"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-black bg-[#fff6d2] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e2e8f0] bg-white md:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-2">
         {NAV_ITEMS.map((item) => {
@@ -30,10 +30,10 @@ export function OwnerBottomNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex min-h-[48px] items-center justify-center gap-1 rounded-full border-[1.5px] px-2 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black sm:text-sm',
+                'flex min-h-[44px] items-center justify-center gap-1.5 rounded-[12px] px-2 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764] sm:text-sm',
                 isActive
-                  ? 'border-black bg-[#ffd801] text-black'
-                  : 'border-transparent text-black hover:border-black/30',
+                  ? 'bg-[#f1f5f9] font-semibold text-[#0c2764]'
+                  : 'text-[#45556c] hover:bg-[#f1f5f9]/60 hover:text-[#0f172b]',
               )}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

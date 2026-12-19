@@ -1,35 +1,57 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-dm-sans), var(--font-noto-bengali), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-roboto-slab), var(--font-noto-bengali), ui-serif, Georgia, serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-pt-serif), var(--font-noto-bengali), Georgia, Cambria, "Times New Roman", serif;
+  --font-display: var(--font-wellfleet), var(--font-noto-bengali), Georgia, serif;
+  --font-mono: var(--font-wellfleet), var(--font-noto-bengali), Georgia, serif;
 
-  --color-buttercream: #fff6d2;
-  --color-marigold: #ffd801;
-  --color-ink-black: #000000;
-  --color-bone-white: #ffffff;
-  --color-char: #666664;
-  --color-oat: #cccbc7;
-  --color-fawn: #dcdce6;
+  --color-collective-navy: #0c2764;
+  --color-inkwell: #0f172b;
+  --color-slate-ink: #1d293d;
+  --color-pencil-graphite: #314158;
+  --color-muted-slate: #45556c;
+  --color-distant-mist: #62748e;
+  --color-frost-border: #e2e8f0;
+  --color-silver-whisper: #c3c6cb;
+  --color-paper-white: #ffffff;
+  --color-cloud-mist: #f1f5f9;
 }
 
 :root {
-  --color-buttercream: #fff6d2;
-  --color-marigold: #ffd801;
-  --color-ink-black: #000000;
-  --color-bone-white: #ffffff;
-  --color-char: #666664;
-  --color-oat: #cccbc7;
-  --color-fawn: #dcdce6;
+  --color-collective-navy: #0c2764;
+  --color-inkwell: #0f172b;
+  --color-slate-ink: #1d293d;
+  --color-pencil-graphite: #314158;
+  --color-muted-slate: #45556c;
+  --color-distant-mist: #62748e;
+  --color-frost-border: #e2e8f0;
+  --color-silver-whisper: #c3c6cb;
+  --color-paper-white: #ffffff;
+  --color-cloud-mist: #f1f5f9;
+  --shadow-card: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }
 
-html,
-body {
-  background-color: #fff6d2;
-  color: #000000;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  html,
+  body {
+    background-color: #ffffff;
+    color: #0f172b;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-family: var(--font-display);
 }
 
 /* Prevent iOS Safari zoom on input focus */

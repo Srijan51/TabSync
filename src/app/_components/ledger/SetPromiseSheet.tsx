@@ -102,7 +102,7 @@ export function SetPromiseSheet({
     } catch (err) {
       const msg =
         err instanceof ApiClientError
-          ? `${err.message}${err.requestId ? ` (Ref: ${err.requestId})` : ''}`
+          ? err.message
           : 'Could not save promise. Please try again.';
       setErrorMsg(msg);
     } finally {
@@ -117,7 +117,7 @@ export function SetPromiseSheet({
           <SheetHeader>
             <SheetTitle>Set Payment Promise</SheetTitle>
             <SheetDescription>
-              Note when <strong className="text-black">{customerName}</strong>{' '}
+              Note when <strong className="font-semibold text-[#0f172b]">{customerName}</strong>{' '}
               promised to pay so it appears on Today&apos;s checklist.
             </SheetDescription>
           </SheetHeader>
@@ -125,14 +125,14 @@ export function SetPromiseSheet({
           {errorMsg ? (
             <p
               role="alert"
-              className="border-l-2 border-black pl-3 py-0.5 text-sm font-bold text-black"
+              className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
             >
               {errorMsg}
             </p>
           ) : null}
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-black">
+            <label className="block text-sm font-medium text-[#0f172b]">
               Promised Amount (₹) <span aria-hidden="true">*</span>
             </label>
             <Input
@@ -148,7 +148,7 @@ export function SetPromiseSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-black">
+            <label className="block text-sm font-medium text-[#0f172b]">
               Promised Date <span aria-hidden="true">*</span>
             </label>
             <Input
@@ -161,7 +161,7 @@ export function SetPromiseSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-black">
+            <label className="block text-sm font-medium text-[#0f172b]">
               Note (optional)
             </label>
             <Input

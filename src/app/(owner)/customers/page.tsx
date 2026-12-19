@@ -121,30 +121,21 @@ export default function CustomersLedgerListPage() {
   }, [debouncedQuery]);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 border-b border-black pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
-            Customer Khata
-          </h1>
-          <p className="text-sm text-[#666664]">
-            Sorted by highest pending due first
-          </p>
-        </div>
-        <Button
-          type="button"
-          onClick={() => setAddSheetOpen(true)}
-          className="w-full sm:w-auto"
-        >
-          <UserPlus className="h-5 w-5" aria-hidden="true" />
-          <span>+ Add Regular</span>
-        </Button>
+    <div className="space-y-8">
+      <div className="mx-auto max-w-2xl text-center">
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-5xl">
+          Customer Ledger
+        </h1>
+        <p className="mt-3 text-base text-[#314158]">
+          All regular shop accounts sorted by highest pending balance first.
+        </p>
       </div>
 
-      {/* Search Bar */}
-      <div className="relative flex items-center">
+      {/* Toolbar: Search + Add Regular */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex flex-1 items-center sm:max-w-md">
           <Search
-            className="pointer-events-none absolute left-4 h-5 w-5 text-[#666664]"
+            className="pointer-events-none absolute left-4 h-4 w-4 text-[#62748e]"
             aria-hidden="true"
           />
           <Input
@@ -155,7 +146,7 @@ export default function CustomersLedgerListPage() {
               setSearchInput(e.target.value);
             }}
             placeholder="Search by customer name or phone…"
-            className="pl-12 pr-12"
+            className="pl-11 pr-11"
           />
           {searchInput ? (
             <button
@@ -165,17 +156,29 @@ export default function CustomersLedgerListPage() {
                 setIsLoading(true);
                 setSearchInput('');
               }}
-              className="absolute right-1.5 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-black hover:bg-[#fff6d2]"
+              className="absolute right-1.5 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[12px] text-[#62748e] hover:bg-[#f1f5f9] hover:text-[#0f172b]"
             >
               <X className="h-4 w-4" />
             </button>
           ) : null}
+        </div>
+
+        <Button
+          type="button"
+          onClick={() => setAddSheetOpen(true)}
+          className="w-full sm:w-auto"
+        >
+          <UserPlus className="h-4 w-4" aria-hidden="true" />
+          <span>Add Regular</span>
+        </Button>
       </div>
 
       {isLoading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-20 w-full" />
+        <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white">
+          {Array.from({ length: 5 }).map((_, idx) => (
+            <div key={idx} className="p-6">
+              <Skeleton className="h-10 w-full" />
+            </div>
           ))}
         </div>
       ) : errorState ? (
@@ -186,8 +189,8 @@ export default function CustomersLedgerListPage() {
         />
       ) : customers.length === 0 ? (
         debouncedQuery ? (
-          <div className="rounded-[20px] border border-black bg-white p-8 text-center">
-            <p className="font-display text-lg font-bold text-black">
+          <div className="rounded-[16px] border border-[#e2e8f0] bg-white p-10 text-center">
+            <p className="text-lg font-bold text-[#0f172b]">
               No customer matching &lsquo;{debouncedQuery}&rsquo;.
             </p>
             <Button
@@ -203,14 +206,14 @@ export default function CustomersLedgerListPage() {
             </Button>
           </div>
         ) : (
-          <div className="rounded-[20px] border-[1.5px] border-dashed border-black bg-white p-8 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-black bg-[#ffd801] text-black">
-              <Users className="h-6 w-6" aria-hidden="true" />
+          <div className="rounded-[16px] border border-dashed border-[#e2e8f0] bg-white p-12 text-center">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#f1f5f9] text-[#0c2764]">
+              <Users className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="font-display text-lg font-bold text-black">
+            <p className="text-lg font-bold text-[#0f172b]">
               Your digital ledger is empty.
             </p>
-            <p className="mt-1 text-sm text-[#666664]">
+            <p className="mt-1 text-sm text-[#62748e]">
               Add your first regular from your paper diary in 10 seconds.
             </p>
             <Button
@@ -218,68 +221,84 @@ export default function CustomersLedgerListPage() {
               onClick={() => setAddSheetOpen(true)}
               className="mt-5 w-full sm:w-auto"
             >
-              <UserPlus className="h-5 w-5" aria-hidden="true" />
-              <span>+ Add Regular</span>
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <span>Add Regular</span>
             </Button>
           </div>
         )
       ) : (
-        <div className="divide-y divide-[#cccbc7] overflow-hidden rounded-[20px] border border-black bg-white">
-          {customers.map((customer) => (
-            <Link
-              key={customer.id}
-              href={`/customers/${customer.id}`}
-              className="group flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-[#fff6d2]/50 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <h2 className="truncate font-display text-lg font-extrabold text-black group-hover:underline">
-                      {customer.name}
-                    </h2>
-                    <ChevronRight
-                      className="h-4 w-4 shrink-0 text-[#666664] group-hover:text-black"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <span className="font-mono text-sm text-[#666664] tabular-nums">
-                    {customer.phone}
-                  </span>
-                </div>
-
-                {(customer.pendingDeliveriesCount > 0 ||
-                  customer.nextPromiseDate ||
-                  customer.memoryLearningUntil) ? (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    {customer.pendingDeliveriesCount > 0 ? (
-                      <Badge variant="default">
-                        <Package className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {customer.pendingDeliveriesCount}{' '}
-                          {customer.pendingDeliveriesCount === 1
-                            ? 'delivery'
-                            : 'deliveries'}
+        <div className="overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white shadow-[0_14px_34px_-12px_rgba(12,39,100,0.08)]">
+          <div className="hidden items-center justify-between border-b border-[#e2e8f0] bg-[#f8fafc] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#62748e] sm:flex">
+            <span>Customer</span>
+            <span>Balance</span>
+          </div>
+          <div className="divide-y divide-[#e2e8f0]">
+            {customers.map((customer) => {
+              const parts = customer.name.trim().split(/\s+/);
+              const initials =
+                parts.length >= 2
+                  ? `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toUpperCase()
+                  : customer.name.slice(0, 2).toUpperCase() || 'CU';
+              return (
+                <Link
+                  key={customer.id}
+                  href={`/customers/${customer.id}`}
+                  className="group flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#0c2764]">
+                      {initials}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                        <span className="truncate text-[15px] font-semibold text-[#0f172b] group-hover:text-[#0c2764] group-hover:underline">
+                          {customer.name}
                         </span>
-                      </Badge>
-                    ) : null}
-                    {customer.nextPromiseDate ? (
-                      <Badge variant="warning">
-                        <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Promise: {customer.nextPromiseDate}</span>
-                      </Badge>
-                    ) : null}
-                    <StillLearningIndicator
-                      memoryLearningUntil={customer.memoryLearningUntil}
-                    />
-                  </div>
-                ) : null}
-              </div>
+                        <ChevronRight
+                          className="h-4 w-4 shrink-0 text-[#62748e] group-hover:text-[#0c2764]"
+                          aria-hidden="true"
+                        />
+                        <span className="text-sm text-[#62748e] tabular-nums">
+                          {customer.phone}
+                        </span>
+                      </div>
 
-              <div className="shrink-0 sm:text-right">
-                <MoneyDisplay paise={customer.balancePaise} size="md" />
-              </div>
-            </Link>
-          ))}
+                      {(customer.pendingDeliveriesCount > 0 ||
+                        customer.nextPromiseDate ||
+                        customer.memoryLearningUntil) ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {customer.pendingDeliveriesCount > 0 ? (
+                            <Badge variant="default">
+                              <Package className="h-3 w-3" aria-hidden="true" />
+                              <span>
+                                {customer.pendingDeliveriesCount}{' '}
+                                {customer.pendingDeliveriesCount === 1
+                                  ? 'delivery'
+                                  : 'deliveries'}
+                              </span>
+                            </Badge>
+                          ) : null}
+                          {customer.nextPromiseDate ? (
+                            <Badge variant="warning">
+                              <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                              <span>Promise: {customer.nextPromiseDate}</span>
+                            </Badge>
+                          ) : null}
+                          <StillLearningIndicator
+                            memoryLearningUntil={customer.memoryLearningUntil}
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="pl-12 shrink-0 sm:pl-0 sm:text-right">
+                    <MoneyDisplay paise={customer.balancePaise} size="md" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       )}
 

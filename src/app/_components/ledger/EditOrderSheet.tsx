@@ -171,7 +171,7 @@ export function EditOrderSheet({
     } catch (err) {
       const msg =
         err instanceof ApiClientError
-          ? `${err.message}${err.requestId ? ` (Ref: ${err.requestId})` : ''}`
+          ? err.message
           : 'Could not update order. Please try again.';
       setErrorMsg(msg);
     } finally {
@@ -193,17 +193,17 @@ export function EditOrderSheet({
           {errorMsg ? (
             <p
               role="alert"
-              className="border-l-2 border-black pl-3 py-0.5 text-sm font-bold text-black"
+              className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
             >
               {errorMsg}
             </p>
           ) : null}
 
-          <div className="space-y-3">
+          <div className="divide-y divide-[#e2e8f0] rounded-[12px] border border-[#e2e8f0] bg-white">
             {rows.map((row) => (
               <div
                 key={row.key}
-                className="space-y-2.5 rounded-[16px] border border-[#cccbc7] bg-[#fff6d2]/60 p-3.5"
+                className="space-y-2.5 p-4"
               >
                 <div className="flex items-center gap-2">
                   <Input
@@ -226,7 +226,7 @@ export function EditOrderSheet({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center rounded-full border-[1.5px] border-black bg-white">
+                  <div className="flex items-center rounded-[12px] border border-[#e2e8f0] bg-[#f1f5f9]">
                     <button
                       type="button"
                       aria-label="Decrease quantity"
@@ -236,11 +236,11 @@ export function EditOrderSheet({
                           quantity: Math.max(0.5, Number((row.quantity - 0.5).toFixed(3))),
                         })
                       }
-                      className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-l-full text-black disabled:opacity-40"
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-[12px] text-[#0f172b] hover:bg-[#e2e8f0]/60 disabled:opacity-40"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="min-w-[64px] text-center font-mono text-base font-medium tabular-nums">
+                    <span className="min-w-[64px] text-center text-sm font-semibold text-[#0f172b] tabular-nums">
                       {row.quantity} {row.unit}
                     </span>
                     <button
@@ -252,14 +252,14 @@ export function EditOrderSheet({
                           quantity: Number((row.quantity + 0.5).toFixed(3)),
                         })
                       }
-                      className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-r-full text-black"
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-[12px] text-[#0f172b] hover:bg-[#e2e8f0]/60"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div className="flex flex-1 items-center gap-1.5">
-                    <span className="font-mono text-sm font-bold text-black">₹</span>
+                    <span className="text-sm font-medium text-[#62748e]">₹</span>
                     <Input
                       type="number"
                       step="0.01"
@@ -275,25 +275,25 @@ export function EditOrderSheet({
                 </div>
               </div>
             ))}
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={addBlankRow}
-              disabled={isSubmitting}
-              className="w-full"
-            >
-              + Add Another Item
-            </Button>
           </div>
 
-          <div className="flex items-center justify-between border-t border-black pt-3">
-            <span className="text-sm font-bold text-black">New Order Total</span>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={addBlankRow}
+            disabled={isSubmitting}
+            className="w-full"
+          >
+            + Add Another Item
+          </Button>
+
+          <div className="flex items-center justify-between border-t border-[#e2e8f0] pt-3">
+            <span className="text-sm font-semibold text-[#0f172b]">New Order Total</span>
             <MoneyDisplay paise={computedTotalPaise} mode="neutral" size="md" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-black">
+            <label className="block text-sm font-medium text-[#0f172b]">
               Reason for Edit <span aria-hidden="true">*</span>
             </label>
             <Input

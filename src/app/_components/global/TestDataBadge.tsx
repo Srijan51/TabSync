@@ -1,12 +1,9 @@
-import { AlertTriangle } from 'lucide-react';
-
 export function TestDataBadge() {
   return (
-    <div className="sticky top-0 z-40 flex min-h-[32px] w-full items-center justify-center border-b border-black bg-[#ffd801] px-3 py-1 text-black">
-      <div className="flex items-center gap-1.5 text-xs font-bold tracking-wide sm:text-sm">
-        <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-black" aria-hidden="true" />
-        <span>Test data only · No real personal or financial data</span>
-      </div>
+    <div className="sticky top-0 z-40 flex min-h-[28px] w-full items-center justify-center border-b border-[#e2e8f0] bg-[#f8fafc] px-3 py-1 text-[#62748e]">
+      <span className="text-[11px] font-medium tracking-wide">
+        TabSync Sandbox · Demo &amp; test data only
+      </span>
     </div>
   );
 }

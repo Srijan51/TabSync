@@ -62,7 +62,7 @@ export function DestructiveConfirmDialog({
 
         {requireReason ? (
           <div className="mt-4 space-y-1.5">
-            <label className="block text-sm font-bold text-black">
+            <label className="block text-sm font-medium text-[#0f172b]">
               {reasonLabel} <span aria-hidden="true">*</span>
             </label>
             <Input

@@ -4,11 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Brain,
-  CheckCircle2,
   Pencil,
   RefreshCw,
   Trash2,
-  WifiOff,
 } from 'lucide-react';
 import type {
   CustomerMemoryEntryDto,
@@ -217,16 +215,56 @@ export default function MemoryInspectorPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 border-b border-black pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
-            What TabSync Remembers
-          </h1>
-          <p className="text-sm text-[#666664]">
-            Each regular has strictly isolated memory inside Geniffy.
-          </p>
-        </div>
+    <div className="space-y-8">
+      <div className="mx-auto max-w-2xl text-center">
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-5xl">
+          Customer Memory
+        </h1>
+        <p className="mt-3 text-base text-[#314158]">
+          Each regular has strictly isolated long-term memory inside Geniffy.
+        </p>
+      </div>
+
+      {/* Filter + Geniffy Status Bar */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {data ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5 text-sm font-medium text-[#0f172b]">
+              <span
+                className={`inline-flex h-2.5 w-2.5 rounded-full ${
+                  data.memoryOnline ? 'bg-[#065f46]' : 'bg-[#62748e]'
+                }`}
+              />
+              <span>
+                Geniffy Memory: {data.memoryOnline ? 'Online' : 'Offline Fallback'}
+              </span>
+              <span className="text-[#62748e]">
+                ·{' '}
+                {data.pendingSyncCount === 0
+                  ? 'All synced'
+                  : `${data.pendingSyncCount} queued`}
+              </span>
+            </div>
+
+            {data.pendingSyncCount > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isRetryingSync}
+                onClick={() => void handleRetrySync()}
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${isRetryingSync ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{isRetryingSync ? 'Syncing…' : 'Retry Sync'}</span>
+              </Button>
+            ) : null}
+          </div>
+        ) : (
+          <div />
+        )}
 
         <div className="w-full sm:w-72">
           <GlideSelect
@@ -235,7 +273,7 @@ export default function MemoryInspectorPage() {
               ...customerOptions.map((c) => ({
                 value: c.id,
                 label: c.name,
-                tag: 'Khata',
+                tag: 'Ledger',
               })),
             ]}
             value={selectedCustomerId}
@@ -245,10 +283,10 @@ export default function MemoryInspectorPage() {
             }}
             ariaLabel="Filter memory by customer"
             showTags
-            accentColor="#ffd801"
+            accentColor="#0c2764"
             surfaceColor="#ffffff"
-            highlightColor="#fff6d2"
-            textColor="#000000"
+            highlightColor="#f1f5f9"
+            textColor="#0f172b"
             size="md"
             radius={12}
             placement="bottom"
@@ -260,62 +298,13 @@ export default function MemoryInspectorPage() {
         </div>
       </div>
 
-      {/* MemorySyncStatusCard */}
-      {data ? (
-        <div className="flex flex-col gap-3 rounded-[20px] border border-black bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black ${data.memoryOnline ? 'bg-[#ffd801] text-black' : 'bg-[#fff6d2] text-black'
-                }`}
-            >
-              {data.memoryOnline ? (
-                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <WifiOff className="h-5 w-5" aria-hidden="true" />
-              )}
-            </div>
-            <div>
-              <p className="font-display text-base font-extrabold text-black">
-                Geniffy Memory:{' '}
-                <span>{data.memoryOnline ? 'Online' : 'Offline Fallback'}</span>
-              </p>
-              <p className="text-sm text-[#666664]">
-                {data.pendingSyncCount === 0
-                  ? 'All customer updates are synced.'
-                  : `${data.pendingSyncCount} ${data.pendingSyncCount === 1 ? 'update' : 'updates'} queued for sync.`}
-              </p>
-            </div>
-          </div>
-
-          {data.pendingSyncCount > 0 ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isRetryingSync}
-              onClick={() => void handleRetrySync()}
-              className="w-full sm:w-auto"
-            >
-              <RefreshCw
-                className={`h-4 w-4 ${isRetryingSync ? 'animate-spin' : ''}`}
-                aria-hidden="true"
-              />
-              <span>{isRetryingSync ? 'Syncing…' : 'Retry Sync'}</span>
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="space-y-3 rounded-[20px] border border-[#cccbc7] bg-white p-6"
-            >
-              <Skeleton className="h-6 w-40" />
+        <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div key={idx} className="space-y-2 p-6">
+              <Skeleton className="h-5 w-44" />
               <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-4 w-3/4" />
             </div>
           ))}
         </div>
@@ -326,80 +315,85 @@ export default function MemoryInspectorPage() {
           onRetry={() => void loadMemory(selectedCustomerId)}
         />
       ) : !data || data.entries.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-black bg-white p-8 text-center">
-          <Brain className="mx-auto mb-2 h-7 w-7 text-black" aria-hidden="true" />
-          <p className="font-display text-lg font-bold text-black">
+        <div className="rounded-[16px] border border-dashed border-[#e2e8f0] bg-white p-12 text-center">
+          <Brain className="mx-auto mb-2 h-6 w-6 text-[#62748e]" aria-hidden="true" />
+          <p className="text-base font-bold text-[#0f172b]">
             TabSync hasn&apos;t learned anything about this customer yet.
           </p>
-          <p className="mt-1 text-sm text-[#666664]">
-            Add a quick note or confirm an order from their khata page.
+          <p className="mt-1 text-sm text-[#62748e]">
+            Add a quick note or confirm an order from their ledger page.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {data.entries.map((entry) => (
-            <div
-              key={entry.customerId}
-              className="flex flex-col justify-between space-y-4 rounded-[20px] border border-[#cccbc7] bg-white p-6"
-            >
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <Link
-                      href={`/customers/${entry.customerId}`}
-                      className="font-display text-lg font-extrabold text-black underline-offset-4 hover:underline"
-                    >
-                      {entry.customerName}
-                    </Link>
-                    <p className="font-mono text-xs text-[#666664]">
-                      {entry.geniffySpaceId}
-                    </p>
+        <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white shadow-[0_14px_34px_-12px_rgba(12,39,100,0.08)]">
+          {data.entries.map((entry) => {
+            const parts = entry.customerName.trim().split(/\s+/);
+            const initials =
+              parts.length >= 2
+                ? `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toUpperCase()
+                : entry.customerName.slice(0, 2).toUpperCase() || 'CU';
+
+            return (
+              <div key={entry.customerId} className="space-y-3 p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#0c2764]">
+                      {initials}
+                    </div>
+                    <div>
+                      <Link
+                        href={`/customers/${entry.customerId}`}
+                        className="text-[15px] font-semibold text-[#0f172b] underline-offset-4 hover:text-[#0c2764] hover:underline"
+                      >
+                        {entry.customerName}
+                      </Link>
+                    </div>
                   </div>
-                  <StillLearningIndicator
-                    memoryLearningUntil={entry.memoryLearningUntil}
-                    forceActive={entry.learningInProgress}
-                  />
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StillLearningIndicator
+                      memoryLearningUntil={entry.memoryLearningUntil}
+                      forceActive={entry.learningInProgress}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCorrectTarget(entry)}
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Correct</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => setForgetTarget(entry)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Forget</span>
+                    </Button>
+                  </div>
                 </div>
 
                 {entry.contextSummary ? (
-                  <p className="whitespace-pre-line text-sm leading-relaxed text-black">
+                  <p className="whitespace-pre-line pl-12 text-sm leading-relaxed text-[#314158]">
                     {entry.contextSummary}
                   </p>
                 ) : (
-                  <p className="text-sm text-[#666664]">
+                  <p className="pl-12 text-sm text-[#62748e]">
                     TabSync hasn&apos;t learned anything about this customer yet. Add a quick note or confirm an order.
                   </p>
                 )}
 
                 {entry.sources.length > 0 ? (
-                  <p className="text-xs text-[#666664]">
+                  <p className="pl-12 text-xs text-[#62748e]">
                     Sources: {entry.sources.join(', ')}
                   </p>
                 ) : null}
               </div>
-
-              <div className="grid grid-cols-2 gap-2.5 border-t border-[#cccbc7] pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCorrectTarget(entry)}
-                >
-                  <Pencil className="h-4 w-4" aria-hidden="true" />
-                  <span>Correct</span>
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setForgetTarget(entry)}
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Forget</span>
-                </Button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
