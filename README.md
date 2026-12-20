@@ -209,8 +209,8 @@ Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed
 
 | Name | Role | GitHub / Contact |
 | --- | --- | --- |
-| Srijan Das | Full-Stack &amp; Geniffy Architecture | [@Srijan51](https://github.com/Srijan51) · dsrijan72@gmail.com |
-| Tuhin Routh | UI/UX, Ledger &amp; Order Flows | tuhinrouth2006@gmail.com |
+| Tuhin Routh | Full-Stack, Memory &amp; Deployment | [@Tuhin0202](https://github.com/Tuhin0202) · tuhinrouth2006@gmail.com |
+| Srijan Das | Full-Stack, UI/UX &amp; Ledger Flows | [@Srijan51](https://github.com/Srijan51) · dsrijan72@gmail.com |
 
 ## Submission checklist
 
