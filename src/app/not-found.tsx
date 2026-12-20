@@ -14,10 +14,10 @@ export default function NotFound() {
             <Image
               src="/android-chrome-192x192.png"
               alt=""
-              width={36}
-              height={36}
+              width={44}
+              height={44}
               aria-hidden="true"
-              className="h-9 w-9 shrink-0 rounded-lg object-contain"
+              className="h-11 w-11 shrink-0 rounded-lg object-contain"
             />
             <span className="font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[26px]">
               TabSync

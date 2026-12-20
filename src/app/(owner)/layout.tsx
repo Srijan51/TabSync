@@ -181,10 +181,10 @@ export default function OwnerShellLayout({
             <Image
               src="/android-chrome-192x192.png"
               alt=""
-              width={38}
-              height={38}
+              width={44}
+              height={44}
               aria-hidden="true"
-              className="h-[38px] w-[38px] shrink-0 rounded-lg object-contain"
+              className="h-11 w-11 shrink-0 rounded-lg object-contain"
             />
             <span className="truncate font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[26px]">
               TabSync

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Check, Plus, Star } from 'lucide-react';
 import { Button } from '../ui/button';
 import { cn } from '../ui/utils';
@@ -91,19 +92,23 @@ export function LandingPageClient() {
       {/* Sticky Minimal Top Navigation */}
       <header className="sticky top-7 z-30 border-b border-[#e2e8f0] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center gap-3 rounded-[12px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764]"
+          >
             <Image
               src="/android-chrome-192x192.png"
               alt=""
-              width={36}
-              height={36}
+              width={44}
+              height={44}
               aria-hidden="true"
-              className="h-9 w-9 shrink-0 rounded-lg object-contain"
+              className="h-11 w-11 shrink-0 rounded-lg object-contain"
             />
             <span className="font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[26px]">
               TabSync
             </span>
-          </div>
+          </Link>
 
           <nav
             aria-label="Landing sections"
