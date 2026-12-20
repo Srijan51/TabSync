@@ -1,6 +1,7 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_Bengali, PT_Serif, Wellfleet } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { PwaRegistrar } from './_components/global/PwaRegistrar';
 import { TestDataBadge } from './_components/global/TestDataBadge';
 import { ToastProvider } from './_components/global/ToastProvider';
 import './globals.css';
@@ -30,6 +31,15 @@ export const metadata: Metadata = {
   title: 'TabSync — Digital Khata',
   description:
     'Mobile-first digital khata and hybrid ordering for neighbourhood retail.',
+  appleWebApp: {
+    capable: true,
+    title: 'TabSync',
+    statusBarStyle: 'default',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0c2764',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -39,6 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${wellfleet.variable} ${ptSerif.variable} ${notoSansBengali.variable}`}
     >
       <body className="min-h-dvh bg-white font-sans text-[#0f172b] antialiased">
+        <PwaRegistrar />
         <TestDataBadge />
         <ToastProvider>{children}</ToastProvider>
       </body>
