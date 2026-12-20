@@ -1,4 +1,27 @@
-# TabSync — Digital Khata & Hybrid Ordering for Neighbourhood Retail
+<p align="center">
+  <img src="https://www.buildathon.studio1hq.com/brand-kit/readme-banner.jpg" alt="Buildathon 2026 by Studio1" width="100%" />
+</p>
+
+<h1 align="center">TabSync — Digital Khata &amp; Hybrid Ordering for Neighbourhood Retail</h1>
+
+<p align="center">Mobile-first digital <em>khata</em> and bilingual shorthand ordering built for neighbourhood kirana shops, powered by Geniffy per-customer memory and PostgreSQL.</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Buildathon-2026-2f8cff?style=flat-square" alt="Buildathon 2026" />
+  <img src="https://img.shields.io/badge/Problem%20statement-PS--02-f26a1b?style=flat-square" alt="Problem statement PS-02" />
+  <img src="https://img.shields.io/badge/Memory-Geniffy-17b26a?style=flat-square" alt="Built with Geniffy" />
+</p>
+
+<p align="center">
+  <a href="#demo">Demo</a> ·
+  <a href="#how-geniffy-is-used">Geniffy</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#quick-setup-across-devices-docker--neon-db">Setup</a> ·
+  <a href="#demo-runbook-geniffy-on-vs-off">Runbook</a> ·
+  <a href="#team">Team</a>
+</p>
+
+---
 
 **Studio1 Buildathon 2026 · PS-02 Digital Khata for Neighbourhood Retail**
 
@@ -8,14 +31,39 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 
 ---
 
+## Demo
+
+| | |
+| --- | --- |
+| Video (3 minutes) | `<link>` |
+| Live app | `<link>` |
+| Slides (PDF) | [docs/slides.pdf](docs/slides.pdf) |
+| Problem statement | PS-02 · Digital Khata for Neighbourhood Retail ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
+
+---
+
+## How Geniffy is used
+
+| Step | What happens | Code |
+| --- | --- | --- |
+| **Save** | Stores onboarding notes, confirmed/delivered/edited/cancelled orders, payments &amp; undos, promises, and owner corrections in per-customer spaces via `memories.add()` / `memories.correct()` (with PostgreSQL outbox fallback). | [src/memory/operations.ts](src/memory/operations.ts), [src/memory/sync-queue.ts](src/memory/sync-queue.ts), [src/server/routes/owner-customers.ts](src/server/routes/owner-customers.ts), [src/server/routes/owner-orders.ts](src/server/routes/owner-orders.ts), [src/server/routes/owner-payments.ts](src/server/routes/owner-payments.ts) |
+| **Return** | Customers return anytime via their zero-login private Magic Link, and shopkeepers manage accounts from the Owner Khata or Memory Inspector across sessions. | [src/app/c/[token]/page.tsx](src/app/c/%5Btoken%5D/page.tsx), [src/server/routes/customer-magic.ts](src/server/routes/customer-magic.ts), [src/app/(owner)/customers/[customerId]/page.tsx](src/app/%28owner%29/customers/%5BcustomerId%5D/page.tsx) |
+| **Retrieve** | Before drafting any shorthand order, TabSync calls `briefing(cue)` on that customer's isolated space (`<= 3.5s` timeout); the Memory Inspector reads `contextFull()` + `sources.list()`. | [src/memory/operations.ts](src/memory/operations.ts), [src/server/routes/hybrid-orders.ts](src/server/routes/hybrid-orders.ts), [src/server/routes/owner-memory.ts](src/server/routes/owner-memory.ts) |
+| **Continue** | Recalled notes are wrapped in `<memory>` tags so the bilingual parser resolves `"same as last time"` / `"আগের মতোই"` / `"ager moto"` into an itemized rupee receipt (`Drafted from memory`). | [src/server/llm/order-parser.ts](src/server/llm/order-parser.ts), [src/app/_components/orders/InlineDraftReceiptCard.tsx](src/app/_components/orders/InlineDraftReceiptCard.tsx) |
+
+- **Spaces:** Strictly one isolated Geniffy space per customer (`shop_<shopId>__cust_<customerId>`), enforced before every read/write in [src/memory/spaces.ts](src/memory/spaces.ts). Never mixes customers in one space.
+- **Data &amp; Privacy Controls:** Test/demo data only; supports customer-initiated **"Forget me"** (`forgetSpace()`) in [src/app/c/[token]/page.tsx](src/app/c/%5Btoken%5D/page.tsx) and [src/server/routes/customer-magic.ts](src/server/routes/customer-magic.ts), plus owner **Correct** and **Forget** actions in [src/app/(owner)/memory/page.tsx](src/app/%28owner%29/memory/page.tsx) and [src/app/_components/global/CorrectMemorySheet.tsx](src/app/_components/global/CorrectMemorySheet.tsx).
+
+---
+
 ## Architecture
 
 ![TabSync + Geniffy Architecture](docs/architecture.png)
 
 TabSync enforces strict module boundaries inside `src/`:
-- **`src/memory/`** — the **only** directory allowed to import or call the `geniffy` SDK (`client.ts`, `spaces.ts`, `operations.ts`, `sync-queue.ts`). Each customer maps to an isolated Geniffy space `shop_<shopId>__cust_<customerId>`, bounded by strict timeouts (`briefing` ≤ 3.5s, mutations ≤ 5s), `<memory>` XML prompt isolation, and a PostgreSQL offline outbox (`memory_sync_queue`).
-- **`src/server/`** — Zod-validated environment loader (`env.ts` with `import 'server-only'`), shared DTO contracts (`contracts.ts`), safe `X-Request-ID` error serialization (`errors.ts`), `scrypt` + stateless HS256 JWT `HttpOnly` cookie owner auth & AES-256-GCM Magic Link crypto (`auth/`), ACID integer-paise ledger engine with `FOR UPDATE` row locking (`db/ledger.ts`), provider-agnostic `LLMProvider` (`llm/`), and route handlers (`routes/`).
-- **`src/app/`** — Next.js App Router pages, progressive mobile-first UI components (`_components/`), and thin 3-line API delegates (`api/**/route.ts`).
+- **`src/memory/`** — the **only** directory allowed to import or call the `geniffy` SDK ([client.ts](src/memory/client.ts), [spaces.ts](src/memory/spaces.ts), [operations.ts](src/memory/operations.ts), [sync-queue.ts](src/memory/sync-queue.ts)). Each customer maps to an isolated Geniffy space `shop_<shopId>__cust_<customerId>`, bounded by strict timeouts (`briefing` ≤ 3.5s, mutations ≤ 5s), `<memory>` XML prompt isolation, and a PostgreSQL offline outbox (`memory_sync_queue`).
+- **`src/server/`** — Zod-validated environment loader ([env.ts](src/server/env.ts) with `import 'server-only'`), shared DTO contracts ([contracts.ts](src/server/contracts.ts)), safe `X-Request-ID` error serialization ([errors.ts](src/server/errors.ts)), `scrypt` + stateless HS256 JWT `HttpOnly` cookie owner auth &amp; AES-256-GCM Magic Link crypto ([auth/](src/server/auth)), ACID integer-paise ledger engine with `FOR UPDATE` row locking ([db/ledger.ts](src/server/db/ledger.ts)), provider-agnostic `LLMProvider` ([llm/](src/server/llm)), and route handlers ([routes/](src/server/routes)).
+- **`src/app/`** — Next.js App Router pages, progressive mobile-first UI components ([_components/](src/app/_components)), and thin 3-line API delegates ([api/](src/app/api)).
 
 ### Tech Stack
 - **Framework:** Next.js 16 (App Router, TypeScript strict mode)
@@ -123,3 +171,40 @@ Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed
 ## Known MVP Tradeoffs
 - **Magic Link secrecy:** Customer self-ordering (`/c/<token>`) uses high-entropy 256-bit unguessable tokens stored as SHA-256 hashes (no OTP/passwords) to keep ordering frictionless for low-tech users. Anyone holding the private link can place orders or view that customer's balance.
 - **Single-shop MVP & manual payments:** Designed for one shop demo; cash and UPI collections are logged manually (no payment gateway webhooks).
+
+---
+
+## Project structure
+
+```
+.
+├── README.md            # this file
+├── .env.example         # every key the app needs, no values
+├── .gitignore           # includes .env and .env.local
+├── docs/
+│   ├── slides.pdf       # the Buildathon presentation slides
+│   └── architecture.png # system architecture diagram
+└── src/
+    ├── memory/          # the only code that imports/calls Geniffy
+    ├── app/             # Next.js App Router pages, UI components, API delegates
+    └── server/          # auth, ACID ledger, LLM order parser/drafter, route handlers
+```
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| | | |
+| | | |
+
+## Submission checklist
+
+- [x] Geniffy is used in the core flow (`save`, `return`, `retrieve`, `continue`), with file links above
+- [x] Isolated per-customer spaces (`shop_<shopId>__cust_<customerId>`) plus **"Forget me"** and **Correct Memory**
+- [x] `.env.example` is included and no API keys are committed
+- [ ] The 3-minute video and live app links are added above
+- [ ] The developer feedback form is submitted
+
+---
+
+<p align="center">Built at <a href="https://www.buildathon.studio1hq.com">Buildathon 2026</a> by Studio1 · Memory by <a href="https://geniffy.com">Geniffy</a></p>
