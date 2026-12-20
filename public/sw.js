@@ -5,7 +5,10 @@ self.addEventListener('install', (event) => {
     caches
       .open(CACHE_NAME)
       .then((cache) =>
-        cache.addAll(['/icon-192x192.png', '/icon-512x512.png'])
+        cache.addAll([
+          '/android-chrome-192x192.png',
+          '/android-chrome-512x512.png',
+        ])
       )
       .then(() => self.skipWaiting())
   );
@@ -47,8 +50,9 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/illustrations/') ||
-    url.pathname === '/icon-192x192.png' ||
-    url.pathname === '/icon-512x512.png'
+    url.pathname === '/android-chrome-192x192.png' ||
+    url.pathname === '/android-chrome-512x512.png' ||
+    url.pathname === '/apple-touch-icon.png'
   ) {
     event.respondWith(
       caches.match(request).then(

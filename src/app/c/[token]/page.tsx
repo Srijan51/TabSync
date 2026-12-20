@@ -209,29 +209,14 @@ export default function CustomerMagicLinkPage() {
       <header className="border-b border-[#e2e8f0] bg-white">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <svg
-              width="38"
-              height="38"
-              viewBox="0 0 28 28"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
+            <Image
+              src="/android-chrome-192x192.png"
+              alt=""
+              width={38}
+              height={38}
               aria-hidden="true"
-              className="shrink-0 drop-shadow-xs"
-            >
-              <path
-                d="M14 3C7.92487 3 3 7.92487 3 14C3 20.0751 7.92487 25 14 25C17.8557 25 21.2478 23.0169 23.2087 20.017"
-                stroke="#0c2764"
-                strokeWidth="3.4"
-                strokeLinecap="round"
-              />
-              <path
-                d="M23.2087 7.98301C21.2478 4.98313 17.8557 3 14 3"
-                stroke="#94a3b8"
-                strokeWidth="3.4"
-                strokeLinecap="round"
-              />
-              <circle cx="14" cy="14" r="3.4" fill="#0c2764" />
-            </svg>
+              className="h-[38px] w-[38px] shrink-0 rounded-lg object-contain"
+            />
             <span className="font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[26px]">
               TabSync
             </span>
