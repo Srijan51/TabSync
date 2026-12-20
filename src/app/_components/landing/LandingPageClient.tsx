@@ -86,6 +86,19 @@ export function LandingPageClient() {
     setIsAuthModalOpen(true);
   };
 
+  const scrollToSection = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: string,
+  ) => {
+    e.preventDefault();
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    const headerOffset = 88;
+    const top =
+      target.getBoundingClientRect().top + window.scrollY - headerOffset;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  };
+
   return (
     <div className="min-h-dvh bg-white text-[#0f172b]">
       {/* Sticky Minimal Top Navigation */}
@@ -113,16 +126,32 @@ export function LandingPageClient() {
             aria-label="Landing sections"
             className="hidden items-center gap-8 text-[15px] font-medium text-[#0f172b] md:flex"
           >
-            <a href="#orders" className="transition-colors hover:text-[#0c2764]">
+            <a
+              href="#orders"
+              onClick={(e) => scrollToSection(e, 'orders')}
+              className="transition-colors hover:text-[#0c2764]"
+            >
               Shorthand
             </a>
-            <a href="#ledger" className="transition-colors hover:text-[#0c2764]">
+            <a
+              href="#ledger"
+              onClick={(e) => scrollToSection(e, 'ledger')}
+              className="transition-colors hover:text-[#0c2764]"
+            >
               Daily Ledger
             </a>
-            <a href="#portal" className="transition-colors hover:text-[#0c2764]">
+            <a
+              href="#portal"
+              onClick={(e) => scrollToSection(e, 'portal')}
+              className="transition-colors hover:text-[#0c2764]"
+            >
               Magic Links
             </a>
-            <a href="#faq" className="transition-colors hover:text-[#0c2764]">
+            <a
+              href="#faq"
+              onClick={(e) => scrollToSection(e, 'faq')}
+              className="transition-colors hover:text-[#0c2764]"
+            >
               FAQ
             </a>
           </nav>
