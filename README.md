@@ -35,7 +35,7 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 
 | | |
 | --- | --- |
-| Video (3 minutes) | `<link>` |
+| Video  | [https://www.youtube.com/watch?v=FWO_znAVXy8](https://www.youtube.com/watch?v=FWO_znAVXy8) |
 | Live app | [https://tabsync-ashen.vercel.app](https://tabsync-ashen.vercel.app) |
 | Slides (PDF) | [docs/slides.pdf](docs/slides.pdf) |
 | Problem statement | PS-02 · Digital Khata for Neighbourhood Retail ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
@@ -52,7 +52,19 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 | **Continue** | Recalled notes are wrapped in `<memory>` tags so the bilingual parser resolves `"same as last time"` / `"আগের মতোই"` / `"ager moto"` into an itemized rupee receipt (`Drafted from memory`). | [src/server/llm/order-parser.ts](src/server/llm/order-parser.ts), [src/app/_components/orders/InlineDraftReceiptCard.tsx](src/app/_components/orders/InlineDraftReceiptCard.tsx) |
 
 - **Spaces:** Strictly one isolated Geniffy space per customer (`shop_<shopId>__cust_<customerId>`), enforced before every read/write in [src/memory/spaces.ts](src/memory/spaces.ts). Never mixes customers in one space.
-- **Data &amp; Privacy Controls:** Test/demo data only; supports customer-initiated **"Forget me"** (`forgetSpace()`) in [src/app/c/[token]/page.tsx](src/app/c/%5Btoken%5D/page.tsx) and [src/server/routes/customer-magic.ts](src/server/routes/customer-magic.ts), plus owner **Correct** and **Forget** actions in [src/app/(owner)/memory/page.tsx](src/app/%28owner%29/memory/page.tsx) and [src/app/_components/global/CorrectMemorySheet.tsx](src/app/_components/global/CorrectMemorySheet.tsx).
+- **Data &amp; Privacy Controls:** Test/demo data only.
+
+### Forget Me &amp; Memory Controls 
+
+TabSync implements both customer-initiated **"Forget me"** and shopkeeper **Correct / Forget** controls without ever breaking financial accounting:
+
+- **Customer "Forget me" (`/c/[token]`):** On their Magic Link page ([src/app/c/[token]/page.tsx](src/app/c/%5Btoken%5D/page.tsx)), a customer can click **Forget me** and confirm in `DestructiveConfirmDialog` ([src/app/_components/global/DestructiveConfirmDialog.tsx](src/app/_components/global/DestructiveConfirmDialog.tsx)), calling `POST /api/c/[token]/forget` ([src/app/api/c/[token]/forget/route.ts](src/app/api/c/%5Btoken%5D/forget/route.ts) → `handleForgetMagicCustomer` in [src/server/routes/customer-magic.ts](src/server/routes/customer-magic.ts)).
+- **Owner Forget &amp; Correct (`/memory`):** On the Memory Inspector ([src/app/(owner)/memory/page.tsx](src/app/%28owner%29/memory/page.tsx)), the shopkeeper can click **Forget** (`DELETE /api/owner/memory/[customerId]` → `handleForgetOwnerMemory` in [src/server/routes/owner-memory.ts](src/server/routes/owner-memory.ts)) or **Correct** via `CorrectMemorySheet` ([src/app/_components/global/CorrectMemorySheet.tsx](src/app/_components/global/CorrectMemorySheet.tsx) → `handleCorrectOwnerMemory` calling `memories.correct()`).
+- **What gets erased vs. preserved:**
+  1. Verifies space ownership via `assertSpaceBelongsToCustomer` ([src/memory/spaces.ts](src/memory/spaces.ts)) so only that customer's space (`shop_<shopId>__cust_<customerId>`) can be modified.
+  2. Calls `forgetCustomerSpace()` → `client.forgetSpace(spaceId)` in [src/memory/operations.ts](src/memory/operations.ts) (if Geniffy is temporarily offline, `syncOrEnqueueForget` queues the erase in PostgreSQL `memory_sync_queue` via [src/memory/sync-queue.ts](src/memory/sync-queue.ts) to replay once back online).
+  3. Clears `quickNote` and `memoryLearningUntil` in PostgreSQL so future `"same as last time"` drafts start fresh with zero recalled habits.
+  4. **Preserves financial integrity:** The customer's deterministic *khata* balance, pending dues, past orders, and payment history in PostgreSQL remain completely intact.
 
 ---
 
@@ -165,6 +177,9 @@ Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed
    - Remove/clear `GENIFFY_API_KEY` (or test the zero-history customer **Bikramjit Roy**):
    - `"same as last time"` no longer populates prior items (or prompts `"No past order history yet"`).
    - The **Memory Offline** banner informs the user without blocking orders or payments; queued updates wait in `memory_sync_queue` and replay via **Retry Sync** once Geniffy is back online.
+3. **"Forget me" &amp; Correct Memory Verification:**
+   - Open `/memory`, click **Correct** on a customer to update a habit (e.g., *"Switched to 2kg atta"*), and verify the updated summary in Geniffy.
+   - Open that customer's Magic Link (`/c/<token>`), click **Forget me** in the footer, confirm, and then send `"same as last time"` — TabSync recalls zero prior preferences while their khata balance, recent orders, and payment history remain intact.
 
 ---
 
@@ -203,7 +218,7 @@ Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed
 - [x] Isolated per-customer spaces (`shop_<shopId>__cust_<customerId>`) plus **"Forget me"** and **Correct Memory**
 - [x] `.env.example` is included and no API keys are committed
 - [x] Slides (`docs/slides.pdf`) are generated and linked above
-- [ ] The 3-minute video and live app links are added above
+- [x] The 3-minute video and live app links are added above
 - [ ] The developer feedback form is submitted
 
 ---
