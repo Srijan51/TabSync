@@ -10,8 +10,9 @@ import {
   type CustomerMagicProfileResponse,
   type OrderDto,
   type OrderItemDto,
+  type PaymentDto,
 } from '../contracts';
-import { catalogItems, customers, db, orderItems, orders } from '../db';
+import { catalogItems, customers, db, orderItems, orders, payments } from '../db';
 import {
   jsonWithRequestId,
   parseJsonBody,
@@ -23,7 +24,7 @@ export const handleGetMagicProfile = withApiHandler<{ token: string }>(
     const { token } = await ctx.params;
     const { customer, shopName } = await requireCustomerByMagicToken(token);
 
-    const [orderRows, memoryHealth] = await Promise.all([
+    const [orderRows, paymentRows, memoryHealth] = await Promise.all([
       db
         .select()
         .from(orders)
@@ -36,6 +37,17 @@ export const handleGetMagicProfile = withApiHandler<{ token: string }>(
         )
         .orderBy(desc(orders.createdAt))
         .limit(10),
+      db
+        .select()
+        .from(payments)
+        .where(
+          and(
+            eq(payments.shopId, customer.shopId),
+            eq(payments.customerId, customer.id),
+          ),
+        )
+        .orderBy(desc(payments.recordedAt))
+        .limit(20),
       checkMemoryHealth(),
     ]);
 
@@ -77,6 +89,18 @@ export const handleGetMagicProfile = withApiHandler<{ token: string }>(
       items: itemsByOrder.get(o.id) ?? [],
     }));
 
+    const recentPayments: PaymentDto[] = paymentRows.map((p) => ({
+      id: p.id,
+      orderId: p.orderId,
+      amountPaise: p.amountPaise,
+      method: p.method,
+      note: p.note,
+      isUndone: p.isUndone,
+      undoneReason: p.undoneReason,
+      undoneAt: p.undoneAt ? p.undoneAt.toISOString() : null,
+      recordedAt: p.recordedAt.toISOString(),
+    }));
+
     const payload: CustomerMagicProfileResponse = {
       ok: true,
       shopName,
@@ -88,6 +112,7 @@ export const handleGetMagicProfile = withApiHandler<{ token: string }>(
         : null,
       memoryOnline: memoryHealth === 'online',
       recentOrders,
+      recentPayments,
       requestId,
     };
 

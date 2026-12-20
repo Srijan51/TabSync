@@ -448,6 +448,7 @@ export interface CustomerMagicProfileResponse {
   memoryLearningUntil: string | null;
   memoryOnline: boolean;
   recentOrders: OrderDto[];
+  recentPayments: PaymentDto[];
   requestId: string;
 }
 

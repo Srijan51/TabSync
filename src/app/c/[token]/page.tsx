@@ -19,6 +19,12 @@ import { ShorthandOrderComposer } from '../../_components/orders/ShorthandOrderC
 import { Badge } from '../../_components/ui/badge';
 import { Button } from '../../_components/ui/button';
 import { Skeleton } from '../../_components/ui/skeleton';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '../../_components/ui/tabs';
 
 function formatOrderDate(iso: string): string {
   const date = new Date(iso);
@@ -295,80 +301,139 @@ export default function CustomerMagicLinkPage() {
           />
         </section>
 
-        {/* Recent Orders */}
+        {/* Recent Orders & Payment History Tabs */}
         <section className="space-y-3 lg:col-span-6">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-4 w-4 text-[#1c1b19]" aria-hidden="true" />
             <h2 className="text-lg font-bold tracking-[-0.025em] text-[#1c1b19]">
-              Your Recent Orders
+              Ledger History
             </h2>
           </div>
 
-          {profile.recentOrders.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-[#e6e2da] bg-white p-8 text-center">
-              <p className="text-base font-semibold text-[#1c1b19]">
-                Welcome! Type what you need in English, বাংলা, or Banglish.
-              </p>
-              <p className="mt-1 text-sm text-[#76726b]">
-                Tap any example or write your items and confirm when ready.
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#e6e2da] overflow-hidden rounded-[12px] border border-[#e6e2da] bg-white shadow-[0_10px_15px_-3px_rgba(28,27,25,0.06),0_4px_6px_-4px_rgba(28,27,25,0.05)]">
-              {profile.recentOrders.map((order) => (
-                <div
-                  key={order.id}
-                  className="space-y-3 p-6"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge
-                          variant={
-                            order.status === 'delivered'
-                              ? 'advance'
-                              : order.status === 'cancelled'
-                                ? 'due'
-                                : 'default'
-                          }
-                        >
-                          {order.status}
-                        </Badge>
-                        <span className="text-xs text-[#76726b]">
-                          {formatOrderDate(order.createdAt)}
-                        </span>
-                      </div>
-                      <p className="text-sm text-[#4f4c47]">
-                        &ldquo;{order.rawInputText}&rdquo;
-                      </p>
-                    </div>
-                    <MoneyDisplay
-                      paise={order.totalPaise}
-                      mode="neutral"
-                      size="md"
-                      showLabel={false}
-                    />
-                  </div>
+          <Tabs defaultValue="orders" className="w-full">
+            <TabsList>
+              <TabsTrigger value="orders">
+                Orders ({profile.recentOrders.length})
+              </TabsTrigger>
+              <TabsTrigger value="payments">
+                Payments ({profile.recentPayments.length})
+              </TabsTrigger>
+            </TabsList>
 
-                  <ul className="space-y-1 border-t border-[#e6e2da] pt-3 text-sm text-[#1c1b19]">
-                    {order.items.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex items-center justify-between gap-2"
-                      >
-                        <span>
-                          {item.quantity} {item.unit} {item.itemName}
-                        </span>
-                        <span className="tabular-nums text-[#76726b]">
-                          {formatPaiseToRupees(item.lineTotalPaise)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+            <TabsContent value="orders">
+              {profile.recentOrders.length === 0 ? (
+                <div className="rounded-[12px] border border-dashed border-[#e6e2da] bg-white p-8 text-center">
+                  <p className="text-base font-semibold text-[#1c1b19]">
+                    Welcome! Type what you need in English, বাংলা, or Banglish.
+                  </p>
+                  <p className="mt-1 text-sm text-[#76726b]">
+                    Tap any example or write your items and confirm when ready.
+                  </p>
                 </div>
-              ))}
-            </div>
-          )}
+              ) : (
+                <div className="divide-y divide-[#e6e2da] overflow-hidden rounded-[12px] border border-[#e6e2da] bg-white shadow-[0_10px_15px_-3px_rgba(28,27,25,0.06),0_4px_6px_-4px_rgba(28,27,25,0.05)]">
+                  {profile.recentOrders.map((order) => (
+                    <div
+                      key={order.id}
+                      className="space-y-3 p-6"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge
+                              variant={
+                                order.status === 'delivered'
+                                  ? 'advance'
+                                  : order.status === 'cancelled'
+                                    ? 'due'
+                                    : 'default'
+                              }
+                            >
+                              {order.status}
+                            </Badge>
+                            <span className="text-xs text-[#76726b]">
+                              {formatOrderDate(order.createdAt)}
+                            </span>
+                          </div>
+                          <p className="text-sm text-[#4f4c47]">
+                            &ldquo;{order.rawInputText}&rdquo;
+                          </p>
+                        </div>
+                        <MoneyDisplay
+                          paise={order.totalPaise}
+                          mode="neutral"
+                          size="md"
+                          showLabel={false}
+                        />
+                      </div>
+
+                      <ul className="space-y-1 border-t border-[#e6e2da] pt-3 text-sm text-[#1c1b19]">
+                        {order.items.map((item) => (
+                          <li
+                            key={item.id}
+                            className="flex items-center justify-between gap-2"
+                          >
+                            <span>
+                              {item.quantity} {item.unit} {item.itemName}
+                            </span>
+                            <span className="tabular-nums text-[#76726b]">
+                              {formatPaiseToRupees(item.lineTotalPaise)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="payments">
+              {profile.recentPayments.length === 0 ? (
+                <div className="rounded-[12px] border border-[#e6e2da] bg-white p-6 text-center text-sm text-[#76726b]">
+                  No payments recorded yet.
+                </div>
+              ) : (
+                <div className="divide-y divide-[#e6e2da] overflow-hidden rounded-[12px] border border-[#e6e2da] bg-white shadow-[0_10px_15px_-3px_rgba(28,27,25,0.06),0_4px_6px_-4px_rgba(28,27,25,0.05)]">
+                  {profile.recentPayments.map((payment) => (
+                    <div
+                      key={payment.id}
+                      className="flex items-start justify-between gap-3 p-5"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant={payment.isUndone ? 'due' : 'advance'}>
+                            {payment.isUndone
+                              ? 'Undone'
+                              : payment.method.toUpperCase()}
+                          </Badge>
+                          <span className="text-xs text-[#76726b]">
+                            {formatOrderDate(payment.recordedAt)}
+                          </span>
+                        </div>
+                        {payment.note ? (
+                          <p className="text-sm text-[#4f4c47]">{payment.note}</p>
+                        ) : null}
+                        {payment.isUndone && payment.undoneReason ? (
+                          <p className="text-xs font-medium text-[#b33b2e]">
+                            Reason: {payment.undoneReason}
+                          </p>
+                        ) : null}
+                      </div>
+
+                      <MoneyDisplay
+                        paise={payment.amountPaise}
+                        mode="neutral"
+                        size="md"
+                        showLabel={false}
+                        className={payment.isUndone ? 'line-through opacity-50' : ''}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
         </section>
       </div>
 
