@@ -36,8 +36,7 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 | | |
 | --- | --- |
 | Video (3 minutes) | `<link>` |
-| Live app | https://tabsync-ashen.vercel.app
- |
+| Live app | [https://tabsync-ashen.vercel.app](https://tabsync-ashen.vercel.app) |
 | Slides (PDF) | [docs/slides.pdf](docs/slides.pdf) |
 | Problem statement | PS-02 · Digital Khata for Neighbourhood Retail ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
 
