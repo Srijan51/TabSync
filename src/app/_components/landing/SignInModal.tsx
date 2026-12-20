@@ -32,7 +32,7 @@ export function SignInModal({
 }: SignInModalProps) {
   const router = useRouter();
   const [shopName, setShopName] = useState('');
-  const [loginEmail, setLoginEmail] = useState('owner@tabsync.test');
+  const [loginEmail, setLoginEmail] = useState('');
   const [registerEmail, setRegisterEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
