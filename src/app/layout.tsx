@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0c2764',
+  themeColor: '#1c1b19',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -58,7 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${wellfleet.variable} ${ptSerif.variable} ${notoSansBengali.variable}`}
     >
-      <body className="min-h-dvh bg-white font-sans text-[#0f172b] antialiased">
+      <body className="min-h-dvh bg-white font-sans text-[#1c1b19] antialiased">
         <PwaRegistrar />
         <ToastProvider>{children}</ToastProvider>
       </body>

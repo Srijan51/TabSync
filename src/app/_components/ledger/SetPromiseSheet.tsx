@@ -117,7 +117,7 @@ export function SetPromiseSheet({
           <SheetHeader>
             <SheetTitle>Set Payment Promise</SheetTitle>
             <SheetDescription>
-              Note when <strong className="font-semibold text-[#0f172b]">{customerName}</strong>{' '}
+              Note when <strong className="font-semibold text-[#1c1b19]">{customerName}</strong>{' '}
               promised to pay so it appears on Today&apos;s checklist.
             </SheetDescription>
           </SheetHeader>
@@ -125,14 +125,14 @@ export function SetPromiseSheet({
           {errorMsg ? (
             <p
               role="alert"
-              className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
+              className="text-sm font-medium text-[#b33b2e]"
             >
               {errorMsg}
             </p>
           ) : null}
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0f172b]">
+            <label className="block text-sm font-medium text-[#1c1b19]">
               Promised Amount (₹) <span aria-hidden="true">*</span>
             </label>
             <Input
@@ -148,7 +148,7 @@ export function SetPromiseSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0f172b]">
+            <label className="block text-sm font-medium text-[#1c1b19]">
               Promised Date <span aria-hidden="true">*</span>
             </label>
             <Input
@@ -161,7 +161,7 @@ export function SetPromiseSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0f172b]">
+            <label className="block text-sm font-medium text-[#1c1b19]">
               Note (optional)
             </label>
             <Input

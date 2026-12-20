@@ -141,26 +141,26 @@ export function RecordPaymentSheet({
             <SheetTitle>Record Payment</SheetTitle>
             <SheetDescription>
               Log cash or UPI collected from{' '}
-              <strong className="font-semibold text-[#0f172b]">{customerName}</strong>.
+              <strong className="font-semibold text-[#1c1b19]">{customerName}</strong>.
             </SheetDescription>
           </SheetHeader>
 
-          <div className="flex items-center justify-between border-y border-[#e2e8f0] py-2.5">
-            <span className="text-sm font-medium text-[#45556c]">Current Balance</span>
+          <div className="flex items-center justify-between border-y border-[#e6e2da] py-2.5">
+            <span className="text-sm font-medium text-[#4f4c47]">Current Balance</span>
             <MoneyDisplay paise={currentBalancePaise} size="md" />
           </div>
 
           {errorMsg ? (
             <p
               role="alert"
-              className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
+              className="text-sm font-medium text-[#b33b2e]"
             >
               {errorMsg}
             </p>
           ) : null}
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0f172b]">
+            <label className="block text-sm font-medium text-[#1c1b19]">
               Amount Received (₹) <span aria-hidden="true">*</span>
             </label>
             <Input
@@ -179,7 +179,7 @@ export function RecordPaymentSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0f172b]">
+            <label className="block text-sm font-medium text-[#1c1b19]">
               Payment Method
             </label>
             <GlideSelect
@@ -191,10 +191,10 @@ export function RecordPaymentSheet({
               onChange={(val) => setMethod(val as PaymentMethod)}
               ariaLabel="Payment Method"
               showTags
-              accentColor="#0c2764"
+              accentColor="#1c1b19"
               surfaceColor="#ffffff"
-              highlightColor="#f1f5f9"
-              textColor="#0f172b"
+              highlightColor="#f7f5f0"
+              textColor="#1c1b19"
               size="md"
               radius={12}
               placement="bottom"
@@ -207,7 +207,7 @@ export function RecordPaymentSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0f172b]">
+            <label className="block text-sm font-medium text-[#1c1b19]">
               Note (optional)
             </label>
             <Input
@@ -219,8 +219,8 @@ export function RecordPaymentSheet({
           </div>
 
           {parsedPaise !== null && parsedPaise > 0 ? (
-            <div className="flex items-center justify-between border-t border-[#e2e8f0] pt-3">
-              <span className="text-sm font-medium text-[#45556c]">After Payment</span>
+            <div className="flex items-center justify-between border-t border-[#e6e2da] pt-3">
+              <span className="text-sm font-medium text-[#4f4c47]">After Payment</span>
               <MoneyDisplay paise={projectedBalance} size="md" />
             </div>
           ) : null}

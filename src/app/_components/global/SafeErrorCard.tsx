@@ -44,12 +44,10 @@ export function SafeErrorCard({
         <AlertDialogContent>
           <AlertDialogHeader>
             <div className="mb-1 flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#fef2f2] text-[#991b1b]">
-                <AlertCircle className="h-5 w-5" aria-hidden="true" />
-              </div>
+              <AlertCircle className="h-5 w-5 shrink-0 text-[#b33b2e]" aria-hidden="true" />
               <AlertDialogTitle>{title}</AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-[#314158]">
+            <AlertDialogDescription className="text-[#4f4c47]">
               {message}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -84,7 +82,7 @@ export function SafeErrorCard({
       {/* Lightweight inline fallback on the page if the user closes the popup */}
       <div
         role="alert"
-        className="flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-[#62748e]"
+        className="flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-[#76726b]"
       >
         <span>{message}</span>
         {onRetry ? (

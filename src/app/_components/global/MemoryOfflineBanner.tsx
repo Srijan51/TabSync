@@ -25,18 +25,16 @@ export function MemoryOfflineBanner({
   return (
     <div
       role="status"
-      className="rounded-[12px] border border-[#e2e8f0] bg-[#f1f5f9] p-4 text-[#0f172b]"
+      className="py-2 text-[#1c1b19]"
     >
-      <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#e2e8f0] bg-white text-[#45556c]">
-          <WifiOff className="h-4 w-4" aria-hidden="true" />
-        </div>
+      <div className="flex items-start gap-2.5">
+        <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-[#b33b2e]" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-snug text-[#0f172b]">
+          <p className="text-sm font-semibold leading-snug text-[#b33b2e]">
             Memory is temporarily offline — you can still place orders and record payments normally.
           </p>
           {pendingSyncCount > 0 ? (
-            <p className="mt-1 text-sm text-[#62748e]">
+            <p className="mt-1 text-sm text-[#76726b]">
               {pendingSyncCount} {pendingSyncCount === 1 ? 'update' : 'updates'} queued to sync automatically.
             </p>
           ) : null}

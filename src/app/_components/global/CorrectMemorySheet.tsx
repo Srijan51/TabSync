@@ -96,21 +96,21 @@ export function CorrectMemorySheet({
             <SheetTitle>Correct Memory</SheetTitle>
             <SheetDescription>
               Update what TabSync remembers for{' '}
-              <strong className="font-semibold text-[#0f172b]">{customerName}</strong> so future order drafts stay accurate.
+              <strong className="font-semibold text-[#1c1b19]">{customerName}</strong> so future order drafts stay accurate.
             </SheetDescription>
           </SheetHeader>
 
           {errorMsg ? (
             <p
               role="alert"
-              className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
+              className="text-sm font-medium text-[#b33b2e]"
             >
               {errorMsg}
             </p>
           ) : null}
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0f172b]">
+            <label className="block text-sm font-medium text-[#1c1b19]">
               Correction or Updated Habit <span aria-hidden="true">*</span>
             </label>
             <textarea
@@ -119,7 +119,7 @@ export function CorrectMemorySheet({
               onChange={(e) => setCorrectionText(e.target.value)}
               disabled={isSubmitting}
               placeholder="e.g., Switched from 5kg Miniket rice to 2kg Aashirvaad atta; usually pays on the 10th now."
-              className="w-full rounded-[12px] border border-[#e2e8f0] bg-white p-3.5 text-base leading-relaxed text-[#0f172b] placeholder:text-[#62748e] focus-visible:border-[#0c2764] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0c2764]"
+              className="w-full rounded-[12px] border border-[#e6e2da] bg-white p-3.5 text-base leading-relaxed text-[#1c1b19] placeholder:text-[#76726b] focus-visible:border-[#1c1b19] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1c1b19]"
               required
             />
           </div>

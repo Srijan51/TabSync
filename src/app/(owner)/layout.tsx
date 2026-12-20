@@ -172,11 +172,11 @@ export default function OwnerShellLayout({
 
   return (
     <div className="min-h-dvh bg-white">
-      <header className="sticky top-0 z-30 border-b border-[#e2e8f0] bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#e6e2da] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/today"
-            className="flex min-w-0 items-center gap-3 rounded-[12px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764]"
+            className="flex min-w-0 items-center gap-3 rounded-[12px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19]"
           >
             <Image
               src="/android-chrome-192x192.png"
@@ -186,11 +186,11 @@ export default function OwnerShellLayout({
               aria-hidden="true"
               className="h-11 w-11 shrink-0 rounded-lg object-contain"
             />
-            <span className="truncate font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[26px]">
+            <span className="truncate font-display text-2xl tracking-[-0.02em] text-[#1c1b19] sm:text-[26px]">
               TabSync
             </span>
             {shop?.name ? (
-              <span className="hidden truncate text-sm font-normal text-[#62748e] lg:inline">
+              <span className="hidden truncate text-sm font-normal text-[#76726b] lg:inline">
                 · {shop.name}
               </span>
             ) : null}
@@ -210,8 +210,8 @@ export default function OwnerShellLayout({
                   className={cn(
                     'relative inline-flex h-16 items-center px-1 text-[15px] transition-colors',
                     isActive
-                      ? 'font-semibold text-[#0c2764] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[#0c2764]'
-                      : 'font-medium text-[#45556c] hover:text-[#0f172b]',
+                      ? 'font-semibold text-[#1c1b19] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[#1c1b19]'
+                      : 'font-medium text-[#4f4c47] hover:text-[#1c1b19]',
                   )}
                 >
                   <span>{item.label}</span>
@@ -227,7 +227,7 @@ export default function OwnerShellLayout({
               size="sm"
               disabled={isLoggingOut}
               onClick={handleLogout}
-              className="text-[#45556c] hover:text-[#0f172b]"
+              className="text-[#4f4c47] hover:text-[#1c1b19]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span>{isLoggingOut ? 'Signing out…' : 'Sign Out'}</span>

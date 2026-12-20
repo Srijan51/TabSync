@@ -148,7 +148,7 @@ export function ReminderDraftSheet({
           <SheetHeader>
             <SheetTitle>Polite Payment Reminder</SheetTitle>
             <SheetDescription>
-              Drafted for <strong className="font-semibold text-[#0f172b]">{customerName}</strong>. Edit if needed and copy for WhatsApp.
+              Drafted for <strong className="font-semibold text-[#1c1b19]">{customerName}</strong>. Edit if needed and copy for WhatsApp.
             </SheetDescription>
           </SheetHeader>
 
@@ -162,10 +162,10 @@ export function ReminderDraftSheet({
             onChange={(val) => handleSelectLanguage(val as LanguageCode)}
             ariaLabel="Reminder Language"
             showTags
-            accentColor="#0c2764"
+            accentColor="#1c1b19"
             surfaceColor="#ffffff"
-            highlightColor="#f1f5f9"
-            textColor="#0f172b"
+            highlightColor="#f7f5f0"
+            textColor="#1c1b19"
             size="md"
             radius={12}
             placement="bottom"
@@ -184,13 +184,13 @@ export function ReminderDraftSheet({
           ) : errorState ? (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-[#991b1b] pl-3 py-1 text-sm text-[#991b1b]"
+              className="flex flex-wrap items-center justify-between gap-2 py-1 text-sm text-[#b33b2e]"
             >
               <p className="font-medium leading-snug">{errorState.message}</p>
               <button
                 type="button"
                 onClick={() => void fetchReminder(language)}
-                className="inline-flex items-center gap-1 rounded-[12px] border border-[#e2e8f0] bg-white px-3 py-1 text-xs font-semibold text-[#0f172b] hover:bg-[#f1f5f9]"
+                className="inline-flex items-center gap-1 rounded-[12px] border border-[#e6e2da] bg-white px-3 py-1 text-xs font-semibold text-[#1c1b19] hover:bg-[#faf9f6]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Try Again</span>
@@ -202,7 +202,7 @@ export function ReminderDraftSheet({
                 rows={4}
                 value={reminderText}
                 onChange={(e) => setReminderText(e.target.value)}
-                className="w-full rounded-[12px] border border-[#e2e8f0] bg-white p-3.5 text-base leading-relaxed text-[#0f172b] focus-visible:border-[#0c2764] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0c2764]"
+                className="w-full rounded-[12px] border border-[#e6e2da] bg-white p-3.5 text-base leading-relaxed text-[#1c1b19] focus-visible:border-[#1c1b19] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1c1b19]"
               />
               <Button
                 type="button"

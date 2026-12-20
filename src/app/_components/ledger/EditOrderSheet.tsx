@@ -193,13 +193,13 @@ export function EditOrderSheet({
           {errorMsg ? (
             <p
               role="alert"
-              className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
+              className="text-sm font-medium text-[#b33b2e]"
             >
               {errorMsg}
             </p>
           ) : null}
 
-          <div className="divide-y divide-[#e2e8f0] rounded-[12px] border border-[#e2e8f0] bg-white">
+          <div className="divide-y divide-[#e6e2da] rounded-[12px] border border-[#e6e2da] bg-white">
             {rows.map((row) => (
               <div
                 key={row.key}
@@ -226,7 +226,7 @@ export function EditOrderSheet({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center rounded-[12px] border border-[#e2e8f0] bg-[#f1f5f9]">
+                  <div className="flex items-center rounded-[12px] border border-[#e6e2da] bg-[#f7f5f0]">
                     <button
                       type="button"
                       aria-label="Decrease quantity"
@@ -236,11 +236,11 @@ export function EditOrderSheet({
                           quantity: Math.max(0.5, Number((row.quantity - 0.5).toFixed(3))),
                         })
                       }
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-[12px] text-[#0f172b] hover:bg-[#e2e8f0]/60 disabled:opacity-40"
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-[12px] text-[#1c1b19] hover:bg-[#e6e2da]/60 disabled:opacity-40"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
-                    <span className="min-w-[64px] text-center text-sm font-semibold text-[#0f172b] tabular-nums">
+                    <span className="min-w-[64px] text-center text-sm font-semibold text-[#1c1b19] tabular-nums">
                       {row.quantity} {row.unit}
                     </span>
                     <button
@@ -252,14 +252,14 @@ export function EditOrderSheet({
                           quantity: Number((row.quantity + 0.5).toFixed(3)),
                         })
                       }
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-[12px] text-[#0f172b] hover:bg-[#e2e8f0]/60"
+                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-[12px] text-[#1c1b19] hover:bg-[#e6e2da]/60"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div className="flex flex-1 items-center gap-1.5">
-                    <span className="text-sm font-medium text-[#62748e]">₹</span>
+                    <span className="text-sm font-medium text-[#76726b]">₹</span>
                     <Input
                       type="number"
                       step="0.01"
@@ -287,13 +287,13 @@ export function EditOrderSheet({
             + Add Another Item
           </Button>
 
-          <div className="flex items-center justify-between border-t border-[#e2e8f0] pt-3">
-            <span className="text-sm font-semibold text-[#0f172b]">New Order Total</span>
+          <div className="flex items-center justify-between border-t border-[#e6e2da] pt-3">
+            <span className="text-sm font-semibold text-[#1c1b19]">New Order Total</span>
             <MoneyDisplay paise={computedTotalPaise} mode="neutral" size="md" />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0f172b]">
+            <label className="block text-sm font-medium text-[#1c1b19]">
               Reason for Edit <span aria-hidden="true">*</span>
             </label>
             <Input

@@ -58,7 +58,7 @@ export function MoneyDisplay({
   const renderAmount = () => (
     <span className={cn(sizeClass, 'inline-flex items-baseline font-display')}>
       {currencySymbol ? (
-        <span className="mr-0.5 font-display font-normal leading-none text-[#62748e]">
+        <span className="mr-0.5 font-display font-normal leading-none text-[#76726b]">
           {currencySymbol}
         </span>
       ) : null}
@@ -68,7 +68,7 @@ export function MoneyDisplay({
 
   if (mode === 'neutral') {
     return (
-      <span className={cn('text-[#0f172b]', className)}>{renderAmount()}</span>
+      <span className={cn('text-[#1c1b19]', className)}>{renderAmount()}</span>
     );
   }
 
@@ -77,15 +77,15 @@ export function MoneyDisplay({
   const statusText = isDue ? 'DUE' : isAdvance ? 'ADVANCE' : 'SETTLED';
 
   return (
-    <span className={cn('inline-flex items-center gap-2 text-[#0f172b]', className)}>
+    <span className={cn('inline-flex items-center gap-2 text-[#1c1b19]', className)}>
       {renderAmount()}
       {showLabel ? (
         <span
           className={cn(
-            'rounded-[12px] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-tight',
-            isDue && 'bg-[#fef2f2] text-[#991b1b]',
-            isAdvance && 'bg-[#ecfdf5] text-[#065f46]',
-            !isDue && !isAdvance && 'bg-[#f1f5f9] text-[#62748e]',
+            'text-xs font-semibold uppercase tracking-tight',
+            isDue && 'text-[#1c1b19]',
+            isAdvance && 'text-[#1b6354]',
+            !isDue && !isAdvance && 'text-[#76726b]',
           )}
         >
           {statusText}

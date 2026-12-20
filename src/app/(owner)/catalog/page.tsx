@@ -250,10 +250,10 @@ export default function OwnerCatalogPage() {
   return (
     <div className="space-y-8">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-5xl">
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#1c1b19] sm:text-5xl">
           Shop Catalogue
         </h1>
-        <p className="mt-3 text-base text-[#314158]">
+        <p className="mt-3 text-base text-[#4f4c47]">
           Authoritative unit prices used for manual picking and bilingual shorthand orders.
         </p>
       </div>
@@ -261,7 +261,7 @@ export default function OwnerCatalogPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex flex-1 items-center sm:max-w-md">
           <Search
-            className="pointer-events-none absolute left-4 h-4 w-4 text-[#62748e]"
+            className="pointer-events-none absolute left-4 h-4 w-4 text-[#76726b]"
             aria-hidden="true"
           />
           <Input
@@ -276,7 +276,7 @@ export default function OwnerCatalogPage() {
               type="button"
               aria-label="Clear search"
               onClick={() => setSearch('')}
-              className="absolute right-1.5 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[12px] text-[#62748e] hover:bg-[#f1f5f9] hover:text-[#0f172b]"
+              className="absolute right-1.5 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[12px] text-[#76726b] hover:bg-[#f7f5f0] hover:text-[#1c1b19]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -294,7 +294,7 @@ export default function OwnerCatalogPage() {
       </div>
 
       {isLoading ? (
-        <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white">
+        <div className="divide-y divide-[#e6e2da] overflow-hidden rounded-[16px] border border-[#e6e2da] bg-white">
           {Array.from({ length: 5 }).map((_, idx) => (
             <div key={idx} className="p-6">
               <Skeleton className="h-10 w-full" />
@@ -308,12 +308,12 @@ export default function OwnerCatalogPage() {
           onRetry={() => void loadCatalog()}
         />
       ) : filteredItems.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[#e2e8f0] bg-white p-12 text-center">
-          <Tag className="mx-auto mb-2 h-6 w-6 text-[#62748e]" aria-hidden="true" />
-          <p className="text-lg font-bold text-[#0f172b]">
+        <div className="rounded-[16px] border border-dashed border-[#e6e2da] bg-white p-12 text-center">
+          <Tag className="mx-auto mb-2 h-6 w-6 text-[#76726b]" aria-hidden="true" />
+          <p className="text-lg font-bold text-[#1c1b19]">
             {query ? `No items matching "${search.trim()}"` : 'Your price list is empty'}
           </p>
-          <p className="mt-1 text-sm text-[#62748e]">
+          <p className="mt-1 text-sm text-[#76726b]">
             Add staples like rice, atta, and mustard oil so customers and staff can tap to order.
           </p>
           {!query ? (
@@ -328,42 +328,42 @@ export default function OwnerCatalogPage() {
           ) : null}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white shadow-[0_14px_34px_-12px_rgba(12,39,100,0.08)]">
-          <div className="hidden items-center justify-between border-b border-[#e2e8f0] bg-[#f8fafc] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#62748e] sm:flex">
+        <div className="overflow-hidden rounded-[16px] border border-[#e6e2da] bg-white shadow-[0_14px_34px_-12px_rgba(28,27,25,0.08)]">
+          <div className="hidden items-center justify-between border-b border-[#e6e2da] bg-[#f7f5f0] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#76726b] sm:flex">
             <span>Item &amp; Aliases</span>
             <span>Unit Rate</span>
           </div>
-          <div className="divide-y divide-[#e2e8f0]">
+          <div className="divide-y divide-[#e6e2da]">
             {filteredItems.map((item) => (
               <div
                 key={item.id}
-                className={`flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between ${
-                  item.isActive ? '' : 'bg-[#f8fafc]/70 opacity-75'
+                className={`flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#faf9f6] sm:flex-row sm:items-center sm:justify-between ${
+                  item.isActive ? '' : 'bg-[#f7f5f0]/60 opacity-80'
                 }`}
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-baseline gap-2.5">
-                    <h2 className="text-[15px] font-semibold text-[#0f172b]">
+                    <h2 className="text-[15px] font-semibold text-[#1c1b19]">
                       {item.canonicalName}
                     </h2>
                     {!item.isActive ? (
-                      <span className="text-xs font-semibold uppercase tracking-tight text-[#62748e]">
+                      <span className="text-xs font-semibold uppercase tracking-tight text-[#b33b2e]">
                         Paused
                       </span>
                     ) : null}
                   </div>
 
                   {item.aliases.length > 0 ? (
-                    <p className="text-sm text-[#62748e]">
+                    <p className="text-sm text-[#76726b]">
                       {item.aliases.join(', ')}
                     </p>
                   ) : null}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
-                  <p className="text-[15px] font-semibold text-[#0f172b] tabular-nums">
+                  <p className="text-[15px] font-semibold text-[#1c1b19] tabular-nums">
                     {formatPaiseToRupees(item.unitPricePaise)}{' '}
-                    <span className="text-sm font-normal text-[#62748e]">
+                    <span className="text-sm font-normal text-[#76726b]">
                       / {item.defaultUnit}
                     </span>
                   </p>
@@ -410,14 +410,14 @@ export default function OwnerCatalogPage() {
             {formError ? (
               <p
                 role="alert"
-                className="border-l-2 border-[#991b1b] pl-3 py-0.5 text-sm font-medium text-[#991b1b]"
+                className="text-sm font-medium text-[#b33b2e]"
               >
                 {formError}
               </p>
             ) : null}
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-[#0f172b]">
+              <label className="block text-sm font-medium text-[#1c1b19]">
                 Item Name <span aria-hidden="true">*</span>
               </label>
               <Input
@@ -431,7 +431,7 @@ export default function OwnerCatalogPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-[#0f172b]">
+                <label className="block text-sm font-medium text-[#1c1b19]">
                   Unit <span aria-hidden="true">*</span>
                 </label>
                 <GlideSelect
@@ -440,10 +440,10 @@ export default function OwnerCatalogPage() {
                   onChange={setDefaultUnit}
                   ariaLabel="Default Unit"
                   showTags
-                  accentColor="#0c2764"
+                  accentColor="#1c1b19"
                   surfaceColor="#ffffff"
-                  highlightColor="#f1f5f9"
-                  textColor="#0f172b"
+                  highlightColor="#f7f5f0"
+                  textColor="#1c1b19"
                   size="md"
                   radius={12}
                   placement="bottom"
@@ -456,7 +456,7 @@ export default function OwnerCatalogPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-[#0f172b]">
+                <label className="block text-sm font-medium text-[#1c1b19]">
                   Price per {defaultUnit} (₹) <span aria-hidden="true">*</span>
                 </label>
                 <Input
@@ -473,7 +473,7 @@ export default function OwnerCatalogPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-[#0f172b]">
+              <label className="block text-sm font-medium text-[#1c1b19]">
                 Aliases (comma-separated)
               </label>
               <Input

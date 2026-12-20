@@ -49,10 +49,10 @@ export default function GlideSelect({
   ariaLabel,
   placeholder = 'Select an option…',
   showTags = false,
-  accentColor = '#0c2764',
+  accentColor = '#1c1b19',
   surfaceColor = '#ffffff',
-  highlightColor = '#f1f5f9',
-  textColor = '#0f172b',
+  highlightColor = '#f7f5f0',
+  textColor = '#1c1b19',
   size = 'md',
   radius = 12,
   menuWidth = 'trigger',
@@ -213,7 +213,7 @@ export default function GlideSelect({
           borderRadius: `${radius}px`,
         }}
         className={cn(
-          'flex w-full items-center justify-between gap-2 border border-[#e2e8f0] font-medium transition-colors focus-visible:border-[#0c2764] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0c2764] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer',
+          'flex w-full items-center justify-between gap-2 border border-[#e6e2da] font-medium transition-colors focus-visible:border-[#1c1b19] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1c1b19] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer',
           sizeClass,
         )}
       >
@@ -222,7 +222,7 @@ export default function GlideSelect({
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           {showTags && selectedOption?.tag ? (
-            <span className="shrink-0 text-xs font-normal text-[#62748e]">
+            <span className="shrink-0 text-xs font-normal text-[#76726b]">
               · {selectedOption.tag}
             </span>
           ) : null}
@@ -250,7 +250,7 @@ export default function GlideSelect({
             transitionDuration: `${popDuration}ms`,
           }}
           className={cn(
-            'absolute z-50 max-h-72 overflow-y-auto border border-[#e2e8f0] p-1.5 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)] animate-in fade-in zoom-in-95',
+            'absolute z-50 max-h-72 overflow-y-auto border border-[#e6e2da] p-1.5 shadow-[0_10px_15px_-3px_rgba(28,27,25,0.1),0_4px_6px_-4px_rgba(28,27,25,0.1)] animate-in fade-in zoom-in-95',
             placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
             align === 'right' ? 'right-0' : 'left-0',
           )}
@@ -309,7 +309,7 @@ export default function GlideSelect({
                   </span>
 
                   {showTags && option.tag ? (
-                    <span className="shrink-0 text-xs font-normal text-[#666664]">
+                    <span className="shrink-0 text-xs font-normal text-[#76726b]">
                       {option.tag}
                     </span>
                   ) : null}

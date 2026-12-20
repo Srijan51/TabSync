@@ -123,7 +123,7 @@ export default function SmoothTab({
   containerClassName,
   panelClassName,
   headerAction,
-  activeColor = "bg-[#0c2764]",
+  activeColor = "bg-[#1c1b19]",
   activeTextColor = "text-white",
   label = "Sections",
 }: SmoothTabProps) {
@@ -388,7 +388,7 @@ export default function SmoothTab({
       >
         <div
           aria-label={label}
-          className="relative inline-flex max-w-full rounded-full border border-[#e2e8f0] bg-[#f1f5f9] p-1"
+          className="relative inline-flex max-w-full rounded-full border border-[#e6e2da] bg-[#f7f5f0] p-1"
           ref={tablistRef}
           role="tablist"
         >
@@ -401,8 +401,8 @@ export default function SmoothTab({
                 aria-selected={isSelected}
                 className={cn(
                   "relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:text-sm",
-                  "text-[#45556c] transition-colors duration-150 ease-out hover:text-[#0f172b]",
-                  "outline-none focus-visible:outline-2 focus-visible:outline-[#0c2764] focus-visible:outline-offset-2"
+                  "text-[#4f4c47] transition-colors duration-150 ease-out hover:text-[#1c1b19]",
+                  "outline-none focus-visible:outline-2 focus-visible:outline-[#1c1b19] focus-visible:outline-offset-2"
                 )}
                 id={tabId(i)}
                 key={item.id}
@@ -451,7 +451,7 @@ export default function SmoothTab({
 
       <div
         className={cn(
-          "relative touch-pan-y select-none overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white shadow-[0_14px_34px_-12px_rgba(12,39,100,0.1)] data-dragging:cursor-grabbing",
+          "relative touch-pan-y select-none overflow-hidden rounded-[16px] border border-[#e6e2da] bg-white shadow-[0_14px_34px_-12px_rgba(28,27,25,0.08)] data-dragging:cursor-grabbing",
           containerClassName
         )}
         onClickCapture={(e) => {
@@ -479,7 +479,7 @@ export default function SmoothTab({
             <div
               aria-labelledby={tabId(i)}
               className={cn(
-                "min-h-[220px] p-5 outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764] focus-visible:ring-inset",
+                "min-h-[220px] p-5 outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19] focus-visible:ring-inset",
                 panelClassName
               )}
               id={panelId(i)}

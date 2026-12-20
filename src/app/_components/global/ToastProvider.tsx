@@ -73,16 +73,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               key={toast.id}
               role="status"
               className={cn(
-                'pointer-events-auto flex items-start gap-3 rounded-[12px] border p-4 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-4px_rgba(0,0,0,0.1)]',
-                isError && 'border-[#fecaca] bg-[#fef2f2] text-[#991b1b]',
-                isSuccess && 'border-[#e2e8f0] bg-white text-[#0f172b]',
-                !isError && !isSuccess && 'border-[#e2e8f0] bg-white text-[#0f172b]',
+                'pointer-events-auto flex items-start gap-3 rounded-[12px] border p-4 shadow-[0_10px_15px_-3px_rgba(28,27,25,0.1),0_4px_6px_-4px_rgba(28,27,25,0.1)]',
+                isError && 'border-[#e6e2da] bg-white text-[#b33b2e]',
+                isSuccess && 'border-[#e6e2da] bg-white text-[#1c1b19]',
+                !isError && !isSuccess && 'border-[#e6e2da] bg-white text-[#1c1b19]',
               )}
             >
               {isError ? (
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#991b1b]" />
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#b33b2e]" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0c2764]" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1b6354]" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold">{toast.title}</p>
@@ -94,7 +94,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Close notification"
-                className="flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[12px] text-[#62748e] hover:bg-[#f1f5f9] hover:text-[#0f172b]"
+                className="flex min-h-[32px] min-w-[32px] items-center justify-center rounded-[12px] text-[#76726b] hover:bg-[#f7f5f0] hover:text-[#1c1b19]"
               >
                 <X className="h-4 w-4" />
               </button>

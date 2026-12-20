@@ -123,10 +123,10 @@ export default function CustomersLedgerListPage() {
   return (
     <div className="space-y-8">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-5xl">
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#1c1b19] sm:text-5xl">
           Customer Ledger
         </h1>
-        <p className="mt-3 text-base text-[#314158]">
+        <p className="mt-3 text-base text-[#4f4c47]">
           All regular shop accounts sorted by highest pending balance first.
         </p>
       </div>
@@ -135,7 +135,7 @@ export default function CustomersLedgerListPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex flex-1 items-center sm:max-w-md">
           <Search
-            className="pointer-events-none absolute left-4 h-4 w-4 text-[#62748e]"
+            className="pointer-events-none absolute left-4 h-4 w-4 text-[#76726b]"
             aria-hidden="true"
           />
           <Input
@@ -156,7 +156,7 @@ export default function CustomersLedgerListPage() {
                 setIsLoading(true);
                 setSearchInput('');
               }}
-              className="absolute right-1.5 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[12px] text-[#62748e] hover:bg-[#f1f5f9] hover:text-[#0f172b]"
+              className="absolute right-1.5 flex min-h-[38px] min-w-[38px] items-center justify-center rounded-[12px] text-[#76726b] hover:bg-[#f7f5f0] hover:text-[#1c1b19]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -174,7 +174,7 @@ export default function CustomersLedgerListPage() {
       </div>
 
       {isLoading ? (
-        <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white">
+        <div className="divide-y divide-[#e6e2da] overflow-hidden rounded-[16px] border border-[#e6e2da] bg-white">
           {Array.from({ length: 5 }).map((_, idx) => (
             <div key={idx} className="p-6">
               <Skeleton className="h-10 w-full" />
@@ -189,8 +189,8 @@ export default function CustomersLedgerListPage() {
         />
       ) : customers.length === 0 ? (
         debouncedQuery ? (
-          <div className="rounded-[16px] border border-[#e2e8f0] bg-white p-10 text-center">
-            <p className="text-lg font-bold text-[#0f172b]">
+          <div className="rounded-[16px] border border-[#e6e2da] bg-white p-10 text-center">
+            <p className="text-lg font-bold text-[#1c1b19]">
               No customer matching &lsquo;{debouncedQuery}&rsquo;.
             </p>
             <Button
@@ -206,14 +206,12 @@ export default function CustomersLedgerListPage() {
             </Button>
           </div>
         ) : (
-          <div className="rounded-[16px] border border-dashed border-[#e2e8f0] bg-white p-12 text-center">
-            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-[12px] bg-[#f1f5f9] text-[#0c2764]">
-              <Users className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <p className="text-lg font-bold text-[#0f172b]">
+          <div className="rounded-[16px] border border-dashed border-[#e6e2da] bg-white p-12 text-center">
+            <Users className="mx-auto mb-3 h-6 w-6 text-[#76726b]" aria-hidden="true" />
+            <p className="text-lg font-bold text-[#1c1b19]">
               Your digital ledger is empty.
             </p>
-            <p className="mt-1 text-sm text-[#62748e]">
+            <p className="mt-1 text-sm text-[#76726b]">
               Add your first regular from your paper diary in 10 seconds.
             </p>
             <Button
@@ -227,12 +225,12 @@ export default function CustomersLedgerListPage() {
           </div>
         )
       ) : (
-        <div className="overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white shadow-[0_14px_34px_-12px_rgba(12,39,100,0.08)]">
-          <div className="hidden items-center justify-between border-b border-[#e2e8f0] bg-[#f8fafc] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#62748e] sm:flex">
+        <div className="overflow-hidden rounded-[16px] border border-[#e6e2da] bg-white shadow-[0_14px_34px_-12px_rgba(28,27,25,0.08)]">
+          <div className="hidden items-center justify-between border-b border-[#e6e2da] bg-[#f7f5f0] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#76726b] sm:flex">
             <span>Customer</span>
             <span>Balance</span>
           </div>
-          <div className="divide-y divide-[#e2e8f0]">
+          <div className="divide-y divide-[#e6e2da]">
             {customers.map((customer) => {
               const parts = customer.name.trim().split(/\s+/);
               const initials =
@@ -243,22 +241,22 @@ export default function CustomersLedgerListPage() {
                 <Link
                   key={customer.id}
                   href={`/customers/${customer.id}`}
-                  className="group flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between"
+                  className="group flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#faf9f6] sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex min-w-0 flex-1 items-start gap-3.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#0c2764]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f7f5f0] text-xs font-bold text-[#1c1b19]">
                       {initials}
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                        <span className="truncate text-[15px] font-semibold text-[#0f172b] group-hover:text-[#0c2764] group-hover:underline">
+                        <span className="truncate text-[15px] font-semibold text-[#1c1b19] group-hover:underline">
                           {customer.name}
                         </span>
                         <ChevronRight
-                          className="h-4 w-4 shrink-0 text-[#62748e] group-hover:text-[#0c2764]"
+                          className="h-4 w-4 shrink-0 text-[#76726b] group-hover:text-[#1c1b19]"
                           aria-hidden="true"
                         />
-                        <span className="text-sm text-[#62748e] tabular-nums">
+                        <span className="text-sm text-[#76726b] tabular-nums">
                           {customer.phone}
                         </span>
                       </div>

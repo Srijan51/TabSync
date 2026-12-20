@@ -217,9 +217,9 @@ export function ShorthandOrderComposer({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-4 rounded-[12px] border border-[#e2e8f0] bg-white p-6 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.06),0_4px_6px_-4px_rgba(0,0,0,0.05)]">
+      <div className="space-y-4 rounded-[12px] border border-[#e6e2da] bg-white p-6 shadow-[0_10px_15px_-3px_rgba(28,27,25,0.06),0_4px_6px_-4px_rgba(28,27,25,0.05)]">
         {/* Mode Switcher */}
-        <div className="grid grid-cols-2 gap-1 rounded-[12px] border border-[#e2e8f0] bg-[#f1f5f9] p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-[12px] border border-[#e6e2da] bg-[#f7f5f0] p-1">
           <button
             type="button"
             onClick={() => {
@@ -228,8 +228,8 @@ export function ShorthandOrderComposer({
             }}
             className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-[10px] px-3 text-sm transition-colors cursor-pointer ${
               mode === 'ai'
-                ? 'bg-white font-semibold text-[#0c2764] shadow-xs'
-                : 'font-medium text-[#45556c] hover:text-[#0f172b]'
+                ? 'bg-white font-semibold text-[#1c1b19] shadow-xs'
+                : 'font-medium text-[#4f4c47] hover:text-[#1c1b19]'
             }`}
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -240,8 +240,8 @@ export function ShorthandOrderComposer({
             onClick={switchToManualMode}
             className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-[10px] px-3 text-sm transition-colors cursor-pointer ${
               mode === 'manual'
-                ? 'bg-white font-semibold text-[#0c2764] shadow-xs'
-                : 'font-medium text-[#45556c] hover:text-[#0f172b]'
+                ? 'bg-white font-semibold text-[#1c1b19] shadow-xs'
+                : 'font-medium text-[#4f4c47] hover:text-[#1c1b19]'
             }`}
           >
             <ShoppingBasket className="h-4 w-4" aria-hidden="true" />
@@ -255,7 +255,7 @@ export function ShorthandOrderComposer({
           <form onSubmit={handleSubmit} className="space-y-4">
             <label
               htmlFor="shorthand-order-input"
-              className="block text-sm font-semibold text-[#0f172b]"
+              className="block text-sm font-semibold text-[#1c1b19]"
             >
               Type Order (English, বাংলা, or Banglish)
             </label>
@@ -272,12 +272,12 @@ export function ShorthandOrderComposer({
               }}
               disabled={isDrafting}
               placeholder='e.g., "same as last week, plus 2 kg atta" or "আগের মতোই, আর ২ কেজি আটা"'
-              className="w-full rounded-[12px] border border-[#e2e8f0] bg-white p-3.5 text-base leading-relaxed text-[#0f172b] placeholder:text-[#62748e] focus-visible:border-[#0c2764] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0c2764] disabled:bg-[#f1f5f9] disabled:opacity-60"
+              className="w-full rounded-[12px] border border-[#e6e2da] bg-white p-3.5 text-base leading-relaxed text-[#1c1b19] placeholder:text-[#76726b] focus-visible:border-[#1c1b19] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1c1b19] disabled:bg-[#f7f5f0] disabled:opacity-60"
             />
 
             {exampleChips.length > 0 ? (
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                <span className="text-xs font-medium text-[#62748e]">Try:</span>
+                <span className="text-xs font-medium text-[#76726b]">Try:</span>
                 {exampleChips.map((chip) => (
                   <button
                     key={chip}
@@ -289,7 +289,7 @@ export function ShorthandOrderComposer({
                         setErrorState(null);
                       }
                     }}
-                    className="py-1 text-left text-sm font-medium text-[#0c2764] underline decoration-[#e2e8f0] underline-offset-4 transition-colors hover:decoration-[#0c2764] disabled:opacity-50"
+                    className="py-1 text-left text-sm font-medium text-[#1c1b19] underline decoration-[#d4cec3] underline-offset-4 transition-colors hover:decoration-[#1c1b19] disabled:opacity-50"
                   >
                     {chip}
                   </button>
@@ -312,7 +312,7 @@ export function ShorthandOrderComposer({
           <div className="space-y-4">
             <div className="relative flex items-center">
               <Search
-                className="pointer-events-none absolute left-4 h-4 w-4 text-[#62748e]"
+                className="pointer-events-none absolute left-4 h-4 w-4 text-[#76726b]"
                 aria-hidden="true"
               />
               <Input
@@ -333,39 +333,39 @@ export function ShorthandOrderComposer({
             ) : catalogError ? (
               <div
                 role="alert"
-                className="flex items-center justify-between gap-2 border-l-2 border-[#991b1b] pl-3 py-1 text-sm font-medium text-[#991b1b]"
+                className="flex items-center justify-between gap-2 py-1 text-sm font-medium text-[#b33b2e]"
               >
                 <span>{catalogError}</span>
                 <button
                   type="button"
                   onClick={() => void loadCatalog()}
-                  className="text-xs font-semibold text-[#0c2764] underline underline-offset-4"
+                  className="text-xs font-semibold text-[#1c1b19] underline underline-offset-4"
                 >
                   Retry
                 </button>
               </div>
             ) : filteredCatalog.length === 0 ? (
-              <p className="py-4 text-center text-sm text-[#62748e]">
+              <p className="py-4 text-center text-sm text-[#76726b]">
                 {catalog && catalog.length === 0
                   ? 'No active items in the shop price list yet.'
                   : 'No matching items found.'}
               </p>
             ) : (
-              <div className="max-h-80 divide-y divide-[#e2e8f0] overflow-y-auto pr-1">
+              <div className="max-h-80 divide-y divide-[#e6e2da] overflow-y-auto pr-1">
                 {filteredCatalog.map((item) => {
                   const qty = selectedQty[item.id] ?? 0;
                   return (
                     <div
                       key={item.id}
                       className={`flex items-center justify-between gap-3 py-3 ${
-                        qty > 0 ? 'bg-[#f1f5f9] px-2.5 rounded-[12px]' : ''
+                        qty > 0 ? 'bg-[#f7f5f0] px-2.5 rounded-[12px]' : ''
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-[#0f172b]">
+                        <p className="truncate text-sm font-semibold text-[#1c1b19]">
                           {item.canonicalName}
                         </p>
-                        <p className="text-xs text-[#62748e] tabular-nums">
+                        <p className="text-xs text-[#76726b] tabular-nums">
                           {formatPaiseToRupees(item.unitPricePaise)} /{' '}
                           {item.defaultUnit}
                         </p>
@@ -382,23 +382,23 @@ export function ShorthandOrderComposer({
                           <span>Add</span>
                         </Button>
                       ) : (
-                        <div className="inline-flex items-center rounded-[12px] border border-[#e2e8f0] bg-white">
+                        <div className="inline-flex items-center rounded-[12px] border border-[#e6e2da] bg-white">
                           <button
                             type="button"
                             aria-label={`Decrease ${item.canonicalName}`}
                             onClick={() => adjustManualQty(item.id, -0.5)}
-                            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-l-[12px] text-[#0f172b] hover:bg-[#f1f5f9]"
+                            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-l-[12px] text-[#1c1b19] hover:bg-[#f7f5f0]"
                           >
                             <Minus className="h-4 w-4" />
                           </button>
-                          <span className="min-w-[54px] text-center text-sm font-semibold text-[#0f172b] tabular-nums">
+                          <span className="min-w-[54px] text-center text-sm font-semibold text-[#1c1b19] tabular-nums">
                             {qty} {item.defaultUnit}
                           </span>
                           <button
                             type="button"
                             aria-label={`Increase ${item.canonicalName}`}
                             onClick={() => adjustManualQty(item.id, 0.5)}
-                            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-r-[12px] text-[#0f172b] hover:bg-[#f1f5f9]"
+                            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-r-[12px] text-[#1c1b19] hover:bg-[#f7f5f0]"
                           >
                             <Plus className="h-4 w-4" />
                           </button>
@@ -410,8 +410,8 @@ export function ShorthandOrderComposer({
               </div>
             )}
 
-            <div className="flex items-center justify-between border-t border-[#e2e8f0] pt-3">
-              <span className="text-sm font-semibold text-[#0f172b]">
+            <div className="flex items-center justify-between border-t border-[#e6e2da] pt-3">
+              <span className="text-sm font-semibold text-[#1c1b19]">
                 Selected ({selectedCount})
               </span>
               <MoneyDisplay paise={selectedTotalPaise} mode="neutral" size="md" />
@@ -459,16 +459,14 @@ export function ShorthandOrderComposer({
         <AlertDialogContent>
           <AlertDialogHeader>
             <div className="mb-1 flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#fef2f2] text-[#991b1b]">
-                <AlertCircle className="h-5 w-5" aria-hidden="true" />
-              </div>
+              <AlertCircle className="h-5 w-5 shrink-0 text-[#b33b2e]" aria-hidden="true" />
               <AlertDialogTitle>
                 {errorState?.isLlmUnavailable
                   ? 'Smart Drafting Unavailable'
                   : 'Could Not Draft Order'}
               </AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-[#314158]">
+            <AlertDialogDescription className="text-[#4f4c47]">
               {errorState?.message}
             </AlertDialogDescription>
           </AlertDialogHeader>

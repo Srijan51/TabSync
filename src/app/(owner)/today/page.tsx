@@ -208,25 +208,25 @@ export default function TodayDashboardPage() {
       return (
         <div
           key={`del-${delivery.orderId}`}
-          className="flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#faf9f6] sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex min-w-0 flex-1 items-start gap-3.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#0c2764]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f7f5f0] text-xs font-bold text-[#1c1b19]">
               {getInitials(delivery.customerName)}
             </div>
             <div className="min-w-0 flex-1">
               <Link
                 href={`/customers/${delivery.customerId}`}
-                className="block truncate text-[15px] font-semibold text-[#0f172b] hover:text-[#0c2764] hover:underline"
+                className="block truncate text-[15px] font-semibold text-[#1c1b19] hover:underline"
               >
                 {delivery.customerName}
               </Link>
-              <p className="mt-0.5 text-sm text-[#45556c]">
+              <p className="mt-0.5 text-sm text-[#4f4c47]">
                 {delivery.items
                   .map((i) => `${i.quantity} ${i.unit} ${i.itemName}`)
                   .join(', ')}
               </p>
-              <p className="mt-1 text-xs text-[#62748e]">
+              <p className="mt-1 text-xs text-[#76726b]">
                 Delivery queued · {delivery.items.length}{' '}
                 {delivery.items.length === 1 ? 'item' : 'items'}
               </p>
@@ -235,7 +235,7 @@ export default function TodayDashboardPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 pl-12 sm:flex-col sm:items-end sm:gap-2 sm:pl-0">
             <div className="flex items-center gap-2">
-              <span className="text-[15px] font-bold text-[#0f172b] tabular-nums">
+              <span className="text-[15px] font-bold text-[#1c1b19] tabular-nums">
                 {formatPaiseToRupees(delivery.totalPaise)}
               </span>
               <Badge variant="warning">DELIVERY</Badge>
@@ -244,9 +244,9 @@ export default function TodayDashboardPage() {
               type="button"
               disabled={isDelivering}
               onClick={() => void handleMarkDelivered(delivery)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172b] transition-colors hover:bg-[#f1f5f9] disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#1b6354] transition-colors hover:underline disabled:opacity-50"
             >
-              <PackageCheck className="h-3.5 w-3.5 text-[#065f46]" aria-hidden="true" />
+              <PackageCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 {isDelivering ? 'Delivering…' : 'Mark Delivered'}
               </span>
@@ -260,23 +260,23 @@ export default function TodayDashboardPage() {
     allCollections.map(({ item, tone }) => (
       <div
         key={`col-${item.customerId}`}
-        className="flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#f8fafc] sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-3 px-6 py-5 transition-colors hover:bg-[#faf9f6] sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex min-w-0 flex-1 items-start gap-3.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#0c2764]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f7f5f0] text-xs font-bold text-[#1c1b19]">
             {getInitials(item.customerName)}
           </div>
           <div className="min-w-0 flex-1">
             <Link
               href={`/customers/${item.customerId}`}
-              className="block truncate text-[15px] font-semibold text-[#0f172b] hover:text-[#0c2764] hover:underline"
+              className="block truncate text-[15px] font-semibold text-[#1c1b19] hover:underline"
             >
               {item.customerName}
             </Link>
-            <p className="mt-0.5 text-sm text-[#45556c] tabular-nums">
+            <p className="mt-0.5 text-sm text-[#76726b] tabular-nums">
               {item.customerPhone}
             </p>
-            <p className="mt-1 text-xs text-[#62748e]">
+            <p className="mt-1 text-xs text-[#76726b]">
               {item.promisedDate
                 ? tone === 'overdue'
                   ? `Overdue promise: ${item.promisedDate}`
@@ -288,7 +288,7 @@ export default function TodayDashboardPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pl-12 sm:flex-col sm:items-end sm:gap-2 sm:pl-0">
           <div className="flex items-center gap-2">
-            <span className="text-[15px] font-bold text-[#0f172b] tabular-nums">
+            <span className="text-[15px] font-bold text-[#1c1b19] tabular-nums">
               {formatPaiseToRupees(item.balancePaise)}
             </span>
             <Badge
@@ -308,19 +308,19 @@ export default function TodayDashboardPage() {
             </Badge>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setPaymentTarget(item)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-[12px] border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172b] transition-colors hover:bg-[#f1f5f9]"
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#1b6354] transition-colors hover:underline"
             >
-              <Check className="h-3.5 w-3.5 text-[#065f46]" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Record Pay</span>
             </button>
             <button
               type="button"
               onClick={() => setReminderTarget(item)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-[12px] border border-[#e2e8f0] bg-white px-3 py-1.5 text-xs font-semibold text-[#45556c] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172b]"
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#7d5714] transition-colors hover:underline"
             >
               <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Remind</span>
@@ -332,9 +332,9 @@ export default function TodayDashboardPage() {
 
   const renderEmptyPanel = (title: string) => (
     <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-      <CheckCircle2 className="h-7 w-7 text-[#065f46]" aria-hidden="true" />
-      <p className="text-base font-semibold text-[#0f172b]">{title}</p>
-      <p className="text-sm text-[#62748e]">
+      <CheckCircle2 className="h-7 w-7 text-[#1b6354]" aria-hidden="true" />
+      <p className="text-base font-semibold text-[#1c1b19]">{title}</p>
+      <p className="text-sm text-[#76726b]">
         Everything in your daily checklist is up to date.
       </p>
     </div>
@@ -348,7 +348,7 @@ export default function TodayDashboardPage() {
         data.deliveries.length + allCollections.length === 0 ? (
           renderEmptyPanel('Nothing pending today')
         ) : (
-          <div className="divide-y divide-[#e2e8f0]">
+          <div className="divide-y divide-[#e6e2da]">
             {renderDeliveryRows()}
             {renderCollectionRows()}
           </div>
@@ -361,7 +361,7 @@ export default function TodayDashboardPage() {
         data.deliveries.length === 0 ? (
           renderEmptyPanel('All deliveries done for today')
         ) : (
-          <div className="divide-y divide-[#e2e8f0]">{renderDeliveryRows()}</div>
+          <div className="divide-y divide-[#e6e2da]">{renderDeliveryRows()}</div>
         ),
     },
     {
@@ -371,7 +371,7 @@ export default function TodayDashboardPage() {
         allCollections.length === 0 ? (
           renderEmptyPanel('No pending dues right now')
         ) : (
-          <div className="divide-y divide-[#e2e8f0]">{renderCollectionRows()}</div>
+          <div className="divide-y divide-[#e6e2da]">{renderCollectionRows()}</div>
         ),
     },
   ];
@@ -380,10 +380,10 @@ export default function TodayDashboardPage() {
     <div className="space-y-8">
       {/* Compact Centered Editorial Headline */}
       <section className="mx-auto max-w-2xl text-center">
-        <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#1c1b19] sm:text-4xl">
           Daily Ledger &amp; Collections
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#314158] sm:text-base">
+        <p className="mt-2 text-sm leading-relaxed text-[#4f4c47] sm:text-base">
           Review active deliveries, follow up on promised dues, and keep every
           neighbourhood balance transparent.
         </p>
@@ -401,7 +401,7 @@ export default function TodayDashboardPage() {
             headerAction={
               <Link
                 href="/customers"
-                className="text-xs font-semibold text-[#0c2764] hover:underline sm:text-sm"
+                className="text-xs font-semibold text-[#1c1b19] hover:underline sm:text-sm"
               >
                 Open Full Ledger →
               </Link>
@@ -411,10 +411,10 @@ export default function TodayDashboardPage() {
 
         {/* Total Pending Summary (order-1 on mobile BEFORE ledger, right 5 cols on desktop above the fold) */}
         <div className="order-1 space-y-5 lg:order-2 lg:col-span-5">
-          <div className="relative z-10 rounded-[16px] border border-[#e2e8f0] bg-white p-6 shadow-[0_18px_40px_-12px_rgba(12,39,100,0.12)]">
-            <div className="divide-y divide-[#e2e8f0]">
+          <div className="relative z-10 rounded-[16px] border border-[#e6e2da] bg-white p-6 shadow-[0_18px_40px_-12px_rgba(28,27,25,0.08)]">
+            <div className="divide-y divide-[#e6e2da]">
               <div className="pb-4">
-                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#62748e]">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#76726b]">
                   <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Total Pending Dues</span>
                 </p>
@@ -424,12 +424,12 @@ export default function TodayDashboardPage() {
                     mode="neutral"
                     size="hero"
                   />
-                  <span className="text-sm font-normal text-[#62748e]">INR</span>
+                  <span className="text-sm font-normal text-[#76726b]">INR</span>
                 </div>
               </div>
 
               <div className="py-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#62748e]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#76726b]">
                   Queued Deliveries Value
                 </p>
                 <div className="mt-1 flex items-baseline gap-2">
@@ -438,7 +438,7 @@ export default function TodayDashboardPage() {
                     mode="neutral"
                     size="md"
                   />
-                  <span className="text-sm font-normal text-[#62748e]">
+                  <span className="text-sm font-normal text-[#76726b]">
                     ({data.deliveries.length}{' '}
                     {data.deliveries.length === 1 ? 'order' : 'orders'})
                   </span>
@@ -446,19 +446,19 @@ export default function TodayDashboardPage() {
               </div>
 
               <div className="pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#62748e]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#76726b]">
                   Overdue Payment Promises
                 </p>
-                <p className="mt-1 text-xl font-bold tracking-[-0.025em] text-[#0f172b] tabular-nums">
+                <p className="mt-1 text-xl font-bold tracking-[-0.025em] text-[#1c1b19] tabular-nums">
                   {overdueCount}{' '}
-                  <span className="text-sm font-normal text-[#62748e]">
+                  <span className="text-sm font-normal text-[#76726b]">
                     {overdueCount === 1 ? 'customer' : 'customers'}
                   </span>
                 </p>
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#e2e8f0] pt-4">
+            <div className="mt-5 flex flex-wrap gap-2.5 border-t border-[#e6e2da] pt-4">
               <Button asChild size="sm" className="flex-1">
                 <Link href="/customers">View All Customers</Link>
               </Button>
@@ -482,36 +482,33 @@ export default function TodayDashboardPage() {
         </div>
       </section>
 
-      {/* Sage Watercolor Stats Band (Open Collective Screenshot 3) */}
-      <section
-        className="relative overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-[#edf3e8] bg-cover bg-center px-6 py-10 text-center sm:px-12 sm:py-12"
-        style={{ backgroundImage: "url('/illustrations/sage-wash.jpg')" }}
-      >
-        <h2 className="text-xl font-bold tracking-[-0.025em] text-[#1d293d] sm:text-2xl">
+      {/* Stats Summary Band */}
+      <section className="px-6 py-10 text-center sm:px-12 sm:py-12">
+        <h2 className="text-xl font-bold tracking-[-0.025em] text-[#1c1b19] sm:text-2xl">
           Today&apos;s Ledger, By the Numbers
         </h2>
         <div className="mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-8 sm:grid-cols-3">
           <div>
-            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#0c2764] tabular-nums sm:text-4xl">
+            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#1c1b19] tabular-nums sm:text-4xl">
               {allCollections.length}
             </p>
-            <p className="mt-1 text-sm font-medium text-[#314158]">
+            <p className="mt-1 text-sm font-medium text-[#4f4c47]">
               Open Balances
             </p>
           </div>
           <div>
-            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#0c2764] tabular-nums sm:text-4xl">
+            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#1c1b19] tabular-nums sm:text-4xl">
               {data.deliveries.length}
             </p>
-            <p className="mt-1 text-sm font-medium text-[#314158]">
+            <p className="mt-1 text-sm font-medium text-[#4f4c47]">
               Deliveries Queued
             </p>
           </div>
           <div>
-            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#0c2764] tabular-nums sm:text-4xl">
+            <p className="text-3xl font-extrabold tracking-[-0.025em] text-[#1c1b19] tabular-nums sm:text-4xl">
               {formatPaiseToRupees(totalPendingDuesPaise)}
             </p>
-            <p className="mt-1 text-sm font-medium text-[#314158]">
+            <p className="mt-1 text-sm font-medium text-[#4f4c47]">
               Total Receivables
             </p>
           </div>

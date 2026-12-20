@@ -217,10 +217,10 @@ export default function MemoryInspectorPage() {
   return (
     <div className="space-y-8">
       <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-5xl">
+        <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#1c1b19] sm:text-5xl">
           Customer Memory
         </h1>
-        <p className="mt-3 text-base text-[#314158]">
+        <p className="mt-3 text-base text-[#4f4c47]">
           Each regular has strictly isolated long-term memory inside Geniffy.
         </p>
       </div>
@@ -229,16 +229,19 @@ export default function MemoryInspectorPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {data ? (
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2.5 text-sm font-medium text-[#0f172b]">
+            <div className="flex items-center gap-2.5 text-sm font-medium text-[#1c1b19]">
               <span
                 className={`inline-flex h-2.5 w-2.5 rounded-full ${
-                  data.memoryOnline ? 'bg-[#065f46]' : 'bg-[#62748e]'
+                  data.memoryOnline ? 'bg-[#1b6354]' : 'bg-[#b33b2e]'
                 }`}
               />
               <span>
-                Geniffy Memory: {data.memoryOnline ? 'Online' : 'Offline Fallback'}
+                Geniffy Memory:{' '}
+                <span className={data.memoryOnline ? 'text-[#1b6354]' : 'text-[#b33b2e]'}>
+                  {data.memoryOnline ? 'Online' : 'Offline Fallback'}
+                </span>
               </span>
-              <span className="text-[#62748e]">
+              <span className="text-[#76726b]">
                 ·{' '}
                 {data.pendingSyncCount === 0
                   ? 'All synced'
@@ -283,10 +286,10 @@ export default function MemoryInspectorPage() {
             }}
             ariaLabel="Filter memory by customer"
             showTags
-            accentColor="#0c2764"
+            accentColor="#1c1b19"
             surfaceColor="#ffffff"
-            highlightColor="#f1f5f9"
-            textColor="#0f172b"
+            highlightColor="#f7f5f0"
+            textColor="#1c1b19"
             size="md"
             radius={12}
             placement="bottom"
@@ -299,7 +302,7 @@ export default function MemoryInspectorPage() {
       </div>
 
       {isLoading ? (
-        <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white">
+        <div className="divide-y divide-[#e6e2da] overflow-hidden rounded-[16px] border border-[#e6e2da] bg-white">
           {Array.from({ length: 4 }).map((_, idx) => (
             <div key={idx} className="space-y-2 p-6">
               <Skeleton className="h-5 w-44" />
@@ -315,17 +318,17 @@ export default function MemoryInspectorPage() {
           onRetry={() => void loadMemory(selectedCustomerId)}
         />
       ) : !data || data.entries.length === 0 ? (
-        <div className="rounded-[16px] border border-dashed border-[#e2e8f0] bg-white p-12 text-center">
-          <Brain className="mx-auto mb-2 h-6 w-6 text-[#62748e]" aria-hidden="true" />
-          <p className="text-base font-bold text-[#0f172b]">
+        <div className="rounded-[16px] border border-dashed border-[#e6e2da] bg-white p-12 text-center">
+          <Brain className="mx-auto mb-2 h-6 w-6 text-[#76726b]" aria-hidden="true" />
+          <p className="text-base font-bold text-[#1c1b19]">
             TabSync hasn&apos;t learned anything about this customer yet.
           </p>
-          <p className="mt-1 text-sm text-[#62748e]">
+          <p className="mt-1 text-sm text-[#76726b]">
             Add a quick note or confirm an order from their ledger page.
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[16px] border border-[#e2e8f0] bg-white shadow-[0_14px_34px_-12px_rgba(12,39,100,0.08)]">
+        <div className="divide-y divide-[#e6e2da] overflow-hidden rounded-[16px] border border-[#e6e2da] bg-white shadow-[0_14px_34px_-12px_rgba(28,27,25,0.08)]">
           {data.entries.map((entry) => {
             const parts = entry.customerName.trim().split(/\s+/);
             const initials =
@@ -337,13 +340,13 @@ export default function MemoryInspectorPage() {
               <div key={entry.customerId} className="space-y-3 p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-xs font-bold text-[#0c2764]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f7f5f0] text-xs font-bold text-[#1c1b19]">
                       {initials}
                     </div>
                     <div>
                       <Link
                         href={`/customers/${entry.customerId}`}
-                        className="text-[15px] font-semibold text-[#0f172b] underline-offset-4 hover:text-[#0c2764] hover:underline"
+                        className="text-[15px] font-semibold text-[#1c1b19] underline-offset-4 hover:underline"
                       >
                         {entry.customerName}
                       </Link>
@@ -377,17 +380,17 @@ export default function MemoryInspectorPage() {
                 </div>
 
                 {entry.contextSummary ? (
-                  <p className="whitespace-pre-line pl-12 text-sm leading-relaxed text-[#314158]">
+                  <p className="whitespace-pre-line pl-12 text-sm leading-relaxed text-[#4f4c47]">
                     {entry.contextSummary}
                   </p>
                 ) : (
-                  <p className="pl-12 text-sm text-[#62748e]">
+                  <p className="pl-12 text-sm text-[#76726b]">
                     TabSync hasn&apos;t learned anything about this customer yet. Add a quick note or confirm an order.
                   </p>
                 )}
 
                 {entry.sources.length > 0 ? (
-                  <p className="pl-12 text-xs text-[#62748e]">
+                  <p className="pl-12 text-xs text-[#76726b]">
                     Sources: {entry.sources.join(', ')}
                   </p>
                 ) : null}

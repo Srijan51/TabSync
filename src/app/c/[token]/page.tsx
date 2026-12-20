@@ -205,8 +205,8 @@ export default function CustomerMagicLinkPage() {
 
   return (
     <div className="min-h-dvh bg-white">
-      {/* Minimal Open Collective-style Top Bar */}
-      <header className="border-b border-[#e2e8f0] bg-white">
+      {/* Minimal Top Bar */}
+      <header className="border-b border-[#e6e2da] bg-white">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Image
@@ -217,13 +217,13 @@ export default function CustomerMagicLinkPage() {
               aria-hidden="true"
               className="h-11 w-11 shrink-0 rounded-lg object-contain"
             />
-            <span className="font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[26px]">
+            <span className="font-display text-2xl tracking-[-0.02em] text-[#1c1b19] sm:text-[26px]">
               TabSync
             </span>
-            <span className="text-sm text-[#62748e]">· {profile.shopName}</span>
+            <span className="text-sm text-[#76726b]">· {profile.shopName}</span>
           </div>
 
-          <span className="text-sm font-medium text-[#62748e]">
+          <span className="text-sm font-medium text-[#76726b]">
             Private Customer Link
           </span>
         </div>
@@ -233,21 +233,21 @@ export default function CustomerMagicLinkPage() {
         {/* Centered Editorial Greeting + Floating Balance Summary */}
         <section className="mx-auto max-w-4xl">
           <div className="text-center">
-            <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#0c2764] sm:text-5xl">
+            <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-[#1c1b19] sm:text-5xl">
               Namaste, {profile.customerName}
             </h1>
-            <p className="mt-3 text-base text-[#314158]">
+            <p className="mt-3 text-base text-[#4f4c47]">
               Place a quick order in English, বাংলা, or Banglish, or pick directly from {profile.shopName}&apos;s price list.
             </p>
           </div>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-6 sm:flex-row">
-            <div className="w-full max-w-md rounded-[16px] border border-[#e2e8f0] bg-white p-7 shadow-[0_16px_38px_-12px_rgba(12,39,100,0.12)]">
+            <div className="w-full max-w-md rounded-[16px] border border-[#e6e2da] bg-white p-7 shadow-[0_16px_38px_-12px_rgba(28,27,25,0.08)]">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#62748e]">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#76726b]">
                   Your Ledger Balance
                 </span>
-                <span className="text-xs font-medium text-[#62748e]">INR</span>
+                <span className="text-xs font-medium text-[#76726b]">INR</span>
               </div>
               <div className="mt-2">
                 <MoneyDisplay paise={profile.balancePaise} size="hero" />
@@ -277,7 +277,7 @@ export default function CustomerMagicLinkPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Order Composer */}
         <section className="space-y-3 lg:col-span-6">
-          <h2 className="text-lg font-bold tracking-[-0.025em] text-[#0f172b]">
+          <h2 className="text-lg font-bold tracking-[-0.025em] text-[#1c1b19]">
             Place a New Order
           </h2>
           <ShorthandOrderComposer
@@ -298,23 +298,23 @@ export default function CustomerMagicLinkPage() {
         {/* Recent Orders */}
         <section className="space-y-3 lg:col-span-6">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="h-4 w-4 text-[#0c2764]" aria-hidden="true" />
-            <h2 className="text-lg font-bold tracking-[-0.025em] text-[#0f172b]">
+            <ShoppingBag className="h-4 w-4 text-[#1c1b19]" aria-hidden="true" />
+            <h2 className="text-lg font-bold tracking-[-0.025em] text-[#1c1b19]">
               Your Recent Orders
             </h2>
           </div>
 
           {profile.recentOrders.length === 0 ? (
-            <div className="rounded-[12px] border border-dashed border-[#e2e8f0] bg-white p-8 text-center">
-              <p className="text-base font-semibold text-[#0f172b]">
+            <div className="rounded-[12px] border border-dashed border-[#e6e2da] bg-white p-8 text-center">
+              <p className="text-base font-semibold text-[#1c1b19]">
                 Welcome! Type what you need in English, বাংলা, or Banglish.
               </p>
-              <p className="mt-1 text-sm text-[#62748e]">
+              <p className="mt-1 text-sm text-[#76726b]">
                 Tap any example or write your items and confirm when ready.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#e2e8f0] overflow-hidden rounded-[12px] border border-[#e2e8f0] bg-white shadow-[0_10px_15px_-3px_rgba(0,0,0,0.06),0_4px_6px_-4px_rgba(0,0,0,0.05)]">
+            <div className="divide-y divide-[#e6e2da] overflow-hidden rounded-[12px] border border-[#e6e2da] bg-white shadow-[0_10px_15px_-3px_rgba(28,27,25,0.06),0_4px_6px_-4px_rgba(28,27,25,0.05)]">
               {profile.recentOrders.map((order) => (
                 <div
                   key={order.id}
@@ -334,11 +334,11 @@ export default function CustomerMagicLinkPage() {
                         >
                           {order.status}
                         </Badge>
-                        <span className="text-xs text-[#62748e]">
+                        <span className="text-xs text-[#76726b]">
                           {formatOrderDate(order.createdAt)}
                         </span>
                       </div>
-                      <p className="text-sm text-[#45556c]">
+                      <p className="text-sm text-[#4f4c47]">
                         &ldquo;{order.rawInputText}&rdquo;
                       </p>
                     </div>
@@ -350,7 +350,7 @@ export default function CustomerMagicLinkPage() {
                     />
                   </div>
 
-                  <ul className="space-y-1 border-t border-[#e2e8f0] pt-3 text-sm text-[#0f172b]">
+                  <ul className="space-y-1 border-t border-[#e6e2da] pt-3 text-sm text-[#1c1b19]">
                     {order.items.map((item) => (
                       <li
                         key={item.id}
@@ -359,7 +359,7 @@ export default function CustomerMagicLinkPage() {
                         <span>
                           {item.quantity} {item.unit} {item.itemName}
                         </span>
-                        <span className="tabular-nums text-[#62748e]">
+                        <span className="tabular-nums text-[#76726b]">
                           {formatPaiseToRupees(item.lineTotalPaise)}
                         </span>
                       </li>
@@ -373,8 +373,8 @@ export default function CustomerMagicLinkPage() {
       </div>
 
       {/* Privacy Footer: Forget Me */}
-      <footer className="border-t border-[#e2e8f0] pt-6 text-center">
-        <p className="text-sm text-[#62748e]">
+      <footer className="border-t border-[#e6e2da] pt-6 text-center">
+        <p className="text-sm text-[#76726b]">
           Your shopping preferences are private to your link.
         </p>
         <Button

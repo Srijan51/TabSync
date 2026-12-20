@@ -139,7 +139,7 @@ export function SignInModal({
         {errorMessage ? (
           <div
             role="alert"
-            className="mb-5 rounded-[12px] border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm font-medium text-[#991b1b]"
+            className="mb-5 text-sm font-medium text-[#b33b2e]"
           >
             {errorMessage}
           </div>
@@ -150,7 +150,7 @@ export function SignInModal({
             <div className="space-y-2">
               <label
                 htmlFor="shop-name"
-                className="block text-sm font-medium text-[#0f172b]"
+                className="block text-sm font-medium text-[#1c1b19]"
               >
                 Shop Name
               </label>
@@ -169,7 +169,7 @@ export function SignInModal({
           <div className="space-y-2">
             <label
               htmlFor="owner-email"
-              className="block text-sm font-medium text-[#0f172b]"
+              className="block text-sm font-medium text-[#1c1b19]"
             >
               Email
             </label>
@@ -193,7 +193,7 @@ export function SignInModal({
           <div className="space-y-2">
             <label
               htmlFor="owner-password"
-              className="block text-sm font-medium text-[#0f172b]"
+              className="block text-sm font-medium text-[#1c1b19]"
             >
               Password
             </label>
@@ -220,7 +220,7 @@ export function SignInModal({
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-[12px] text-[#62748e] transition-colors hover:text-[#0f172b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764]"
+                className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-[12px] text-[#76726b] transition-colors hover:text-[#1c1b19] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19]"
               >
                 {showPassword ? (
                   <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -235,7 +235,7 @@ export function SignInModal({
             <div className="space-y-2">
               <label
                 htmlFor="owner-confirm-password"
-                className="block text-sm font-medium text-[#0f172b]"
+                className="block text-sm font-medium text-[#1c1b19]"
               >
                 Confirm Password
               </label>
@@ -260,7 +260,7 @@ export function SignInModal({
                   }
                   aria-pressed={showConfirmPassword}
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-[12px] text-[#62748e] transition-colors hover:text-[#0f172b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764]"
+                  className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-[12px] text-[#76726b] transition-colors hover:text-[#1c1b19] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19]"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -290,14 +290,14 @@ export function SignInModal({
           </Button>
         </form>
 
-        <div className="mt-5 border-t border-[#e2e8f0] pt-4 text-center text-sm text-[#45556c]">
+        <div className="mt-5 border-t border-[#e6e2da] pt-4 text-center text-sm text-[#4f4c47]">
           {isRegister ? (
             <>
               Already have a shop account?{' '}
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className="cursor-pointer font-semibold text-[#0c2764] hover:underline"
+                className="cursor-pointer font-semibold text-[#d95d4e] hover:underline"
               >
                 Sign in
               </button>
@@ -308,7 +308,7 @@ export function SignInModal({
               <button
                 type="button"
                 onClick={() => switchMode('register')}
-                className="cursor-pointer font-semibold text-[#0c2764] hover:underline"
+                className="cursor-pointer font-semibold text-[#d95d4e] hover:underline"
               >
                 Get started
               </button>
