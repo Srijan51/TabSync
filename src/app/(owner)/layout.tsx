@@ -172,7 +172,7 @@ export default function OwnerShellLayout({
 
   return (
     <div className="min-h-dvh bg-white">
-      <header className="sticky top-7 z-30 border-b border-[#e2e8f0] bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#e2e8f0] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/today"

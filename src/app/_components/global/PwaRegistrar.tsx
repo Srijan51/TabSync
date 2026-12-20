@@ -8,6 +8,16 @@ export function PwaRegistrar() {
       return;
     }
 
+    if (process.env.NODE_ENV !== 'production') {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) =>
+          Promise.all(registrations.map((reg) => reg.unregister()))
+        )
+        .catch(() => {});
+      return;
+    }
+
     navigator.serviceWorker
       .register('/sw.js', {
         scope: '/',

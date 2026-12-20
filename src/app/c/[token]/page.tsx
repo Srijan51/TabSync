@@ -204,7 +204,7 @@ export default function CustomerMagicLinkPage() {
   }
 
   return (
-    <div className="min-h-[calc(100dvh-28px)] bg-white">
+    <div className="min-h-dvh bg-white">
       {/* Minimal Open Collective-style Top Bar */}
       <header className="border-b border-[#e2e8f0] bg-white">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4 sm:px-6 lg:px-8">

@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Check, Plus, Star } from 'lucide-react';
 import { Button } from '../ui/button';
 import { cn } from '../ui/utils';
@@ -75,7 +74,7 @@ function FeatureSplitBlock({
 export function LandingPageClient() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const openLoginModal = () => {
     setAuthModalMode('login');
@@ -88,31 +87,31 @@ export function LandingPageClient() {
   };
 
   return (
-    <div className="min-h-[calc(100dvh-28px)] bg-white text-[#0f172b]">
+    <div className="min-h-dvh bg-white text-[#0f172b]">
       {/* Sticky Minimal Top Navigation */}
-      <header className="sticky top-7 z-30 border-b border-[#e2e8f0] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
+      <header className="sticky top-0 z-30 border-b border-[#e2e8f0] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-20 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <button
+            type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-3 rounded-[12px] py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764]"
+            className="flex cursor-pointer items-center gap-3 rounded-[12px] py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0c2764]"
           >
             <Image
               src="/android-chrome-192x192.png"
               alt=""
-              width={44}
-              height={44}
+              width={48}
+              height={48}
               aria-hidden="true"
-              className="h-11 w-11 shrink-0 rounded-lg object-contain"
+              className="h-12 w-12 shrink-0 rounded-lg object-contain"
             />
-            <span className="font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[26px]">
+            <span className="font-display text-2xl tracking-[-0.02em] text-[#0c2764] sm:text-[28px]">
               TabSync
             </span>
-          </Link>
+          </button>
 
           <nav
             aria-label="Landing sections"
-            className="hidden items-center gap-7 text-sm font-medium text-[#0f172b] md:flex"
+            className="hidden items-center gap-8 text-[15px] font-medium text-[#0f172b] md:flex"
           >
             <a href="#orders" className="transition-colors hover:text-[#0c2764]">
               Shorthand
@@ -128,11 +127,11 @@ export function LandingPageClient() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <Button type="button" variant="outline" size="sm" onClick={openLoginModal}>
+          <div className="flex items-center gap-3">
+            <Button type="button" variant="outline" size="default" onClick={openLoginModal}>
               Sign in
             </Button>
-            <Button type="button" size="sm" onClick={openRegisterModal}>
+            <Button type="button" size="default" onClick={openRegisterModal}>
               Get started
             </Button>
           </div>
@@ -141,7 +140,7 @@ export function LandingPageClient() {
 
       <main>
         {/* Full-Bleed Hero Banner using Background.webp */}
-        <section className="relative flex min-h-[calc(100dvh-92px)] items-center justify-center overflow-hidden bg-[#0f172b]">
+        <section className="relative flex min-h-[calc(100dvh-80px)] items-center justify-center overflow-hidden bg-[#0f172b]">
           <Image
             src="/illustrations/Background.webp"
             alt=""
@@ -530,17 +529,27 @@ export function LandingPageClient() {
                     </span>
                     <Plus
                       className={cn(
-                        'h-5 w-5 shrink-0 text-[#0c2764] transition-transform duration-200',
+                        'h-5 w-5 shrink-0 text-[#0c2764] transition-transform duration-300',
                         isOpen && 'rotate-45',
                       )}
                       aria-hidden="true"
                     />
                   </button>
-                  {isOpen ? (
-                    <p className="pb-5 pr-8 text-sm leading-relaxed text-[#45556c] sm:text-base">
-                      {item.a}
-                    </p>
-                  ) : null}
+                  <div
+                    className={cn(
+                      'grid transition-all duration-300 ease-out',
+                      isOpen
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'grid-rows-[0fr] opacity-0',
+                    )}
+                    aria-hidden={!isOpen}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pb-5 pr-8 text-sm leading-relaxed text-[#45556c] sm:text-base">
+                        {item.a}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}

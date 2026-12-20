@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { Noto_Sans_Bengali, PT_Serif, Wellfleet } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { PwaRegistrar } from './_components/global/PwaRegistrar';
-import { TestDataBadge } from './_components/global/TestDataBadge';
 import { ToastProvider } from './_components/global/ToastProvider';
 import './globals.css';
 
@@ -61,7 +60,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="min-h-dvh bg-white font-sans text-[#0f172b] antialiased">
         <PwaRegistrar />
-        <TestDataBadge />
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
