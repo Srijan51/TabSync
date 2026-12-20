@@ -36,7 +36,8 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 | | |
 | --- | --- |
 | Video (3 minutes) | `<link>` |
-| Live app | `<link>` |
+| Live app | https://tabsync-ashen.vercel.app
+ |
 | Slides (PDF) | [docs/slides.pdf](docs/slides.pdf) |
 | Problem statement | PS-02 · Digital Khata for Neighbourhood Retail ([all statements](https://www.buildathon.studio1hq.com/problem-statements)) |
 
@@ -192,16 +193,17 @@ Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed
 
 ## Team
 
-| Name | Role | GitHub |
+| Name | Role | GitHub / Contact |
 | --- | --- | --- |
-| | | |
-| | | |
+| Srijan Das | Full-Stack &amp; Geniffy Architecture | [@Srijan51](https://github.com/Srijan51) · dsrijan72@gmail.com |
+| Tuhin Routh | UI/UX, Ledger &amp; Order Flows | tuhinrouth2006@gmail.com |
 
 ## Submission checklist
 
 - [x] Geniffy is used in the core flow (`save`, `return`, `retrieve`, `continue`), with file links above
 - [x] Isolated per-customer spaces (`shop_<shopId>__cust_<customerId>`) plus **"Forget me"** and **Correct Memory**
 - [x] `.env.example` is included and no API keys are committed
+- [x] Slides (`docs/slides.pdf`) are generated and linked above
 - [ ] The 3-minute video and live app links are added above
 - [ ] The developer feedback form is submitted
 
