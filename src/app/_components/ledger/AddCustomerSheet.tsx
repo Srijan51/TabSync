@@ -228,7 +228,7 @@ export function AddCustomerSheet({
                 options={[
                   { value: 'en', label: 'English', tag: 'EN' },
                   { value: 'bn', label: 'বাংলা', tag: 'BN' },
-                  { value: 'banglish', label: 'Banglish', tag: 'Latn' },
+                  { value: 'banglish', label: 'Banglish', tag: 'EN+BN' },
                 ]}
                 value={preferredLanguage}
                 onChange={(val) => setPreferredLanguage(val as LanguageCode)}

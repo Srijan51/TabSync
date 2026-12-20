@@ -156,7 +156,7 @@ export function ReminderDraftSheet({
             options={[
               { value: 'en', label: 'English', tag: 'EN' },
               { value: 'bn', label: 'বাংলা', tag: 'BN' },
-              { value: 'banglish', label: 'Banglish', tag: 'Latn' },
+              { value: 'banglish', label: 'Banglish', tag: 'EN+BN' },
             ]}
             value={language}
             onChange={(val) => handleSelectLanguage(val as LanguageCode)}
