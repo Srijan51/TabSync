@@ -361,3 +361,28 @@ export const memorySyncQueue = pgTable(
     ),
   ],
 );
+
+export const customerExportEvents = pgTable(
+  'customer_export_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    shopId: uuid('shop_id')
+      .notNull()
+      .references(() => shops.id, { onDelete: 'cascade' }),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    event: varchar('event', { length: 32 }).notNull(),
+    format: varchar('format', { length: 8 }).notNull().default('json'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('customer_export_events_customer_event_created_idx').on(
+      table.customerId,
+      table.event,
+      desc(table.createdAt),
+    ),
+  ],
+);

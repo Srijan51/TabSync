@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { Eraser, ShoppingBag } from 'lucide-react';
+import { Download, Eraser, ShoppingBag } from 'lucide-react';
 import type { CustomerMagicProfileResponse } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../../_components/api-client';
 import { DestructiveConfirmDialog } from '../../_components/global/DestructiveConfirmDialog';
@@ -55,6 +56,9 @@ export default function CustomerMagicLinkPage() {
   } | null>(null);
   const [forgetOpen, setForgetOpen] = useState(false);
   const [isForgetting, setIsForgetting] = useState(false);
+  const [hasDownloadedCopy, setHasDownloadedCopy] = useState(false);
+  const [skipDownloadAcknowledged, setSkipDownloadAcknowledged] =
+    useState(false);
 
   const loadProfile = useCallback(async () => {
     if (!token) {
@@ -439,30 +443,85 @@ export default function CustomerMagicLinkPage() {
       </div>
 
       {/* Privacy Footer: Forget Me */}
-      <footer className="border-t border-[#e6e2da] pt-6 text-center">
+      <footer
+        id="forget-me"
+        className="border-t border-[#e6e2da] pt-6 text-center"
+      >
         <p className="text-sm text-[#76726b]">
-          Your shopping preferences are private to your link.
+          Review or download your records, or clear your saved memory.
         </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setForgetOpen(true)}
-          className="mt-3"
-        >
-          <Eraser className="h-4 w-4" aria-hidden="true" />
-          <span>Forget me</span>
-        </Button>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          <Button asChild type="button" variant="outline" size="sm">
+            <Link href={`/c/${encodeURIComponent(token)}/my-data`}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>My data</span>
+            </Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setHasDownloadedCopy(
+                sessionStorage.getItem(`tabsync-data-exported:${token}`) ===
+                  'true',
+              );
+              setSkipDownloadAcknowledged(false);
+              setForgetOpen(true);
+            }}
+          >
+            <Eraser className="h-4 w-4" aria-hidden="true" />
+            <span>Forget me</span>
+          </Button>
+        </div>
       </footer>
 
       <DestructiveConfirmDialog
         open={forgetOpen}
-        onOpenChange={setForgetOpen}
+        onOpenChange={(open) => {
+          setForgetOpen(open);
+          if (!open) {
+            setSkipDownloadAcknowledged(false);
+          }
+        }}
         title="Forget your ordering history?"
         description="This permanently erases your personal preferences and ordering habits from shop memory. Your current pending balance and past bills with the shop stay intact."
         confirmLabel="Yes, Forget Me"
         cancelLabel="Cancel"
         isPending={isForgetting}
+        confirmDisabled={!hasDownloadedCopy && !skipDownloadAcknowledged}
+        extraContent={
+          <div className="space-y-3 text-sm">
+            <p>
+              Want a copy first?{' '}
+              <Link
+                href={`/c/${encodeURIComponent(token)}/my-data`}
+                className="font-semibold underline underline-offset-4"
+              >
+                Download my data
+              </Link>
+              .
+            </p>
+            {hasDownloadedCopy ? (
+              <p className="text-[#4f4c47]">
+                You downloaded a copy in this browser session.
+              </p>
+            ) : (
+              <label className="flex items-start gap-2 text-[#4f4c47]">
+                <input
+                  type="checkbox"
+                  checked={skipDownloadAcknowledged}
+                  onChange={(event) =>
+                    setSkipDownloadAcknowledged(event.target.checked)
+                  }
+                  disabled={isForgetting}
+                  className="mt-1"
+                />
+                <span>I don&apos;t need a copy.</span>
+              </label>
+            )}
+          </div>
+        }
         onConfirm={handleForgetMe}
       />
       </main>

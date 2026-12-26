@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +23,8 @@ export interface DestructiveConfirmDialogProps {
   requireReason?: boolean;
   reasonLabel?: string;
   reasonPlaceholder?: string;
+  extraContent?: ReactNode;
+  confirmDisabled?: boolean;
   isPending?: boolean;
   onConfirm: (reason?: string) => void | Promise<void>;
 }
@@ -37,6 +39,8 @@ export function DestructiveConfirmDialog({
   requireReason = false,
   reasonLabel = 'Reason',
   reasonPlaceholder = 'Enter reason…',
+  extraContent,
+  confirmDisabled = false,
   isPending = false,
   onConfirm,
 }: DestructiveConfirmDialogProps) {
@@ -50,7 +54,10 @@ export function DestructiveConfirmDialog({
   };
 
   const trimmedReason = reason.trim();
-  const canSubmit = !isPending && (!requireReason || trimmedReason.length > 0);
+  const canSubmit =
+    !isPending &&
+    !confirmDisabled &&
+    (!requireReason || trimmedReason.length > 0);
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
@@ -59,6 +66,8 @@ export function DestructiveConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+
+        {extraContent}
 
         {requireReason ? (
           <div className="mt-4 space-y-1.5">
@@ -76,7 +85,10 @@ export function DestructiveConfirmDialog({
         ) : null}
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending} className="w-full sm:w-auto">
+          <AlertDialogCancel
+            disabled={isPending}
+            className="w-full whitespace-normal text-center sm:min-w-0 sm:flex-1"
+          >
             {cancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction
@@ -88,7 +100,7 @@ export function DestructiveConfirmDialog({
               }
               void onConfirm(requireReason ? trimmedReason : undefined);
             }}
-            className="w-full sm:w-auto"
+            className="w-full whitespace-normal text-center sm:min-w-0 sm:flex-1"
           >
             {isPending ? 'Processing…' : confirmLabel}
           </AlertDialogAction>

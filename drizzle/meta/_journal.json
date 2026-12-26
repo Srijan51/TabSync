@@ -15,6 +15,13 @@
       "when": 1798267323169,
       "tag": "0001_quiet_zemo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798279810079,
+      "tag": "0002_fluffy_colleen_wing",
+      "breakpoints": true
     }
   ]
 }

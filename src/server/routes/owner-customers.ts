@@ -1,7 +1,9 @@
 import 'server-only';
 import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { briefingForCustomer } from '@/memory/operations';
+import { briefingForCustomer, forgetCustomerSpace } from '@/memory/operations';
+import { isMemoryConfigured } from '@/memory/client';
+import { assertSpaceBelongsToCustomer } from '@/memory/spaces';
 import { syncOrEnqueueAdd } from '@/memory/sync-queue';
 import {
   buildMagicLinkUrl,
@@ -15,6 +17,7 @@ import { requireOwnerSession } from '../auth/owner-session';
 import {
   createCustomerRequestSchema,
   creditOverrideRequestSchema,
+  deleteCustomerRequestSchema,
   reminderRequestSchema,
   updateCreditLimitRequestSchema,
   type CustomerDetailResponse,
@@ -36,11 +39,16 @@ import {
   paymentPromises,
   payments,
 } from '../db';
-import { getOrderSourceNote } from '../orders/clarification-store';
+import {
+  clearCustomerClarificationState,
+  getOrderSourceNote,
+} from '../orders/clarification-store';
 import { createCustomerWithOpeningBalance } from '../db/ledger';
 import {
   ConflictError,
+  ForbiddenError,
   jsonWithRequestId,
+  MemoryOfflineError,
   NotFoundError,
   parseJsonBody,
   ValidationError,
@@ -344,6 +352,7 @@ export const handleGetOwnerCustomerDetail = withApiHandler<{
         lineTotalPaise: item.lineTotalPaise,
         isUnpriced: item.isUnpriced,
       });
+
       itemsByOrder.set(item.orderId, list);
     }
   }
@@ -433,6 +442,120 @@ export const handleGetOwnerCustomerDetail = withApiHandler<{
   };
 
   return jsonWithRequestId(payload, requestId, 200);
+});
+
+export const handleDeleteOwnerCustomer = withApiHandler<{
+  customerId: string;
+}>(async (req, ctx, requestId) => {
+  const session = await requireOwnerSession(req);
+  const { customerId: rawId } = await ctx.params;
+  const customerId = parseCustomerId(rawId);
+  const input = await parseJsonBody(req, deleteCustomerRequestSchema);
+
+  const [customer] = await db
+    .select()
+    .from(customers)
+    .where(
+      and(eq(customers.id, customerId), eq(customers.shopId, session.shopId)),
+    )
+    .limit(1);
+  if (!customer) {
+    throw new NotFoundError('Customer not found.');
+  }
+  if (input.customerName !== customer.name) {
+    throw new ForbiddenError(
+      'The confirmation name does not match this customer.',
+    );
+  }
+
+  assertSpaceBelongsToCustomer(
+    customer.geniffySpaceId,
+    session.shopId,
+    customer.id,
+  );
+  if (!isMemoryConfigured()) {
+    throw new MemoryOfflineError(
+      'Configure customer memory before deleting this account so its saved memory can also be erased.',
+    );
+  }
+  const memoryResult = await forgetCustomerSpace(customer.geniffySpaceId);
+  if (!memoryResult.ok) {
+    throw new MemoryOfflineError(
+      'Could not erase this customer’s saved memory. No account records were deleted; retry when memory is available.',
+    );
+  }
+
+  const deletedOrderIds = await db.transaction(async (tx) => {
+    const locked = await tx.execute(
+      sql`SELECT id FROM customers WHERE id = ${customer.id} AND shop_id = ${session.shopId} FOR UPDATE`,
+    );
+    if (locked.length === 0) {
+      throw new NotFoundError('Customer not found.');
+    }
+
+    const customerOrders = await tx
+      .select({ id: orders.id })
+      .from(orders)
+      .where(
+        and(
+          eq(orders.customerId, customer.id),
+          eq(orders.shopId, session.shopId),
+        ),
+      );
+    const orderIds = customerOrders.map((order) => order.id);
+
+    await tx
+      .delete(payments)
+      .where(
+        and(
+          eq(payments.customerId, customer.id),
+          eq(payments.shopId, session.shopId),
+        ),
+      );
+    await tx
+      .delete(ledgerEntries)
+      .where(
+        and(
+          eq(ledgerEntries.customerId, customer.id),
+          eq(ledgerEntries.shopId, session.shopId),
+        ),
+      );
+    await tx
+      .delete(orders)
+      .where(
+        and(
+          eq(orders.customerId, customer.id),
+          eq(orders.shopId, session.shopId),
+        ),
+      );
+
+    const deleted = await tx
+      .delete(customers)
+      .where(
+        and(
+          eq(customers.id, customer.id),
+          eq(customers.shopId, session.shopId),
+        ),
+      )
+      .returning({ id: customers.id });
+    if (!deleted[0]) {
+      throw new NotFoundError('Customer not found.');
+    }
+    return orderIds;
+  });
+
+  clearCustomerClarificationState(session.shopId, customer.id, deletedOrderIds);
+
+  return jsonWithRequestId(
+    {
+      ok: true,
+      deleted: true,
+      message: 'Customer and all associated shop records were deleted.',
+      requestId,
+    },
+    requestId,
+    200,
+  );
 });
 
 export const handleDraftCustomerReminder = withApiHandler<{

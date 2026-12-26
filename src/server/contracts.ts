@@ -93,6 +93,7 @@ export type ApiErrorCode =
   | 'CONFLICT'
   | 'UNPRICED_ITEMS'
   | 'ZERO_DUE_BLOCKED'
+  | 'RATE_LIMITED'
   | 'MEMORY_OFFLINE'
   | 'LLM_UNAVAILABLE'
   | 'INTERNAL_ERROR';
@@ -643,6 +644,76 @@ export interface CustomerMagicProfileResponse {
   recentPayments: PaymentDto[];
   requestId: string;
 }
+
+export type CustomerExportMemoryStatus =
+  | 'complete'
+  | 'partial'
+  | 'unavailable';
+
+export interface CustomerExportMemoryNoteDto {
+  memoryId: number;
+  text: string;
+  date: string | null;
+  source: string;
+  corrected: boolean | null;
+}
+
+export interface CustomerExportPreviewResponse {
+  ok: true;
+  customerName: string;
+  balancePaise: number;
+  counts: {
+    orders: number;
+    payments: number;
+    promises: number;
+    memoryNotes: number;
+  };
+  recentOrders: Array<{
+    date: string;
+    status: string;
+    totalPaise: number;
+  }>;
+  recentPayments: Array<{
+    date: string;
+    amountPaise: number;
+    status: 'active' | 'undone';
+  }>;
+  memoryNotes: CustomerExportMemoryNoteDto[];
+  memoryStatus: CustomerExportMemoryStatus;
+  memoryLearningInProgress: boolean;
+  memoryHistoryIncomplete: boolean;
+  largeExport: boolean;
+  requestId: string;
+}
+
+export const customerExportRequestSchema = z.object({
+  code: z.string().regex(/^\d{6}$/, 'Enter the 6-digit confirmation code.'),
+});
+export type CustomerExportRequest = z.infer<
+  typeof customerExportRequestSchema
+>;
+
+export const customerMemoryCorrectionRequestSchema = z.object({
+  memoryId: z.number().int().positive(),
+  correctionText: z
+    .string()
+    .trim()
+    .min(1, 'Correction text cannot be empty.')
+    .max(1000),
+});
+export type CustomerMemoryCorrectionRequest = z.infer<
+  typeof customerMemoryCorrectionRequestSchema
+>;
+
+export const deleteCustomerRequestSchema = z.object({
+  confirmed: z.literal(true, {
+    errorMap: () => ({ message: 'Customer deletion must be explicitly confirmed.' }),
+  }),
+  customerName: z.string().trim().min(1).max(120),
+});
+export type DeleteCustomerRequest = z.infer<
+  typeof deleteCustomerRequestSchema
+>;
 
 export const forgetConfirmSchema = z.object({
   confirmed: z.literal(true, {
