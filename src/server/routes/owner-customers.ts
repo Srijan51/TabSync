@@ -36,6 +36,7 @@ import {
   paymentPromises,
   payments,
 } from '../db';
+import { getOrderSourceNote } from '../orders/clarification-store';
 import { createCustomerWithOpeningBalance } from '../db/ledger';
 import {
   ConflictError,
@@ -361,6 +362,7 @@ export const handleGetOwnerCustomerDetail = withApiHandler<{
     status: o.status,
     rawInputText: o.rawInputText,
     draftedFromMemory: o.draftedFromMemory,
+    draftSourceNote: getOrderSourceNote(o.id),
     totalPaise: o.totalPaise,
     cancellationReason: o.cancellationReason,
     confirmedAt: o.confirmedAt ? o.confirmedAt.toISOString() : null,

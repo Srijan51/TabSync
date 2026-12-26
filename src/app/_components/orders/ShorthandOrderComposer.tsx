@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, type FormEvent } from 'react';
+import { useCallback, useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   Minus,
@@ -13,8 +13,10 @@ import {
 } from 'lucide-react';
 import type {
   CatalogItemDto,
+  ClarificationOptionDto,
   DraftOrderResponse,
   OrderSource,
+  PendingClarificationDto,
 } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../api-client';
 import { formatPaiseToRupees, MoneyDisplay } from '../ledger/MoneyDisplay';
@@ -55,6 +57,14 @@ export function ShorthandOrderComposer({
   const [rawInputText, setRawInputText] = useState('');
   const [isDrafting, setIsDrafting] = useState(false);
   const [draft, setDraft] = useState<DraftOrderResponse | null>(null);
+  const [pendingClarification, setPendingClarification] =
+    useState<PendingClarificationDto | null>(null);
+  const [isResolvingClarification, setIsResolvingClarification] =
+    useState(false);
+  const [clarificationHistory, setClarificationHistory] = useState<
+    Array<{ questionText: string; answerLabel: string }>
+  >([]);
+  const rawInputRef = useRef<HTMLTextAreaElement>(null);
   const [errorState, setErrorState] = useState<{
     message: string;
     isLlmUnavailable?: boolean;
@@ -105,6 +115,7 @@ export function ShorthandOrderComposer({
 
     setIsDrafting(true);
     setErrorState(null);
+    setPendingClarification(null);
     try {
       const res = await apiRequest<DraftOrderResponse>('/api/orders/draft', {
         method: 'POST',
@@ -117,7 +128,11 @@ export function ShorthandOrderComposer({
           source,
         }),
       });
-      setDraft(res);
+      if (res.status === 'clarification_required' && res.clarification) {
+        setPendingClarification(res.clarification);
+      } else {
+        setDraft(res);
+      }
     } catch (err) {
       if (err instanceof ApiClientError) {
         setErrorState({
@@ -135,6 +150,154 @@ export function ShorthandOrderComposer({
       }
     } finally {
       setIsDrafting(false);
+    }
+  };
+
+  const handleSelectClarificationOption = async (
+    option: ClarificationOptionDto,
+  ) => {
+    if (!pendingClarification || isResolvingClarification) {
+      return;
+    }
+    setIsResolvingClarification(true);
+    setErrorState(null);
+    try {
+      const res = await apiRequest<DraftOrderResponse>('/api/orders/clarify', {
+        method: 'POST',
+        headers: {
+          ...(magicToken ? { 'X-Magic-Token': magicToken } : {}),
+        },
+        body: JSON.stringify({
+          ...(customerId ? { customerId } : {}),
+          clarificationId: pendingClarification.clarificationId,
+          selectedOptionId: option.optionId,
+        }),
+      });
+      if (res.status === 'clarification_required' && res.clarification) {
+        setPendingClarification(res.clarification);
+      } else {
+        setClarificationHistory((prev) => [
+          ...prev.slice(-2),
+          {
+            questionText: pendingClarification.questionText,
+            answerLabel: option.title,
+          },
+        ]);
+        setDraft(res);
+        setPendingClarification(null);
+      }
+    } catch (err) {
+      setErrorState({
+        message:
+          err instanceof ApiClientError
+            ? err.message
+            : 'Could not apply your choice. Please try again.',
+      });
+    } finally {
+      setIsResolvingClarification(false);
+    }
+  };
+
+  const handleSubmitFreeTextClarification = async (replyText: string) => {
+    const reply = replyText.trim();
+    if (!pendingClarification || !reply || isResolvingClarification) {
+      return;
+    }
+    setIsResolvingClarification(true);
+    setErrorState(null);
+    try {
+      const res = await apiRequest<DraftOrderResponse>('/api/orders/clarify', {
+        method: 'POST',
+        headers: {
+          ...(magicToken ? { 'X-Magic-Token': magicToken } : {}),
+        },
+        body: JSON.stringify({
+          ...(customerId ? { customerId } : {}),
+          clarificationId: pendingClarification.clarificationId,
+          freeTextAnswer: reply,
+        }),
+      });
+      if (res.status === 'clarification_required' && res.clarification) {
+        setPendingClarification(res.clarification);
+      } else {
+        setClarificationHistory((prev) => [
+          ...prev.slice(-2),
+          {
+            questionText: pendingClarification.questionText,
+            answerLabel: reply,
+          },
+        ]);
+        setDraft(res);
+        setPendingClarification(null);
+      }
+    } catch (err) {
+      setErrorState({
+        message:
+          err instanceof ApiClientError
+            ? err.message
+            : 'Could not match your reply. Please tap one of the options.',
+      });
+    } finally {
+      setIsResolvingClarification(false);
+    }
+  };
+
+  const handleDismissClarification = async () => {
+    if (!pendingClarification || isResolvingClarification) {
+      return;
+    }
+    const targetId = pendingClarification.clarificationId;
+    setPendingClarification(null);
+    setRawInputText('');
+    setTimeout(() => rawInputRef.current?.focus(), 0);
+    try {
+      await apiRequest('/api/orders/clarify', {
+        method: 'POST',
+        headers: {
+          ...(magicToken ? { 'X-Magic-Token': magicToken } : {}),
+        },
+        body: JSON.stringify({
+          ...(customerId ? { customerId } : {}),
+          clarificationId: targetId,
+          dismiss: true,
+        }),
+      });
+    } catch {
+      // Non-blocking cleanup
+    }
+  };
+
+  const handleReopenClarification = async () => {
+    if (!draft?.clarificationId || isResolvingClarification) {
+      return;
+    }
+    const targetId = draft.clarificationId;
+    setIsResolvingClarification(true);
+    try {
+      const res = await apiRequest<DraftOrderResponse>('/api/orders/clarify', {
+        method: 'POST',
+        headers: {
+          ...(magicToken ? { 'X-Magic-Token': magicToken } : {}),
+        },
+        body: JSON.stringify({
+          ...(customerId ? { customerId } : {}),
+          clarificationId: targetId,
+          reopen: true,
+        }),
+      });
+      if (res.status === 'clarification_required' && res.clarification) {
+        setPendingClarification(res.clarification);
+        setDraft(null);
+      }
+    } catch (err) {
+      setErrorState({
+        message:
+          err instanceof ApiClientError
+            ? err.message
+            : 'Could not reopen options. Please try again.',
+      });
+    } finally {
+      setIsResolvingClarification(false);
     }
   };
 
@@ -261,6 +424,7 @@ export function ShorthandOrderComposer({
             </label>
 
             <textarea
+              ref={rawInputRef}
               id="shorthand-order-input"
               rows={3}
               value={rawInputText}
@@ -432,16 +596,43 @@ export function ShorthandOrderComposer({
         )}
       </div>
 
-      {!isDrafting && draft ? (
+      {clarificationHistory.length > 0 && !pendingClarification ? (
+        <div className="space-y-1.5 border-l-2 border-[#d4cec3] pl-3 text-xs text-[#76726b]">
+          {clarificationHistory.map((entry, idx) => (
+            <p key={idx}>
+              <span className="font-medium text-[#4f4c47]">
+                {entry.questionText}
+              </span>{' '}
+              → <span className="font-semibold text-[#1c1b19]">{entry.answerLabel}</span>
+            </p>
+          ))}
+        </div>
+      ) : null}
+
+      {pendingClarification || (!isDrafting && draft) ? (
         <InlineDraftReceiptCard
-          key={draft.draftOrderId}
           draft={draft}
+          pendingClarification={pendingClarification}
+          isResolvingClarification={isResolvingClarification}
           magicToken={magicToken}
+          onSelectClarificationOption={(opt) =>
+            void handleSelectClarificationOption(opt)
+          }
+          onSubmitFreeTextClarification={(reply) =>
+            void handleSubmitFreeTextClarification(reply)
+          }
+          onDismissClarification={() => void handleDismissClarification()}
+          onChangeOrder={
+            draft?.canChangeClarificationChoice
+              ? () => void handleReopenClarification()
+              : undefined
+          }
           onDiscard={() => setDraft(null)}
           onConfirmed={(result) => {
             setDraft(null);
             setRawInputText('');
             setSelectedQty({});
+            setPendingClarification(null);
             setErrorState(null);
             onOrderConfirmed(result);
           }}

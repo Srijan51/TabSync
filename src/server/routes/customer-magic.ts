@@ -22,6 +22,7 @@ import {
   paymentPromises,
   payments,
 } from '../db';
+import { getOrderSourceNote, clearCustomerClarificationState } from '../orders/clarification-store';
 import {
   jsonWithRequestId,
   parseJsonBody,
@@ -89,6 +90,7 @@ export const handleGetMagicProfile = withApiHandler<{ token: string }>(
       status: o.status,
       rawInputText: o.rawInputText,
       draftedFromMemory: o.draftedFromMemory,
+      draftSourceNote: getOrderSourceNote(o.id),
       totalPaise: o.totalPaise,
       cancellationReason: o.cancellationReason,
       confirmedAt: o.confirmedAt ? o.confirmedAt.toISOString() : null,
@@ -146,6 +148,8 @@ export const handleForgetMagicCustomer = withApiHandler<{ token: string }>(
       customerId: customer.id,
       spaceId: customer.geniffySpaceId,
     });
+
+    clearCustomerClarificationState(customer.shopId, customer.id);
 
     await db
       .delete(creditOverrides)

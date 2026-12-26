@@ -367,4 +367,37 @@ describe('Multilingual Order Parser & Edge-Case Guards', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('preserves LLM referenceIntent and triggers NO_HISTORY_FIRST_TIME on unseen repeat phrasing', async () => {
+    const paraphraseProvider: LLMProvider = {
+      providerName: 'gemini',
+      async generateText() {
+        return '';
+      },
+      async generateStructuredJson(opts) {
+        return opts.schema.parse({
+          detectedLanguage: 'en',
+          draftedFromMemory: false,
+          referenceIntent: 'past_order',
+          isPureRepeat: true,
+          ambiguousItemQuery: null,
+          warnings: [],
+          items: [],
+        });
+      },
+    };
+
+    const result = await parseMultilingualOrder({
+      rawInputText: 'send what I bought before',
+      catalog: CATALOG,
+      memoryBriefing: EMPTY_BRIEFING,
+      llmProvider: paraphraseProvider,
+    });
+
+    expect(result.referenceIntent).toBe('past_order');
+    expect(result.isPureRepeat).toBe(true);
+    expect(result.warnings.some((w) => w.code === 'NO_HISTORY_FIRST_TIME')).toBe(
+      true,
+    );
+  });
 });
