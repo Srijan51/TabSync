@@ -59,6 +59,15 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 
 For requests such as “same as last week,” TabSync first includes that customer's Geniffy briefing. It also supplies the most recent confirmed order from the shop ledger as a fallback, so repeat-order drafting still has accurate item history when Geniffy is empty or temporarily offline. Prices continue to come from the active shop catalogue, not from memory or the language model.
 
+### Khata Photo OCR import
+
+Owners can open **Khata OCR** from the owner navigation at `/ocr` to import entries from photos of physical khata or diary pages. The tool accepts up to five photos per scan, supports common image formats, and can take a short page-context hint for local shorthand. Gemini Vision extracts customer names, phone numbers, language, entry type, amounts, dates/promises, item descriptions, and notes; TabSync then matches likely existing customers and resolves extracted items against the shop's active catalogue.
+
+- Set the server-side `GEMINI_API_KEY` to enable OCR. This is separate from `LLM_API_KEY` and `LLM_PROVIDER`, which configure text-order parsing and drafting. `GEMINI_OCR_MODEL` is optional; the default is `gemini-3.5-flash-lite`.
+- Review extracted confidence, customer matches, catalogue matches, and totals before saving. Owners can edit each row, choose whether to create a customer, update a matched customer, or skip it. The optional auto-save setting only commits when every extracted entry passes the app's auto-approval checks; uncertain entries open the confirmation flow instead.
+- Confirmed imports can create/update customer records and ledger balances, record diary orders or payments, create payment promises when a repayment date is extracted, and add the diary information to that customer's Geniffy memory. New customers receive a private Magic Link.
+- The OCR request sends the uploaded page images to Google's Gemini Vision API for processing. The prompt also includes the shop's active catalogue and existing-customer matching context; only upload pages when the shop is authorized to process that information with Gemini. Verify OCR output against the original diary before committing financial entries.
+
 ### Payment patterns, promises, and order clarification
 
 - The Payment Pattern card and Today collections use a deterministic engine over PostgreSQL orders, payments, and promises; this is a rule-based summary, not an LLM-generated credit decision. Thresholds and the one-day promise grace period are centralized in [src/server/payment-pattern/config.ts](src/server/payment-pattern/config.ts).
@@ -169,6 +178,8 @@ Key variables (see `.env.example` for the full template):
 - `CRON_SECRET` — optional secret for authenticating an external scheduler calling `POST /api/jobs/evaluate-promises`; configure a host scheduler separately if needed
 - `GENIFFY_API_KEY` — Geniffy server API key (if omitted, app runs in offline-memory fallback mode)
 - `LLM_PROVIDER` (`gemini` | `openai` | `anthropic` | `groq`), `LLM_API_KEY`, and optional `LLM_MODEL`
+- `GEMINI_API_KEY` — required for Khata Photo OCR, independent of the text LLM provider
+- `GEMINI_OCR_MODEL` — optional Gemini Vision OCR model override (defaults to `gemini-3.5-flash-lite`)
 - `DEMO_SHOP_NAME`, `DEMO_OWNER_EMAIL`, `DEMO_OWNER_PASSWORD` (test-only credentials for seeding)
 - `NEXT_PUBLIC_APP_URL` (`http://localhost:3000` locally)
 
