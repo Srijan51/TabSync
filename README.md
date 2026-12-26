@@ -213,4 +213,6 @@ Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed
 | Srijan Das | Full-Stack, UI/UX &amp; Ledger Flows | [@Srijan51](https://github.com/Srijan51) · dsrijan72@gmail.com |
 
 
+
+
 <p align="center">Built at <a href="https://www.buildathon.studio1hq.com">Buildathon 2026</a> by Studio1 · Memory by <a href="https://geniffy.com">Geniffy</a></p>
