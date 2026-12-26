@@ -1,5 +1,6 @@
 import 'server-only';
 import { NotFoundError as GeniffyNotFoundError } from 'geniffy';
+import type { Export as GeniffyExport, Memory as GeniffyMemory } from 'geniffy';
 import {
   extractGeniffyErrorInfo,
   GENIFFY_BRIEFING_TIMEOUT_MS,
@@ -281,6 +282,163 @@ export async function getCustomerContext(
       errorMessage: info.message,
       requestId: info.requestId,
     };
+  }
+}
+
+export interface CustomerMemoryExport {
+  status: 'complete' | 'partial' | 'unavailable';
+  historyIncomplete: boolean;
+  notes: Array<{
+    memoryId: number;
+    text: string;
+    date: string | null;
+    source: string;
+    corrected: boolean | null;
+    history: Array<{ text: string; date: string | null }>;
+  }>;
+  events: Array<{
+    text: string;
+    date: string | null;
+    outcome: string | null;
+    corrected: boolean;
+    history: Array<{ text: string; date: string | null }>;
+  }>;
+  habits: Array<{
+    text: string;
+    appliesWhen: string | null;
+    reason: string | null;
+  }>;
+  intentions: Array<{
+    text: string;
+    status: string;
+    date: string | null;
+  }>;
+}
+
+function memoryDate(memory: GeniffyMemory): string | null {
+  return memory.date ?? memory.said_at ?? memory.learned_at ?? null;
+}
+
+function unavailableCustomerMemoryExport(): CustomerMemoryExport {
+  return {
+    status: 'unavailable',
+    historyIncomplete: false,
+    notes: [],
+    events: [],
+    habits: [],
+    intentions: [],
+  };
+}
+
+export async function exportCustomerMemory(
+  spaceId: string,
+  learningInProgress: boolean,
+): Promise<CustomerMemoryExport> {
+  if (!isMemoryConfigured()) {
+    return unavailableCustomerMemoryExport();
+  }
+
+  try {
+    const client = getGeniffyReadClient().space(spaceId);
+    const exported: GeniffyExport = await withTimeout(
+      client.export(),
+      GENIFFY_MUTATION_TIMEOUT_MS,
+      'export',
+    );
+    let historyIncomplete = false;
+    const notes = await Promise.all(
+      exported.memories.map(async (memory) => {
+        try {
+          const detail = await withTimeout(
+            client.memories.get(memory.id),
+            GENIFFY_MUTATION_TIMEOUT_MS,
+            'memories.get',
+          );
+          const history = detail.history.map((entry) => ({
+            text: entry.text,
+            date: memoryDate(entry),
+          }));
+          return {
+            memoryId: memory.id,
+            text: memory.text,
+            date: memoryDate(memory),
+            source:
+              memory.source?.labels?.source ??
+              memory.source?.labels?.kind ??
+              memory.source?.kind ??
+              'memory',
+            corrected: history.length > 0,
+            history,
+          };
+        } catch (err) {
+          historyIncomplete = true;
+          const info = extractGeniffyErrorInfo(err);
+          console.warn('[Customer Data Export] Memory history unavailable', {
+            geniffyRequestId: info.requestId,
+            code: info.code,
+          });
+          return {
+            memoryId: memory.id,
+            text: memory.text,
+            date: memoryDate(memory),
+            source:
+              memory.source?.labels?.source ??
+              memory.source?.labels?.kind ??
+              memory.source?.kind ??
+              'memory',
+            corrected: null,
+            history: [],
+          };
+        }
+      }),
+    );
+
+    return {
+      historyIncomplete,
+      status:
+        learningInProgress ||
+        historyIncomplete ||
+        exported.sources.some(
+          (source) =>
+            source.status === 'reading' || source.status === 'waiting',
+        )
+          ? 'partial'
+          : 'complete',
+      notes,
+      events: (exported.episodes ?? []).map((episode) => ({
+        text: episode.what_happened ?? episode.title ?? '',
+        date: episode.started_at,
+        outcome: episode.outcome,
+        corrected: (episode.revised?.length ?? 0) > 0,
+        history: (episode.revised ?? []).map((entry) => ({
+          text: entry.was ?? '',
+          date: entry.at,
+        })),
+      })),
+      habits: (exported.lessons ?? []).flatMap((lesson) =>
+        lesson.statement
+          ? [
+              {
+                text: lesson.statement,
+                appliesWhen: lesson.applies_when,
+                reason: lesson.why,
+              },
+            ]
+          : [],
+      ),
+      intentions: (exported.intentions ?? []).map((intention) => ({
+        text: intention.what ?? '',
+        status: intention.status ?? 'open',
+        date: intention.at,
+      })),
+    };
+  } catch (err) {
+    const info = extractGeniffyErrorInfo(err);
+    console.warn('[Customer Data Export] Memory unavailable', {
+      geniffyRequestId: info.requestId,
+      code: info.code,
+    });
+    return unavailableCustomerMemoryExport();
   }
 }
 

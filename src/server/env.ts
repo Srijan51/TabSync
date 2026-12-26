@@ -42,6 +42,10 @@ const serverEnvSchema = z.object({
     emptyToUndefined,
     z.string().trim().url('GENIFFY_BASE_URL must be a valid URL').optional(),
   ),
+  CUSTOMER_EXPORT_CONFIRMATION_CODE: z.preprocess(
+    emptyToUndefined,
+    z.string().regex(/^\d{6}$/, 'CUSTOMER_EXPORT_CONFIRMATION_CODE must be 6 digits').optional(),
+  ),
   OWNER_SESSION_SECRET: z
     .string({ required_error: 'OWNER_SESSION_SECRET is required' })
     .trim()

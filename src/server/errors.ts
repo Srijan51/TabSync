@@ -56,6 +56,12 @@ export class ConflictError extends AppError {
   }
 }
 
+export class RateLimitError extends AppError {
+  constructor(message = 'Too many requests. Please try again later.') {
+    super(429, 'RATE_LIMITED', message);
+  }
+}
+
 export class UnpricedItemsError extends AppError {
   constructor(message = 'Add prices for all unpriced items before confirming.') {
     super(422, 'UNPRICED_ITEMS', message);

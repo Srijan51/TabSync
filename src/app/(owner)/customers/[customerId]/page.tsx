@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   CalendarClock,
@@ -12,6 +12,7 @@ import {
   Pencil,
   RotateCcw,
   Sparkles,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import type {
@@ -71,6 +72,7 @@ function formatShortDateTime(iso: string): string {
 
 export default function CustomerLedgerDetailPage() {
   const params = useParams<{ customerId: string }>();
+  const router = useRouter();
   const customerId = params?.customerId ?? '';
   const { showToast } = useToast();
 
@@ -92,6 +94,8 @@ export default function CustomerLedgerDetailPage() {
   const [undoPaymentTarget, setUndoPaymentTarget] =
     useState<PaymentDto | null>(null);
   const [isMutating, setIsMutating] = useState(false);
+  const [isDeletingCustomer, setIsDeletingCustomer] = useState(false);
+  const [deleteCustomerOpen, setDeleteCustomerOpen] = useState(false);
   const [deliveringOrderId, setDeliveringOrderId] = useState<string | null>(
     null,
   );
@@ -298,6 +302,40 @@ export default function CustomerLedgerDetailPage() {
     }
   };
 
+  const handleDeleteCustomer = async (confirmationName?: string) => {
+    if (!confirmationName || isDeletingCustomer || !data) {
+      return;
+    }
+    setIsDeletingCustomer(true);
+    try {
+      await apiRequest(`/api/owner/customers/${customerId}`, {
+        method: 'DELETE',
+        body: JSON.stringify({
+          confirmed: true,
+          customerName: confirmationName,
+        }),
+      });
+      showToast({
+        title: 'Customer and records deleted',
+        description: `${data.customer.name} has been permanently removed.`,
+        variant: 'success',
+      });
+      setDeleteCustomerOpen(false);
+      router.replace('/customers');
+    } catch (err) {
+      showToast({
+        title: 'Could not delete customer',
+        description:
+          err instanceof ApiClientError ? err.message : 'Please try again.',
+        requestId:
+          err instanceof ApiClientError ? err.requestId ?? undefined : undefined,
+        variant: 'error',
+      });
+    } finally {
+      setIsDeletingCustomer(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -387,16 +425,28 @@ export default function CustomerLedgerDetailPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e6e2da] pt-4">
-          <CopyMagicLinkButton
-            url={customer.magicLinkUrl}
-            label="Copy Customer Magic Link"
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e6e2da] pt-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <CopyMagicLinkButton
+              url={customer.magicLinkUrl}
+              label="Copy Customer Magic Link"
+              size="sm"
+              className="w-full sm:w-auto"
+            />
+            <StillLearningIndicator
+              memoryLearningUntil={data.memoryLearningUntil}
+            />
+          </div>
+          <Button
+            type="button"
+            variant="destructive"
             size="sm"
+            onClick={() => setDeleteCustomerOpen(true)}
             className="w-full sm:w-auto"
-          />
-          <StillLearningIndicator
-            memoryLearningUntil={data.memoryLearningUntil}
-          />
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            Delete Customer
+          </Button>
         </div>
 
         {/* 3 Quick Action Buttons */}
@@ -897,6 +947,20 @@ export default function CustomerLedgerDetailPage() {
         reasonPlaceholder="e.g., Logged under wrong customer"
         isPending={isMutating}
         onConfirm={handleUndoPayment}
+      />
+
+      <DestructiveConfirmDialog
+        open={deleteCustomerOpen}
+        onOpenChange={setDeleteCustomerOpen}
+        title={`Permanently delete ${customer.name}?`}
+        description="This permanently deletes this customer's profile, private Magic Link, saved memory, orders, payments, promises, and ledger history. This cannot be undone. Type the customer's name exactly to confirm."
+        confirmLabel="Delete Customer and All Records"
+        cancelLabel="Keep Customer"
+        requireReason
+        reasonLabel="Customer name"
+        reasonPlaceholder={customer.name}
+        isPending={isDeletingCustomer}
+        onConfirm={handleDeleteCustomer}
       />
     </div>
   );

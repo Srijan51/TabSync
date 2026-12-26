@@ -70,6 +70,26 @@ TabSync implements both customer-initiated **"Forget me"** and shopkeeper **Corr
   3. Clears `quickNote` and `memoryLearningUntil` in PostgreSQL so future `"same as last time"` drafts start fresh with zero recalled habits.
   4. **Preserves financial integrity:** The customer's deterministic *khata* balance, pending dues, past orders, and payment history in PostgreSQL remain completely intact.
 
+### Customer My Data export
+
+Customers can open **My data** from their private `/c/[token]` shop page to preview and download a JSON copy at `/c/[token]/my-data`. The export is built from that customer's PostgreSQL records and their isolated Geniffy space; the API resolves the customer from the Magic Link and does not accept a customer ID from the browser.
+
+- The file includes the customer profile, balance recomputed from ledger entries, non-draft orders and item snapshots, order edit history, active and undone payments, promises, imported opening-balance entries, and available Geniffy notes with correction history, events, habits, and intentions.
+- Risk levels, credit overrides, owner-only override notes, and internal database IDs are excluded. Amounts are provided in INR and integer paise.
+- The preview shows record counts, recent orders/payments, and memory notes. If Geniffy is still learning or unavailable, the export is marked `partial` or `unavailable` and the database portion remains downloadable.
+- Customers can select one of their notes and submit a correction. Corrections use Geniffy's correction API and enter the existing sync queue when memory is offline.
+- Download requires a six-digit confirmation code. Local development uses the test code `246810` when `CUSTOMER_EXPORT_CONFIRMATION_CODE` is unset. Set a private six-digit `CUSTOMER_EXPORT_CONFIRMATION_CODE` in production; do not use the demo value. The server allows three failed codes per five-minute window and three export attempts per customer per hour. Audit records contain metadata only, never export contents.
+- The Forget me confirmation offers a download-first link or an explicit “I don't need a copy” acknowledgement. **Forget me continues to erase memory/preferences only; the khata balance, orders, promises, and payment history stay intact and remain in future exports.**
+- JSON and the on-screen preview are implemented. CSV and PDF downloads are not included.
+
+Run `npm run db:migrate` to create the `customer_export_events` table used for rate limits and metadata-only audit records.
+
+### Owner: Delete customer and all records
+
+From a customer's Owner Khata page, **Delete Customer** permanently removes the customer profile and private Magic Link, saved Geniffy memory, orders and their items/revisions, payments, ledger entries, promises, credit overrides, memory-sync queue entries, and export audit/rate-limit records. The owner must type the customer's exact name to confirm. Database records are deleted together in a transaction after the Geniffy erase succeeds; if Geniffy memory is unavailable or cannot be erased, the request fails and database records are left in place so the app does not report a complete deletion while personal memory remains.
+
+This is different from the customer's **Forget me** control, which erases memory/preferences but preserves khata history and balance. Customer deletion cannot be undone.
+
 ---
 
 ## Architecture
@@ -135,6 +155,7 @@ Required keys:
 - `DATABASE_URL` — Pooled PostgreSQL URL (Neon or Supabase)
 - `OWNER_SESSION_SECRET` — 32+ char random secret
 - `MAGIC_LINK_ENCRYPTION_KEY` — 32-byte AES-256-GCM key (64 hex chars or 44-char base64)
+- `CUSTOMER_EXPORT_CONFIRMATION_CODE` — optional six-digit customer export code; defaults to `246810` outside production, and must be set to a private value in production
 - `GENIFFY_API_KEY` — Geniffy server API key (if omitted, app runs in offline-memory fallback mode)
 - `LLM_PROVIDER` (`gemini` | `openai` | `anthropic` | `groq`), `LLM_API_KEY`, and optional `LLM_MODEL`
 - `DEMO_SHOP_NAME`, `DEMO_OWNER_EMAIL`, `DEMO_OWNER_PASSWORD` (test-only credentials for seeding)

@@ -200,6 +200,7 @@ export function getOrderSourceNote(orderId: string): string | null {
 export function clearCustomerClarificationState(
   shopId: string,
   customerId: string,
+  orderIds: ReadonlyArray<string> = [],
 ): void {
   const store = getStore();
   for (const [id, record] of store.pending.entries()) {
@@ -211,5 +212,8 @@ export function clearCustomerClarificationState(
     if (key.startsWith(`${shopId}:${customerId}:`)) {
       store.habits.delete(key);
     }
+  }
+  for (const orderId of orderIds) {
+    store.orderSourceNotes.delete(orderId);
   }
 }

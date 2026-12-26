@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +23,8 @@ export interface DestructiveConfirmDialogProps {
   requireReason?: boolean;
   reasonLabel?: string;
   reasonPlaceholder?: string;
+  extraContent?: ReactNode;
+  confirmDisabled?: boolean;
   isPending?: boolean;
   onConfirm: (reason?: string) => void | Promise<void>;
 }
@@ -37,6 +39,8 @@ export function DestructiveConfirmDialog({
   requireReason = false,
   reasonLabel = 'Reason',
   reasonPlaceholder = 'Enter reason…',
+  extraContent,
+  confirmDisabled = false,
   isPending = false,
   onConfirm,
 }: DestructiveConfirmDialogProps) {
@@ -50,7 +54,10 @@ export function DestructiveConfirmDialog({
   };
 
   const trimmedReason = reason.trim();
-  const canSubmit = !isPending && (!requireReason || trimmedReason.length > 0);
+  const canSubmit =
+    !isPending &&
+    !confirmDisabled &&
+    (!requireReason || trimmedReason.length > 0);
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
@@ -59,6 +66,8 @@ export function DestructiveConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+
+        {extraContent}
 
         {requireReason ? (
           <div className="mt-4 space-y-1.5">
