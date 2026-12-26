@@ -104,7 +104,7 @@ export function normalizeUnit(rawUnit: string): string {
   return UNIT_ALIASES[cleaned] ?? cleaned;
 }
 
-function resolveUnitAndQuantity(
+export function resolveUnitAndQuantity(
   requestedQty: number,
   requestedUnitRaw: string,
   catalogUnitRaw: string,
@@ -175,20 +175,28 @@ export function matchCatalogItem(
       }
 
       let score = 0;
-      if (cNorm.includes(qNorm) || qNorm.includes(cNorm)) {
-        score = Math.min(qNorm.length, cNorm.length) / Math.max(qNorm.length, cNorm.length) * 0.9;
-      } else {
-        const cTokens = cNorm.split(' ').filter(Boolean);
-        let overlap = 0;
-        for (const tok of cTokens) {
-          if (qTokens.has(tok)) {
-            overlap += 1;
-          }
-        }
-        if (overlap > 0) {
-          score = overlap / Math.max(qTokens.size, cTokens.length) * 0.85;
+      const cTokens = cNorm.split(' ').filter(Boolean);
+      const substringScore =
+        cNorm.includes(qNorm) || qNorm.includes(cNorm)
+          ? (Math.min(qNorm.length, cNorm.length) /
+              Math.max(qNorm.length, cNorm.length)) *
+            0.9
+          : 0;
+
+      let overlap = 0;
+      for (const tok of cTokens) {
+        if (qTokens.has(tok)) {
+          overlap += 1;
         }
       }
+      const tokenScore =
+        overlap > 0
+          ? overlap === cTokens.length
+            ? 0.8
+            : (overlap / Math.max(qTokens.size, cTokens.length)) * 0.85
+          : 0;
+
+      score = Math.max(substringScore, tokenScore);
 
       if (score > bestScore) {
         bestScore = score;

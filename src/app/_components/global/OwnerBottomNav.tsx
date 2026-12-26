@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Brain, CalendarCheck2, Tag } from 'lucide-react';
+import { BookOpen, Brain, CalendarCheck2, ScanText, Tag } from 'lucide-react';
 import { cn } from '../ui/utils';
 
 const NAV_ITEMS = [
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: '/customers', label: 'Ledger', icon: BookOpen },
   { href: '/catalog', label: 'Catalogue', icon: Tag },
   { href: '/memory', label: 'Memory', icon: Brain },
+  { href: '/ocr', label: 'Khata OCR', icon: ScanText },
 ] as const;
 
 export function OwnerBottomNav() {
@@ -20,7 +21,7 @@ export function OwnerBottomNav() {
       aria-label="Owner primary navigation"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-[#e6e2da] bg-white md:hidden"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-2">
+      <div className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 py-2">
         {NAV_ITEMS.map((item) => {
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`);

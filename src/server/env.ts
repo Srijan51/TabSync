@@ -69,6 +69,14 @@ const serverEnvSchema = z.object({
     emptyToUndefined,
     z.string().trim().min(1, 'LLM_API_KEY cannot be empty').optional(),
   ),
+  GEMINI_API_KEY: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1, 'GEMINI_API_KEY cannot be empty').optional(),
+  ),
+  GEMINI_OCR_MODEL: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(1, 'GEMINI_OCR_MODEL cannot be empty').default('gemini-3.5-flash-lite'),
+  ),
   DEMO_SHOP_NAME: z.preprocess(emptyToUndefined, z.string().trim().min(1).optional()),
   DEMO_OWNER_EMAIL: z.preprocess(
     emptyToUndefined,
