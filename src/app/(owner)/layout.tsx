@@ -19,6 +19,7 @@ const DESKTOP_NAV_ITEMS = [
   { href: '/customers', label: 'Ledger' },
   { href: '/catalog', label: 'Catalogue' },
   { href: '/memory', label: 'Memory' },
+  { href: '/ocr', label: 'Khata OCR' },
 ] as const;
 
 export default function OwnerShellLayout({

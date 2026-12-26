@@ -755,3 +755,203 @@ export interface RetrySyncResponse {
   remainingCount: number;
   requestId: string;
 }
+
+// ---------------------------------------------------------------------------
+// G. Physical Diary / Khata OCR Import Contracts
+// ---------------------------------------------------------------------------
+
+export const ocrEntryKindSchema = z.enum([
+  'opening_balance',
+  'credit_order',
+  'payment',
+  'note_only',
+]);
+export type OcrEntryKind = z.infer<typeof ocrEntryKindSchema>;
+
+export const ocrConfidenceSchema = z.enum(['high', 'medium', 'low']);
+export type OcrConfidence = z.infer<typeof ocrConfidenceSchema>;
+
+export const ocrCatalogVerificationSchema = z.enum([
+  'verified_exact',
+  'auto_priced',
+  'price_mismatch',
+  'unrecognized_items',
+  'not_applicable',
+]);
+export type OcrCatalogVerification = z.infer<
+  typeof ocrCatalogVerificationSchema
+>;
+
+export const ocrResolvedItemSchema = z.object({
+  catalogItemId: z.string().uuid().nullable(),
+  itemName: z.string().trim().min(1).max(120),
+  quantity: z.number().positive(),
+  unit: z.string().trim().min(1).max(20),
+  unitPricePaise: z.number().int().min(0),
+  lineTotalPaise: z.number().int().min(0),
+  matchedCatalog: z.boolean(),
+  mismatchReason: z.string().trim().max(240).nullable().optional(),
+});
+export type OcrResolvedItemDto = z.infer<typeof ocrResolvedItemSchema>;
+
+export const ocrImageInputSchema = z.object({
+  mimeType: z.enum([
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/heic',
+    'image/heif',
+  ]),
+  base64Data: z
+    .string()
+    .trim()
+    .min(16, 'Image payload cannot be empty.')
+    .max(8_000_000, 'Uploaded image is too large (max ~5.5 MB).'),
+  fileName: z.string().trim().max(180).optional(),
+});
+export type OcrImageInput = z.infer<typeof ocrImageInputSchema>;
+
+export const ocrExtractRequestSchema = z.object({
+  images: z
+    .array(ocrImageInputSchema)
+    .min(1, 'Please upload at least one khata photo.')
+    .max(5, 'Upload up to 5 photos per scan.'),
+  hint: z.string().trim().max(300).optional(),
+});
+export type OcrExtractRequest = z.infer<typeof ocrExtractRequestSchema>;
+
+export interface OcrMatchedCustomerDto {
+  id: string;
+  name: string;
+  phone: string;
+  currentBalancePaise: number;
+  preferredLanguage: LanguageCode;
+  matchType: 'phone' | 'name' | 'fuzzy_name';
+}
+
+export interface OcrExtractedCustomerDto {
+  tempId: string;
+  name: string;
+  phone: string | null;
+  preferredLanguage: LanguageCode;
+  entryKind: OcrEntryKind;
+  amountPaise: number;
+  catalogTotalPaise: number;
+  catalogVerification: OcrCatalogVerification;
+  catalogVerificationNote: string | null;
+  isAdvance: boolean;
+  isDelivered: boolean;
+  promisedDate: string | null;
+  promisedAmountPaise: number | null;
+  itemsSummary: string | null;
+  resolvedItems: OcrResolvedItemDto[];
+  notes: string | null;
+  rawExcerpt: string;
+  confidence: OcrConfidence;
+  needsReview: boolean;
+  autoApprovable: boolean;
+  reviewReason: string | null;
+  matchedCustomer: OcrMatchedCustomerDto | null;
+}
+
+export interface OcrExtractResponse {
+  ok: true;
+  pageSummary: string;
+  entries: OcrExtractedCustomerDto[];
+  autoApprovableCount: number;
+  existingCustomers: Array<{
+    id: string;
+    name: string;
+    phone: string;
+    balancePaise: number;
+    preferredLanguage: LanguageCode;
+  }>;
+  requestId: string;
+}
+
+export const ocrCommitEntrySchema = z
+  .object({
+    tempId: z.string().trim().min(1).max(80),
+    mode: z.enum(['create', 'update_existing', 'skip']),
+    existingCustomerId: z.string().uuid().nullable().optional(),
+    name: z.string().trim().min(1, 'Customer name is required.').max(120),
+    phone: z.string().trim().max(20).nullable().optional(),
+    preferredLanguage: languageCodeSchema.default('en'),
+    entryKind: ocrEntryKindSchema,
+    amountPaise: z.number().int().min(0).default(0),
+    isAdvance: z.boolean().default(false),
+    isDelivered: z.boolean().default(false),
+    paymentMethod: paymentMethodSchema.default('cash'),
+    promisedDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Promise date must be YYYY-MM-DD.')
+      .nullable()
+      .optional(),
+    promisedAmountPaise: z.number().int().min(0).nullable().optional(),
+    resolvedItems: z.array(ocrResolvedItemSchema).optional(),
+    itemsSummary: z.string().trim().max(500).nullable().optional(),
+    notes: z.string().trim().max(1000).nullable().optional(),
+    rawExcerpt: z.string().trim().max(1000).optional(),
+  })
+  .superRefine((val, ctx) => {
+    if (val.mode === 'skip') {
+      return;
+    }
+    if (val.mode === 'create') {
+      const cleanPhone = (val.phone ?? '').trim();
+      if (cleanPhone.length < 6) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['phone'],
+          message: 'Phone number (min 6 chars) is required to create a new customer.',
+        });
+      }
+    }
+    if (val.mode === 'update_existing' && !val.existingCustomerId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['existingCustomerId'],
+        message: 'Select an existing customer to update.',
+      });
+    }
+    if (
+      (val.entryKind === 'credit_order' || val.entryKind === 'payment') &&
+      val.amountPaise <= 0
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['amountPaise'],
+        message: 'Amount must be greater than zero for an order or payment.',
+      });
+    }
+  });
+export type OcrCommitEntry = z.infer<typeof ocrCommitEntrySchema>;
+
+export const ocrCommitRequestSchema = z.object({
+  entries: z
+    .array(ocrCommitEntrySchema)
+    .min(1, 'At least one entry is required.'),
+});
+export type OcrCommitRequest = z.infer<typeof ocrCommitRequestSchema>;
+
+export interface OcrCommitResultItemDto {
+  tempId: string;
+  action: 'created' | 'updated' | 'skipped';
+  customerId: string | null;
+  customerName: string;
+  newBalancePaise: number | null;
+  magicLinkUrl: string | null;
+  promiseCreated: boolean;
+  catalogItemCount: number;
+  memorySyncStatus: MemorySyncStatus | null;
+}
+
+export interface OcrCommitResponse {
+  ok: true;
+  createdCount: number;
+  updatedCount: number;
+  skippedCount: number;
+  promisesCreatedCount: number;
+  results: OcrCommitResultItemDto[];
+  requestId: string;
+}
