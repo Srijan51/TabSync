@@ -212,15 +212,5 @@ Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed
 | Tuhin Routh | Full-Stack, Memory &amp; Deployment | [@Tuhin0202](https://github.com/Tuhin0202) · tuhinrouth2006@gmail.com |
 | Srijan Das | Full-Stack, UI/UX &amp; Ledger Flows | [@Srijan51](https://github.com/Srijan51) · dsrijan72@gmail.com |
 
-## Submission checklist
-
-- [x] Geniffy is used in the core flow (`save`, `return`, `retrieve`, `continue`), with file links above
-- [x] Isolated per-customer spaces (`shop_<shopId>__cust_<customerId>`) plus **"Forget me"** and **Correct Memory**
-- [x] `.env.example` is included and no API keys are committed
-- [x] Slides (`docs/slides.pdf`) are generated and linked above
-- [x] The 3-minute video and live app links are added above
-- [ ] The developer feedback form is submitted
-
----
 
 <p align="center">Built at <a href="https://www.buildathon.studio1hq.com">Buildathon 2026</a> by Studio1 · Memory by <a href="https://geniffy.com">Geniffy</a></p>
