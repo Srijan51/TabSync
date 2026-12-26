@@ -55,8 +55,18 @@ export const draftWarningCodeSchema = z.enum([
   'UNRECOGNIZED_ITEM',
   'UNIT_MISMATCH',
   'MEMORY_OFFLINE',
+  'UNAVAILABLE_CANDIDATE_ITEMS',
 ]);
 export type DraftWarningCode = z.infer<typeof draftWarningCodeSchema>;
+
+export const clarificationAmbiguityTypeSchema = z.enum([
+  'past_order',
+  'time_window',
+  'item_variant',
+]);
+export type ClarificationAmbiguityType = z.infer<
+  typeof clarificationAmbiguityTypeSchema
+>;
 
 // ---------------------------------------------------------------------------
 // Error & Health Envelopes
@@ -184,6 +194,7 @@ export interface OrderDto {
   status: OrderStatus;
   rawInputText: string;
   draftedFromMemory: boolean;
+  draftSourceNote: string | null;
   totalPaise: number;
   cancellationReason: string | null;
   confirmedAt: string | null;
@@ -355,8 +366,34 @@ export interface DraftWarningDto {
   itemName?: string;
 }
 
+export interface ClarificationOptionDto {
+  optionId: string;
+  kind: 'order' | 'catalog_item';
+  orderId: string | null;
+  catalogItemId: string | null;
+  title: string;
+  dateLabel: string;
+  keyItemsSummary: string;
+  totalPaise: number;
+  patternKey: string;
+  hasUnavailableItems: boolean;
+}
+
+export interface PendingClarificationDto {
+  clarificationId: string;
+  ambiguityType: ClarificationAmbiguityType;
+  questionText: string;
+  detectedLanguage: LanguageCode;
+  rawInputText: string;
+  attemptCount: number;
+  options: ClarificationOptionDto[];
+  expiresAt: string;
+}
+
 export interface DraftOrderResponse {
   ok: true;
+  status: 'draft' | 'clarification_required';
+  clarification?: PendingClarificationDto;
   draftOrderId: string;
   draftedFromMemory: boolean;
   memoryOfflineFallback: boolean;
@@ -367,8 +404,34 @@ export interface DraftOrderResponse {
   currentBalancePaise: number;
   projectedBalancePaise: number;
   canConfirm: boolean;
+  draftSourceNote?: string | null;
+  clarificationId?: string | null;
+  canChangeClarificationChoice?: boolean;
   requestId: string;
 }
+
+export const resolveClarificationRequestSchema = z
+  .object({
+    customerId: z.string().uuid('Invalid customer ID.').optional(),
+    clarificationId: z.string().uuid('Invalid clarification ID.'),
+    selectedOptionId: z.string().trim().min(1).max(128).optional(),
+    freeTextAnswer: z.string().trim().min(1).max(500).optional(),
+    dismiss: z.boolean().optional(),
+    reopen: z.boolean().optional(),
+  })
+  .refine(
+    (val) =>
+      Boolean(val.selectedOptionId) ||
+      Boolean(val.freeTextAnswer) ||
+      val.dismiss === true ||
+      val.reopen === true,
+    {
+      message: 'Please choose an option or enter a reply.',
+    },
+  );
+export type ResolveClarificationRequest = z.infer<
+  typeof resolveClarificationRequestSchema
+>;
 
 export const confirmOrderRequestSchema = z.object({
   items: z.array(orderItemMutationSchema).min(1).optional(),
