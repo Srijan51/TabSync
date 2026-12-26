@@ -1,8 +1,21 @@
 'use client';
 
-import { useState } from 'react';
-import { CheckCircle2, Minus, Plus, Sparkles, X } from 'lucide-react';
-import type { DraftOrderResponse, OrderItemDto } from '@/server/contracts';
+import { useState, type FormEvent } from 'react';
+import {
+  CheckCircle2,
+  Loader2,
+  MessageCircleQuestion,
+  Minus,
+  Plus,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import type {
+  ClarificationOptionDto,
+  DraftOrderResponse,
+  OrderItemDto,
+  PendingClarificationDto,
+} from '@/server/contracts';
 import {
   apiRequest,
   ApiClientError,
@@ -33,8 +46,14 @@ interface EditableDraftItem extends OrderItemDto {
 }
 
 export interface InlineDraftReceiptCardProps {
-  draft: DraftOrderResponse;
+  draft: DraftOrderResponse | null;
+  pendingClarification?: PendingClarificationDto | null;
+  isResolvingClarification?: boolean;
   magicToken?: string;
+  onSelectClarificationOption?: (option: ClarificationOptionDto) => void;
+  onSubmitFreeTextClarification?: (reply: string) => void;
+  onDismissClarification?: () => void;
+  onChangeOrder?: () => void;
   onDiscard: () => void;
   onConfirmed: (result: {
     orderId: string;
@@ -54,12 +73,26 @@ function toEditableItems(items: ReadonlyArray<OrderItemDto>): EditableDraftItem[
   }));
 }
 
-export function InlineDraftReceiptCard({
+function DraftReceiptBody({
   draft,
   magicToken,
+  isResolvingClarification,
+  onChangeOrder,
   onDiscard,
   onConfirmed,
-}: InlineDraftReceiptCardProps) {
+}: {
+  draft: DraftOrderResponse;
+  magicToken?: string;
+  isResolvingClarification: boolean;
+  onChangeOrder?: () => void;
+  onDiscard: () => void;
+  onConfirmed: (result: {
+    orderId: string;
+    totalPaise: number;
+    newBalancePaise: number;
+    memoryLearningUntil: string | null;
+  }) => void;
+}) {
   const { showToast } = useToast();
   const [items, setItems] = useState<EditableDraftItem[]>(() =>
     toEditableItems(draft.items),
@@ -113,7 +146,11 @@ export function InlineDraftReceiptCard({
   );
   const projectedBalancePaise = draft.currentBalancePaise + orderTotalPaise;
   const hasUnpricedItems = items.some((item) => item.unitPricePaise <= 0);
-  const canConfirm = items.length > 0 && !hasUnpricedItems && !isConfirming;
+  const canConfirm =
+    items.length > 0 &&
+    !hasUnpricedItems &&
+    !isConfirming &&
+    !isResolvingClarification;
 
   const handleConfirm = async () => {
     if (!canConfirm) {
@@ -174,178 +211,328 @@ export function InlineDraftReceiptCard({
   };
 
   return (
+    <>
+      <AlertDialogHeader className="border-b border-[#e6e2da] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <AlertDialogTitle>Draft Receipt</AlertDialogTitle>
+            <AlertDialogDescription>
+              Review items and prices before confirming.
+            </AlertDialogDescription>
+          </div>
+          {draft.draftedFromMemory ? (
+            <Badge variant="learning">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Drafted from memory</span>
+            </Badge>
+          ) : null}
+        </div>
+        {draft.draftSourceNote ? (
+          <p className="text-xs font-medium text-[#7d5714]">
+            {draft.draftSourceNote}
+          </p>
+        ) : null}
+      </AlertDialogHeader>
+
+      <DraftWarningBanner warnings={draft.warnings} />
+
+      {errorMsg ? (
+        <p role="alert" className="text-sm font-medium text-[#b33b2e]">
+          {errorMsg}
+        </p>
+      ) : null}
+
+      {items.length === 0 ? (
+        <div className="py-4 text-center">
+          <p className="text-base font-semibold text-[#1c1b19]">
+            No items drafted yet
+          </p>
+          <p className="mt-1 text-sm text-[#76726b]">
+            Edit your order text or pick items from the shop price list.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-[#e6e2da]">
+          {items.map((item) => (
+            <div key={item.id} className="space-y-2.5 py-3.5 first:pt-0 last:pb-0">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-semibold text-[#1c1b19]">
+                    {item.itemName}
+                  </p>
+                  {item.ambiguityNote ? (
+                    <p className="text-xs text-[#76726b]">{item.ambiguityNote}</p>
+                  ) : null}
+                  {!item.isUnpriced ? (
+                    <p className="text-sm text-[#76726b] tabular-nums">
+                      {formatPaiseToRupees(item.unitPricePaise)} / {item.unit}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <MoneyDisplay
+                    paise={item.lineTotalPaise}
+                    mode="neutral"
+                    size="md"
+                    showLabel={false}
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove ${item.itemName}`}
+                    disabled={isConfirming || isResolvingClarification}
+                    onClick={() => removeItem(item.id)}
+                    className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[12px] text-[#76726b] hover:bg-[#f7f5f0] hover:text-[#b33b2e]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center rounded-[12px] border border-[#e6e2da] bg-[#f7f5f0]">
+                  <button
+                    type="button"
+                    aria-label={`Decrease ${item.itemName}`}
+                    disabled={
+                      isConfirming ||
+                      isResolvingClarification ||
+                      item.quantity <= 0.5
+                    }
+                    onClick={() => updateItemQty(item.id, -0.5)}
+                    className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-[12px] text-[#1c1b19] hover:bg-[#e6e2da]/60 disabled:opacity-40"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <span className="min-w-[72px] text-center text-sm font-semibold text-[#1c1b19] tabular-nums">
+                    {item.quantity} {item.unit}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Increase ${item.itemName}`}
+                    disabled={isConfirming || isResolvingClarification}
+                    onClick={() => updateItemQty(item.id, 0.5)}
+                    className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-[12px] text-[#1c1b19] hover:bg-[#e6e2da]/60"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {item.isUnpriced ? (
+                  <div className="flex flex-1 items-center gap-1.5">
+                    <span className="text-sm font-medium text-[#1c1b19] whitespace-nowrap">
+                      ₹ / {item.unit}:
+                    </span>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      value={item.priceInputRupees}
+                      onChange={(e) => updateUnpricedValue(item.id, e.target.value)}
+                      placeholder="Enter ₹"
+                      disabled={isConfirming || isResolvingClarification}
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="space-y-2 border-t border-[#e6e2da] pt-3">
+        <div className="flex items-center justify-between text-base">
+          <span className="font-semibold text-[#1c1b19]">Order Total</span>
+          <MoneyDisplay paise={orderTotalPaise} mode="neutral" size="md" />
+        </div>
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-[#76726b]">Current Balance</span>
+          <MoneyDisplay paise={draft.currentBalancePaise} size="sm" />
+        </div>
+        <div className="flex items-center justify-between border-t border-[#e6e2da] pt-2.5 text-base">
+          <span className="font-semibold text-[#1c1b19]">After This Order</span>
+          <MoneyDisplay paise={projectedBalancePaise} size="md" />
+        </div>
+      </div>
+
+      <AlertDialogFooter className="mt-2 flex-col gap-2.5 sm:flex-row">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isConfirming || isResolvingClarification}
+          onClick={onDiscard}
+          className="w-full sm:w-auto"
+        >
+          Cancel
+        </Button>
+        {onChangeOrder ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isConfirming || isResolvingClarification}
+            onClick={onChangeOrder}
+            className="w-full sm:w-auto"
+          >
+            {isResolvingClarification ? 'Loading…' : 'Change order'}
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          disabled={!canConfirm}
+          onClick={handleConfirm}
+          className="w-full sm:flex-1"
+        >
+          <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+          <span>
+            {isConfirming
+              ? 'Confirming…'
+              : hasUnpricedItems
+                ? 'Enter Missing Prices to Confirm'
+                : 'Confirm Order'}
+          </span>
+        </Button>
+      </AlertDialogFooter>
+    </>
+  );
+}
+
+export function InlineDraftReceiptCard({
+  draft,
+  pendingClarification = null,
+  isResolvingClarification = false,
+  magicToken,
+  onSelectClarificationOption,
+  onSubmitFreeTextClarification,
+  onDismissClarification,
+  onChangeOrder,
+  onDiscard,
+  onConfirmed,
+}: InlineDraftReceiptCardProps) {
+  const [freeTextReply, setFreeTextReply] = useState('');
+
+  const handleReplySubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const cleaned = freeTextReply.trim();
+    if (!cleaned || !onSubmitFreeTextClarification || isResolvingClarification) {
+      return;
+    }
+    setFreeTextReply('');
+    onSubmitFreeTextClarification(cleaned);
+  };
+
+  return (
     <AlertDialog
       open
       onOpenChange={(open) => {
-        if (!open && !isConfirming) {
-          onDiscard();
+        if (!open && !isResolvingClarification) {
+          if (pendingClarification && onDismissClarification) {
+            onDismissClarification();
+          } else {
+            onDiscard();
+          }
         }
       }}
     >
       <AlertDialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto space-y-4">
-        <AlertDialogHeader className="border-b border-[#e6e2da] pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <AlertDialogTitle>Draft Receipt</AlertDialogTitle>
-              <AlertDialogDescription>
-                Review items and prices before confirming.
-              </AlertDialogDescription>
-            </div>
-            {draft.draftedFromMemory ? (
-              <Badge variant="learning">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Drafted from memory</span>
-              </Badge>
-            ) : null}
-          </div>
-        </AlertDialogHeader>
+        {pendingClarification ? (
+          <>
+            <AlertDialogHeader className="border-b border-[#e6e2da] pb-3">
+              <div className="flex items-start gap-2.5">
+                <MessageCircleQuestion
+                  className="mt-1 h-5 w-5 shrink-0 text-[#7d5714]"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <AlertDialogTitle>
+                    {pendingClarification.questionText}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    For: &ldquo;{pendingClarification.rawInputText}&rdquo;
+                  </AlertDialogDescription>
+                </div>
+              </div>
+            </AlertDialogHeader>
 
-        <DraftWarningBanner warnings={draft.warnings} />
-
-        {errorMsg ? (
-          <p
-            role="alert"
-            className="text-sm font-medium text-[#b33b2e]"
-          >
-            {errorMsg}
-          </p>
-        ) : null}
-
-        {items.length === 0 ? (
-          <div className="py-4 text-center">
-            <p className="text-base font-semibold text-[#1c1b19]">
-              No items drafted yet
-            </p>
-            <p className="mt-1 text-sm text-[#76726b]">
-              Edit your order text or pick items from the shop price list.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-[#e6e2da]">
-            {items.map((item) => (
-              <div key={item.id} className="space-y-2.5 py-3.5 first:pt-0 last:pb-0">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-base font-semibold text-[#1c1b19]">
-                      {item.itemName}
+            <div className="space-y-2.5">
+              {pendingClarification.options.map((opt) => (
+                <button
+                  key={opt.optionId}
+                  type="button"
+                  disabled={isResolvingClarification}
+                  onClick={() => onSelectClarificationOption?.(opt)}
+                  className="flex min-h-[60px] w-full cursor-pointer items-center justify-between gap-3 rounded-[12px] border border-[#e6e2da] bg-[#f7f5f0] px-4 py-3 text-left transition-colors hover:bg-[#faf9f6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1c1b19] disabled:opacity-50"
+                >
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="text-sm font-semibold text-[#1c1b19]">
+                      {opt.dateLabel}
                     </p>
-                    {item.ambiguityNote ? (
-                      <p className="text-xs text-[#76726b]">{item.ambiguityNote}</p>
-                    ) : null}
-                    {!item.isUnpriced ? (
-                      <p className="text-sm text-[#76726b] tabular-nums">
-                        {formatPaiseToRupees(item.unitPricePaise)} / {item.unit}
+                    <p className="truncate text-xs text-[#4f4c47]">
+                      {opt.keyItemsSummary}
+                    </p>
+                    {opt.hasUnavailableItems ? (
+                      <p className="text-[11px] font-medium text-[#7d5714]">
+                        Some items may need pricing
                       </p>
                     ) : null}
                   </div>
+                  <span className="shrink-0 font-display text-sm font-bold text-[#1c1b19] tabular-nums">
+                    {formatPaiseToRupees(opt.totalPaise)}
+                  </span>
+                </button>
+              ))}
+            </div>
 
-                  <div className="flex items-center gap-2">
-                    <MoneyDisplay
-                      paise={item.lineTotalPaise}
-                      mode="neutral"
-                      size="md"
-                      showLabel={false}
-                    />
-                    <button
-                      type="button"
-                      aria-label={`Remove ${item.itemName}`}
-                      disabled={isConfirming}
-                      onClick={() => removeItem(item.id)}
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[12px] text-[#76726b] hover:bg-[#f7f5f0] hover:text-[#b33b2e]"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center rounded-[12px] border border-[#e6e2da] bg-[#f7f5f0]">
-                    <button
-                      type="button"
-                      aria-label={`Decrease ${item.itemName}`}
-                      disabled={isConfirming || item.quantity <= 0.5}
-                      onClick={() => updateItemQty(item.id, -0.5)}
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-l-[12px] text-[#1c1b19] hover:bg-[#e6e2da]/60 disabled:opacity-40"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="min-w-[72px] text-center text-sm font-semibold text-[#1c1b19] tabular-nums">
-                      {item.quantity} {item.unit}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Increase ${item.itemName}`}
-                      disabled={isConfirming}
-                      onClick={() => updateItemQty(item.id, 0.5)}
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-r-[12px] text-[#1c1b19] hover:bg-[#e6e2da]/60"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  {item.isUnpriced ? (
-                    <div className="flex flex-1 items-center gap-1.5">
-                      <span className="text-sm font-medium text-[#1c1b19] whitespace-nowrap">
-                        ₹ / {item.unit}:
-                      </span>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        min="0.01"
-                        value={item.priceInputRupees}
-                        onChange={(e) => updateUnpricedValue(item.id, e.target.value)}
-                        placeholder="Enter ₹"
-                        disabled={isConfirming}
-                      />
-                    </div>
-                  ) : null}
-                </div>
+            {isResolvingClarification ? (
+              <div className="flex items-center justify-center gap-2 py-2 text-sm font-medium text-[#4f4c47]">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span>Preparing order draft…</span>
               </div>
-            ))}
-          </div>
-        )}
+            ) : null}
 
-        <div className="space-y-2 border-t border-[#e6e2da] pt-3">
-          <div className="flex items-center justify-between text-base">
-            <span className="font-semibold text-[#1c1b19]">Order Total</span>
-            <MoneyDisplay paise={orderTotalPaise} mode="neutral" size="md" />
-          </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-[#76726b]">Current Balance</span>
-            <MoneyDisplay paise={draft.currentBalancePaise} size="sm" />
-          </div>
-          <div className="flex items-center justify-between border-t border-[#e6e2da] pt-2.5 text-base">
-            <span className="font-semibold text-[#1c1b19]">After This Order</span>
-            <MoneyDisplay paise={projectedBalancePaise} size="md" />
-          </div>
-        </div>
+            <form
+              onSubmit={handleReplySubmit}
+              className="flex items-center gap-2 border-t border-[#e6e2da] pt-3"
+            >
+              <Input
+                value={freeTextReply}
+                onChange={(e) => setFreeTextReply(e.target.value)}
+                disabled={isResolvingClarification}
+                placeholder="Or type reply (e.g. Saturday one, প্রথমটা)…"
+                className="flex-1"
+              />
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                disabled={isResolvingClarification || !freeTextReply.trim()}
+              >
+                Reply
+              </Button>
+            </form>
 
-        <AlertDialogFooter className="mt-2 flex-col gap-2.5 sm:flex-row">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isConfirming}
-            onClick={onDiscard}
-            className="w-full sm:w-1/3"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            disabled={!canConfirm}
-            onClick={handleConfirm}
-            className="w-full sm:flex-1"
-          >
-            <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-            <span>
-              {isConfirming
-                ? 'Confirming…'
-                : hasUnpricedItems
-                  ? 'Enter Missing Prices to Confirm'
-                  : 'Confirm Order'}
-            </span>
-          </Button>
-        </AlertDialogFooter>
+            <AlertDialogFooter className="mt-1">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isResolvingClarification}
+                onClick={() => onDismissClarification?.()}
+                className="w-full"
+              >
+                Something else
+              </Button>
+            </AlertDialogFooter>
+          </>
+        ) : draft ? (
+          <DraftReceiptBody
+            key={draft.draftOrderId}
+            draft={draft}
+            magicToken={magicToken}
+            isResolvingClarification={isResolvingClarification}
+            onChangeOrder={onChangeOrder}
+            onDiscard={onDiscard}
+            onConfirmed={onConfirmed}
+          />
+        ) : null}
       </AlertDialogContent>
     </AlertDialog>
   );

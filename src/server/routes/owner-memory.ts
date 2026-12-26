@@ -18,6 +18,7 @@ import {
   type RetrySyncResponse,
 } from '../contracts';
 import { customers, db, memorySyncQueue } from '../db';
+import { clearCustomerClarificationState } from '../orders/clarification-store';
 import {
   jsonWithRequestId,
   NotFoundError,
@@ -211,6 +212,8 @@ export const handleForgetOwnerMemory = withApiHandler<{ customerId: string }>(
       customerId: customer.id,
       spaceId: customer.geniffySpaceId,
     });
+
+    clearCustomerClarificationState(session.shopId, customer.id);
 
     await db
       .update(customers)

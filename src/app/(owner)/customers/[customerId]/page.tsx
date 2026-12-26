@@ -478,6 +478,11 @@ export default function CustomerLedgerDetailPage() {
                                   <span>From memory</span>
                                 </Badge>
                               ) : null}
+                              {order.draftSourceNote ? (
+                                <span className="text-xs font-medium text-[#7d5714]">
+                                  · {order.draftSourceNote}
+                                </span>
+                              ) : null}
                               <span className="text-xs text-[#76726b]">
                                 {formatShortDateTime(order.createdAt)}
                               </span>
