@@ -28,6 +28,7 @@
 TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering web app built for Kolkata's neighbourhood (*para*) kirana shops. Owners carry over paper diary balances in seconds and receive itemized order drafts from casual English, Bengali (`বাংলা`), or Banglish messages—while **Geniffy** supplies isolated per-customer long-term memory and **PostgreSQL** serves as the deterministic integer-paise financial source of truth.
 
 > **Test Data Only:** TabSync is configured strictly for test/demo data (no real personal, password, or payment data).
+> **Secrets:** Keep `.env` files and generated `.tabsync/` secrets out of source control. `.env.example` is the safe variable-name template; `.gitignore` and `.dockerignore` exclude local environment variants from Git and Docker build contexts.
 
 ---
 
@@ -58,6 +59,13 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 
 For requests such as “same as last week,” TabSync first includes that customer's Geniffy briefing. It also supplies the most recent confirmed order from the shop ledger as a fallback, so repeat-order drafting still has accurate item history when Geniffy is empty or temporarily offline. Prices continue to come from the active shop catalogue, not from memory or the language model.
 
+### Payment patterns, promises, and order clarification
+
+- The Payment Pattern card and Today collections use a deterministic engine over PostgreSQL orders, payments, and promises; this is a rule-based summary, not an LLM-generated credit decision. Thresholds and the one-day promise grace period are centralized in [src/server/payment-pattern/config.ts](src/server/payment-pattern/config.ts).
+- A customer Magic Link order is held for owner approval when the calculated pattern is Watch or High. The customer sees a neutral pending-confirmation message; risk details are shown only in the owner workflow. Owners can review and approve or decline pending orders from Today.
+- Ambiguous repeat-order requests offer a small set of matching prior orders for the customer to choose from rather than silently guessing. Clarification records expire after 30 minutes, and repeated choices can establish a shortcut for later requests.
+- `POST /api/jobs/evaluate-promises` evaluates open promises. To invoke it from an external scheduler, configure `CRON_SECRET` and send `Authorization: Bearer <CRON_SECRET>`. No schedule is declared in `vercel.json`; configure the scheduler in the hosting platform if automatic evaluation is needed. Without `CRON_SECRET`, the route requires an authenticated owner session.
+
 ### Forget Me &amp; Memory Controls 
 
 TabSync implements both customer-initiated **"Forget me"** and shopkeeper **Correct / Forget** controls without ever breaking financial accounting:
@@ -83,10 +91,11 @@ Customers can open **My data** from their private `/c/[token]` shop page to prev
 - JSON and the on-screen preview are implemented. CSV and PDF downloads are not included.
 
 Run `npm run db:migrate` to create the `customer_export_events` table used for rate limits and metadata-only audit records.
+For non-Docker deployments, apply pending migrations with `npm run db:migrate` before releasing code that depends on the new tables. Docker startup runs pending migrations automatically.
 
 ### Owner: Delete customer and all records
 
-From a customer's Owner Khata page, **Delete Customer** permanently removes the customer profile and private Magic Link, saved Geniffy memory, orders and their items/revisions, payments, ledger entries, promises, credit overrides, memory-sync queue entries, and export audit/rate-limit records. The owner must type the customer's exact name to confirm. Database records are deleted together in a transaction after the Geniffy erase succeeds; if Geniffy memory is unavailable or cannot be erased, the request fails and database records are left in place so the app does not report a complete deletion while personal memory remains.
+From a customer's Owner Khata page, **Delete Customer** permanently removes the customer profile and private Magic Link, saved Geniffy memory, orders and their items/revisions, payments, ledger entries, promises, credit overrides, memory-sync queue entries, and export audit/rate-limit records. The owner must type the customer's exact name to confirm. Geniffy memory is erased first; the PostgreSQL records are then deleted together in a transaction. If Geniffy is unavailable or refuses the erase, the request fails before deleting database records. If the database transaction fails after Geniffy has erased memory, the customer records can remain with memory removed; retrying the deletion is safe.
 
 This is different from the customer's **Forget me** control, which erases memory/preferences but preserves khata history and balance. Customer deletion cannot be undone.
 
@@ -116,12 +125,13 @@ TabSync enforces strict module boundaries inside `src/`:
 To run TabSync on any laptop/device without installing Node toolchains or generating secrets manually, while still pointing at the shared **Neon PostgreSQL** database:
 
 1. **Copy or bootstrap environment variables:**
-   - Either copy `.env.local` from your primary machine (recommended if sharing existing encrypted customer Magic Links in Neon), **or** create `.env.local` with just your `DATABASE_URL` (and optional `GENIFFY_API_KEY`):
+   - Either copy `.env.local` from your primary machine (recommended if sharing existing encrypted customer Magic Links in Neon), **or** create `.env.local` with your `DATABASE_URL` (and optional `GENIFFY_API_KEY`):
      ```env
      DATABASE_URL=postgresql://...neon.tech/neondb?sslmode=require
      GENIFFY_API_KEY=
      ```
    - Missing `OWNER_SESSION_SECRET`, `MAGIC_LINK_ENCRYPTION_KEY`, and demo defaults are automatically generated and persisted in the container volume on first boot (or locally via `npm run env:init`).
+   - To use the optional local PostgreSQL service instead of Neon, set `DATABASE_URL=postgresql://tabsync:tabsync_dev_password@local-db:5432/tabsync` in `.env.local`, then start with `docker compose --profile local-db up --build`. This demo database uses the credentials in `docker-compose.yml`; do not expose it on an untrusted network.
 
 2. **Start with Docker Compose:**
    ```bash
@@ -129,7 +139,7 @@ To run TabSync on any laptop/device without installing Node toolchains or genera
    ```
    Open `http://localhost:3000` for the public product page, or `http://localhost:3000/login` for the owner sign-in/register modal. Authenticated owner sessions open the dashboard at `/today`. Copied Magic Links automatically adapt to whatever URL the browser requests from (`localhost:3000`, LAN IP, or the live judge URL).
 
-   Docker development and production containers apply pending Drizzle migrations automatically before starting Next.js.
+   Docker development and production containers apply pending Drizzle migrations automatically before starting Next.js. The first local-database startup may need a retry if PostgreSQL has not completed initialization before migrations begin.
 
    > For production/self-hosted container builds against Neon DB, use `Dockerfile`:
    > ```bash
@@ -151,11 +161,12 @@ Run the bootstrap script to generate `.env.local` with `OWNER_SESSION_SECRET`, `
 ```bash
 npm run env:init
 ```
-Required keys:
+Key variables (see `.env.example` for the full template):
 - `DATABASE_URL` — Pooled PostgreSQL URL (Neon or Supabase)
 - `OWNER_SESSION_SECRET` — 32+ char random secret
 - `MAGIC_LINK_ENCRYPTION_KEY` — 32-byte AES-256-GCM key (64 hex chars or 44-char base64)
 - `CUSTOMER_EXPORT_CONFIRMATION_CODE` — optional six-digit customer export code; defaults to `246810` outside production, and must be set to a private value in production
+- `CRON_SECRET` — optional secret for authenticating an external scheduler calling `POST /api/jobs/evaluate-promises`; configure a host scheduler separately if needed
 - `GENIFFY_API_KEY` — Geniffy server API key (if omitted, app runs in offline-memory fallback mode)
 - `LLM_PROVIDER` (`gemini` | `openai` | `anthropic` | `groq`), `LLM_API_KEY`, and optional `LLM_MODEL`
 - `DEMO_SHOP_NAME`, `DEMO_OWNER_EMAIL`, `DEMO_OWNER_PASSWORD` (test-only credentials for seeding)
@@ -185,7 +196,7 @@ Open `http://localhost:3000` for the public product page. Use `/login` for owner
 | `npm run db:push` | Push Drizzle schema directly |
 | `npm run db:seed` | Seed demo shop, 12 kirana catalog items, 5 test regulars & Geniffy notes |
 | `npm run db:reset` | Forget seeded Geniffy spaces and truncate all DB tables |
-| `npm test` | Run defensive Vitest suite (ledger math, auth isolation, parser, memory resilience) |
+| `npm test` | Run Vitest unit and service tests (ledger math, auth isolation, parser, payment patterns, customer exports, memory resilience) |
 | `npm run test:memory` | Automated end-to-end Geniffy lifecycle test (`write -> learn -> briefing -> erase`) |
 | `npm run typecheck` | Run `tsc --noEmit` |
 | `npm run lint` | Run ESLint (`eslint-config-next`) |
@@ -222,7 +233,8 @@ Open `http://localhost:3000` for the public product page. Use `/login` for owner
 .
 ├── README.md            # this file
 ├── .env.example         # every key the app needs, no values
-├── .gitignore           # includes .env and .env.local
+├── .gitignore           # excludes environment secrets and generated files
+├── .dockerignore        # excludes environment secrets from Docker build context
 ├── docs/
 │   ├── slides.pdf       # the Buildathon presentation slides
 │   └── architecture.png # system architecture diagram

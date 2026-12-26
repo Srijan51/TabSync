@@ -1,10 +1,12 @@
 spec/
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 .next/
 out/
 node_modules/
 coverage/
-tsconfig.tsbuildinfo
+*.tsbuildinfo
+.vercel/
+.tabsync/
 AGENTS.md
