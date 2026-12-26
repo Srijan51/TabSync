@@ -839,3 +839,71 @@ export async function undoPaymentInLedger(params: {
     };
   });
 }
+
+// ---------------------------------------------------------------------------
+// Khata Diary OCR Ledger Adjustment
+// ---------------------------------------------------------------------------
+
+export async function recordDiaryBalanceAdjustmentInLedger(params: {
+  shopId: string;
+  customerId: string;
+  deltaPaise: number;
+  note: string;
+  quickNoteAppend?: string | null;
+}): Promise<{ newBalancePaise: number }> {
+  if (!Number.isInteger(params.deltaPaise)) {
+    throw new ValidationError('Diary balance delta must be whole paise.');
+  }
+
+  return db.transaction(async (tx) => {
+    await acquireCustomerLock(tx, params.shopId, params.customerId);
+
+    const existingRows = await tx
+      .select({ quickNote: customers.quickNote })
+      .from(customers)
+      .where(
+        and(eq(customers.id, params.customerId), eq(customers.shopId, params.shopId)),
+      )
+      .limit(1);
+
+    const currentCustomer = existingRows[0];
+    if (!currentCustomer) {
+      throw new NotFoundError('Customer not found.');
+    }
+
+    if (params.deltaPaise !== 0) {
+      await tx.insert(ledgerEntries).values({
+        shopId: params.shopId,
+        customerId: params.customerId,
+        entryType: 'opening_balance',
+        referenceId: null,
+        deltaPaise: params.deltaPaise,
+        note: params.note.trim() || 'Khata diary OCR balance update',
+      });
+    }
+
+    if (params.quickNoteAppend?.trim()) {
+      const addition = params.quickNoteAppend.trim();
+      const mergedNote = currentCustomer.quickNote?.trim()
+        ? currentCustomer.quickNote.includes(addition)
+          ? currentCustomer.quickNote
+          : `${currentCustomer.quickNote.trim()} | ${addition}`.slice(0, 1000)
+        : addition.slice(0, 1000);
+
+      await tx
+        .update(customers)
+        .set({ quickNote: mergedNote, updatedAt: new Date() })
+        .where(
+          and(eq(customers.id, params.customerId), eq(customers.shopId, params.shopId)),
+        );
+    }
+
+    const newBalancePaise = await recomputeCustomerBalance(
+      tx,
+      params.shopId,
+      params.customerId,
+    );
+
+    return { newBalancePaise };
+  });
+}
