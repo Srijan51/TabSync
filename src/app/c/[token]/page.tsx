@@ -349,7 +349,9 @@ export default function CustomerMagicLinkPage() {
                                     : 'default'
                               }
                             >
-                              {order.status}
+                              {order.status === 'needs_owner_approval'
+                                ? 'Sent for confirmation'
+                                : order.status}
                             </Badge>
                             <span className="text-xs text-[#76726b]">
                               {formatOrderDate(order.createdAt)}

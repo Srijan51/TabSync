@@ -16,6 +16,7 @@ export type OrderSource = z.infer<typeof orderSourceSchema>;
 
 export const orderStatusSchema = z.enum([
   'draft',
+  'needs_owner_approval',
   'confirmed',
   'delivered',
   'cancelled',
@@ -26,12 +27,24 @@ export const paymentMethodSchema = z.enum(['cash', 'upi']);
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
 export const promiseStatusSchema = z.enum([
+  'open',
+  'kept',
+  'partly_kept',
+  'broken',
+  'rescheduled',
   'pending',
   'fulfilled',
-  'broken',
   'cancelled',
 ]);
 export type PromiseStatus = z.infer<typeof promiseStatusSchema>;
+
+export const paymentRiskLevelSchema = z.enum([
+  'normal',
+  'watch',
+  'high',
+  'not_enough_history',
+]);
+export type PaymentRiskLevel = z.infer<typeof paymentRiskLevelSchema>;
 
 export const ledgerEntryTypeSchema = z.enum([
   'opening_balance',
@@ -157,6 +170,7 @@ export interface CustomerSummaryDto {
   phone: string;
   openingBalancePaise: number;
   balancePaise: number;
+  creditLimitPaise: number | null;
   preferredLanguage: LanguageCode;
   quickNote: string | null;
   memoryLearningUntil: string | null;
@@ -208,9 +222,65 @@ export interface PaymentDto {
 export interface PaymentPromiseDto {
   id: string;
   promisedAmountPaise: number;
+  paidAmountPaise?: number;
   promisedDate: string;
   status: PromiseStatus;
+  rescheduleCount?: number;
   note: string | null;
+  createdAt: string;
+}
+
+export interface JudgedPromiseDto {
+  id: string;
+  promisedAmountPaise: number;
+  paidAmountPaise: number;
+  remainingPaise: number;
+  promisedDate: string;
+  formattedDate: string;
+  computedStatus: 'open' | 'kept' | 'partly_kept' | 'broken' | 'rescheduled' | 'cancelled';
+  storedStatus: string;
+  rescheduleCount: number;
+  createdAt: string;
+  createdWithPastDate: boolean;
+  note: string | null;
+}
+
+export interface MissedPromiseDetailDto {
+  id: string;
+  promisedDate: string;
+  formattedDate: string;
+  amountPaise: number;
+  remainingPaise: number;
+}
+
+export interface PaymentPatternDto {
+  level: PaymentRiskLevel;
+  showLabel: boolean;
+  reasons: string[];
+  warningSummary: string | null;
+  reminderTone: 'friendly' | 'firm';
+  stats: {
+    currentBalancePaise: number;
+    creditLimitPaise: number | null;
+    brokenPromises90d: number;
+    keptPromisesCount: number;
+    partlyKeptPromisesCount: number;
+    openPromisesCount: number;
+    rescheduledPromisesCount: number;
+    avgDaysToPay: number | null;
+    oldestUnpaidDays: number;
+    historyCount: number;
+  };
+  judgedPromises: JudgedPromiseDto[];
+  missedPromiseDetails: MissedPromiseDetailDto[];
+}
+
+export interface CreditOverrideDto {
+  id: string;
+  orderId: string | null;
+  action: string;
+  riskLevelAtTime: string;
+  note: string;
   createdAt: string;
 }
 
@@ -230,6 +300,8 @@ export interface CustomerDetailResponse {
   payments: PaymentDto[];
   promises: PaymentPromiseDto[];
   ledger: LedgerEntryDto[];
+  paymentPattern: PaymentPatternDto;
+  overrides: CreditOverrideDto[];
   memoryLearningUntil: string | null;
   requestId: string;
 }
@@ -296,16 +368,38 @@ export interface TodayCollectionDto {
   customerId: string;
   customerName: string;
   customerPhone: string;
+  latestOrder: {
+    totalPaise: number;
+    status: 'confirmed' | 'delivered' | 'needs_owner_approval';
+    items: OrderItemDto[];
+  } | null;
   balancePaise: number;
   preferredLanguage: LanguageCode;
   promiseId: string | null;
   promisedAmountPaise: number | null;
   promisedDate: string | null;
+  riskLevel: PaymentRiskLevel;
+  showRiskLabel: boolean;
+  riskReasons: string[];
+}
+
+export interface TodayPendingApprovalDto {
+  orderId: string;
+  customerId: string;
+  customerName: string;
+  customerPhone: string;
+  balancePaise: number;
+  totalPaise: number;
+  preferredLanguage: LanguageCode;
+  createdAt: string;
+  items: OrderItemDto[];
+  paymentPattern: PaymentPatternDto;
 }
 
 export interface TodayDashboardResponse {
   ok: true;
   deliveries: TodayDeliveryDto[];
+  pendingApprovals: TodayPendingApprovalDto[];
   collections: {
     overduePromises: TodayCollectionDto[];
     dueTodayPromises: TodayCollectionDto[];
@@ -360,6 +454,7 @@ export interface DraftOrderResponse {
   draftOrderId: string;
   draftedFromMemory: boolean;
   memoryOfflineFallback: boolean;
+  usedOrderHistoryFallback?: boolean;
   detectedLanguage: LanguageCode;
   items: OrderItemDto[];
   warnings: DraftWarningDto[];
@@ -367,18 +462,21 @@ export interface DraftOrderResponse {
   currentBalancePaise: number;
   projectedBalancePaise: number;
   canConfirm: boolean;
+  ownerCreditWarning?: PaymentPatternDto | null;
   requestId: string;
 }
 
 export const confirmOrderRequestSchema = z.object({
   items: z.array(orderItemMutationSchema).min(1).optional(),
+  overrideNote: z.string().trim().max(500).optional(),
 });
 export type ConfirmOrderRequest = z.infer<typeof confirmOrderRequestSchema>;
 
 export interface ConfirmOrderResponse {
   ok: true;
   orderId: string;
-  status: 'confirmed';
+  status: 'confirmed' | 'needs_owner_approval';
+  customerMessage?: string;
   totalPaise: number;
   newBalancePaise: number;
   memorySyncStatus: MemorySyncStatus;
@@ -434,6 +532,37 @@ export const createPromiseRequestSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 export type CreatePromiseRequest = z.infer<typeof createPromiseRequestSchema>;
+
+export const reschedulePromiseRequestSchema = z.object({
+  newPromisedDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'New promised date must be YYYY-MM-DD.'),
+  note: z.string().trim().max(500).optional(),
+});
+export type ReschedulePromiseRequest = z.infer<
+  typeof reschedulePromiseRequestSchema
+>;
+
+export const creditOverrideRequestSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .min(1, 'Please add a short note for this override.')
+    .max(500),
+  orderId: z.string().uuid().optional(),
+});
+export type CreditOverrideRequest = z.infer<typeof creditOverrideRequestSchema>;
+
+export const updateCreditLimitRequestSchema = z.object({
+  creditLimitPaise: z
+    .number()
+    .int()
+    .positive('Credit limit must be greater than zero.')
+    .nullable(),
+});
+export type UpdateCreditLimitRequest = z.infer<
+  typeof updateCreditLimitRequestSchema
+>;
 
 // ---------------------------------------------------------------------------
 // F. Customer Magic Link & Memory Inspector Contracts

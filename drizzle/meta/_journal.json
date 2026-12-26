@@ -8,6 +8,13 @@
       "when": 1797586391227,
       "tag": "0000_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798267323169,
+      "tag": "0001_quiet_zemo",
+      "breakpoints": true
     }
   ]
 }

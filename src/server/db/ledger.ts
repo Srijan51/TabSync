@@ -297,7 +297,7 @@ export async function confirmOrderInLedger(params: {
     if (!order) {
       throw new NotFoundError('Draft order not found.');
     }
-    if (order.status !== 'draft') {
+    if (order.status !== 'draft' && order.status !== 'needs_owner_approval') {
       throw new ConflictError('This order has already been processed.');
     }
 
@@ -564,9 +564,18 @@ export async function cancelOrderInLedger(params: {
       throw new NotFoundError('Order not found.');
     }
 
-    if (order.status !== 'confirmed' && order.status !== 'delivered') {
-      throw new ConflictError('Only confirmed or delivered orders can be cancelled.');
+    if (
+      order.status !== 'confirmed' &&
+      order.status !== 'delivered' &&
+      order.status !== 'needs_owner_approval'
+    ) {
+      throw new ConflictError(
+        'Only confirmed, delivered, or pending-approval orders can be cancelled.',
+      );
     }
+
+    const wasPostedToLedger =
+      order.status === 'confirmed' || order.status === 'delivered';
 
     const prevItemRows = await tx
       .select()
@@ -602,7 +611,7 @@ export async function cancelOrderInLedger(params: {
       })
       .where(eq(orders.id, order.id));
 
-    if (order.totalPaise > 0) {
+    if (wasPostedToLedger && order.totalPaise > 0) {
       await tx.insert(ledgerEntries).values({
         shopId: params.shopId,
         customerId: order.customerId,

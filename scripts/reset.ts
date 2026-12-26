@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   }
 
   await db.execute(
-    sql`TRUNCATE TABLE memory_sync_queue, ledger_entries, payment_promises, payments, order_revisions, order_items, orders, catalog_items, customers, owner_sessions, shops CASCADE`,
+    sql`TRUNCATE TABLE credit_overrides, memory_sync_queue, ledger_entries, payment_promises, payments, order_revisions, order_items, orders, catalog_items, customers, owner_sessions, shops CASCADE`,
   );
 
   console.log('Database tables truncated cleanly.');

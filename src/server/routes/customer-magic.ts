@@ -12,7 +12,16 @@ import {
   type OrderItemDto,
   type PaymentDto,
 } from '../contracts';
-import { catalogItems, customers, db, orderItems, orders, payments } from '../db';
+import {
+  catalogItems,
+  creditOverrides,
+  customers,
+  db,
+  orderItems,
+  orders,
+  paymentPromises,
+  payments,
+} from '../db';
 import {
   jsonWithRequestId,
   parseJsonBody,
@@ -137,6 +146,24 @@ export const handleForgetMagicCustomer = withApiHandler<{ token: string }>(
       customerId: customer.id,
       spaceId: customer.geniffySpaceId,
     });
+
+    await db
+      .delete(creditOverrides)
+      .where(
+        and(
+          eq(creditOverrides.customerId, customer.id),
+          eq(creditOverrides.shopId, customer.shopId),
+        ),
+      );
+
+    await db
+      .delete(paymentPromises)
+      .where(
+        and(
+          eq(paymentPromises.customerId, customer.id),
+          eq(paymentPromises.shopId, customer.shopId),
+        ),
+      );
 
     await db
       .update(customers)

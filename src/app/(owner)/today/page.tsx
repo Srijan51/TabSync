@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   IndianRupee,
@@ -14,6 +15,7 @@ import type {
   TodayCollectionDto,
   TodayDashboardResponse,
   TodayDeliveryDto,
+  TodayPendingApprovalDto,
 } from '@/server/contracts';
 import { apiRequest, ApiClientError } from '../../_components/api-client';
 import { SafeErrorCard } from '../../_components/global/SafeErrorCard';
@@ -24,8 +26,17 @@ import {
 } from '../../_components/ledger/MoneyDisplay';
 import { RecordPaymentSheet } from '../../_components/ledger/RecordPaymentSheet';
 import { ReminderDraftSheet } from '../../_components/ledger/ReminderDraftSheet';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '../../_components/ui/alert-dialog';
 import { Badge } from '../../_components/ui/badge';
 import { Button } from '../../_components/ui/button';
+import { Input } from '../../_components/ui/input';
 import { Skeleton } from '../../_components/ui/skeleton';
 import SmoothTab, { type SwipeTabItem } from '../../_components/ui/SmoothTab';
 
@@ -49,6 +60,10 @@ export default function TodayDashboardPage() {
   const [deliveringIds, setDeliveringIds] = useState<Set<string>>(new Set());
   const [paymentTarget, setPaymentTarget] = useState<TodayCollectionDto | null>(null);
   const [reminderTarget, setReminderTarget] = useState<TodayCollectionDto | null>(null);
+  const [approvalTarget, setApprovalTarget] =
+    useState<TodayPendingApprovalDto | null>(null);
+  const [approvalNote, setApprovalNote] = useState('');
+  const [isApproving, setIsApproving] = useState(false);
 
   const loadToday = useCallback(async () => {
     setIsLoading(true);
@@ -267,13 +282,39 @@ export default function TodayDashboardPage() {
             {getInitials(item.customerName)}
           </div>
           <div className="min-w-0 flex-1">
-            <Link
-              href={`/customers/${item.customerId}`}
-              className="block truncate text-[15px] font-semibold text-[#1c1b19] hover:underline"
-            >
-              {item.customerName}
-            </Link>
-            <p className="mt-0.5 text-sm text-[#76726b] tabular-nums">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/customers/${item.customerId}`}
+                className="truncate text-[15px] font-semibold text-[#1c1b19] hover:underline"
+              >
+                {item.customerName}
+              </Link>
+              {item.showRiskLabel &&
+              (item.riskLevel === 'high' || item.riskLevel === 'watch') ? (
+                <Badge
+                  variant={item.riskLevel === 'high' ? 'due' : 'warning'}
+                  title={item.riskReasons.join(' • ')}
+                >
+                  {item.riskLevel === 'high' ? 'High risk' : 'Watch'}
+                </Badge>
+              ) : null}
+            </div>
+            {item.latestOrder ? (
+              <p className="mt-0.5 text-sm font-medium text-[#4f4c47]">
+                Latest order:{' '}
+                {item.latestOrder.items
+                  .map((orderItem) =>
+                    `${orderItem.quantity} ${orderItem.unit} ${orderItem.itemName}`,
+                  )
+                  .join(', ')}
+                {' · '}
+                {formatPaiseToRupees(item.latestOrder.totalPaise)}
+                {item.latestOrder.status === 'needs_owner_approval'
+                  ? ' · Needs approval'
+                  : ''}
+              </p>
+            ) : null}
+            <p className="mt-1 text-sm text-[#76726b] tabular-nums">
               {item.customerPhone}
             </p>
             <p className="mt-1 text-xs text-[#76726b]">
@@ -282,6 +323,9 @@ export default function TodayDashboardPage() {
                   ? `Overdue promise: ${item.promisedDate}`
                   : `Promised for ${item.promisedDate}`
                 : 'Pending ledger due'}
+              {item.showRiskLabel && item.riskReasons[0]
+                ? ` · ${item.riskReasons[0]}`
+                : ''}
             </p>
           </div>
         </div>
@@ -515,6 +559,65 @@ export default function TodayDashboardPage() {
         </div>
       </section>
 
+      {data.pendingApprovals && data.pendingApprovals.length > 0 ? (
+        <section className="mx-auto mb-6 max-w-[1200px] px-4 sm:px-6 lg:px-8">
+          <div className="overflow-hidden rounded-[12px] border border-[#b87314]/30 bg-[#fef8ec]">
+            <div className="flex items-center justify-between border-b border-[#b87314]/20 px-6 py-4">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-5 w-5 text-[#b87314]" aria-hidden="true" />
+                <h2 className="text-base font-bold text-[#1c1b19]">
+                  Orders Needing Your Approval ({data.pendingApprovals.length})
+                </h2>
+              </div>
+            </div>
+            <div className="divide-y divide-[#b87314]/15 bg-white">
+              {data.pendingApprovals.map((app) => (
+                <div
+                  key={app.orderId}
+                  className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/customers/${app.customerId}`}
+                        className="text-[15px] font-semibold text-[#1c1b19] hover:underline"
+                      >
+                        {app.customerName}
+                      </Link>
+                      <Badge
+                        variant={
+                          app.paymentPattern.level === 'high' ? 'due' : 'warning'
+                        }
+                      >
+                        {app.paymentPattern.level === 'high' ? 'High' : 'Watch'}
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-[#4f4c47]">
+                      {app.paymentPattern.warningSummary ??
+                        `Owes ${formatPaiseToRupees(app.balancePaise)}`}
+                    </p>
+                    <p className="text-xs text-[#76726b]">
+                      New order: {formatPaiseToRupees(app.totalPaise)} (
+                      {app.items.map((i) => `${i.quantity} ${i.unit} ${i.itemName}`).join(', ')})
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setApprovalNote('');
+                      setApprovalTarget(app);
+                    }}
+                  >
+                    Review &amp; Approve
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {paymentTarget ? (
         <RecordPaymentSheet
           open={Boolean(paymentTarget)}
@@ -545,6 +648,164 @@ export default function TodayDashboardPage() {
           customerName={reminderTarget.customerName}
           defaultLanguage={reminderTarget.preferredLanguage}
         />
+      ) : null}
+
+      {approvalTarget ? (
+        <AlertDialog
+          open={Boolean(approvalTarget)}
+          onOpenChange={(open) => {
+            if (!open && !isApproving) {
+              setApprovalTarget(null);
+            }
+          }}
+        >
+          <AlertDialogContent className="max-w-lg space-y-4">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Confirm order?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {approvalTarget.paymentPattern.warningSummary ??
+                  `${approvalTarget.customerName} owes ${formatPaiseToRupees(approvalTarget.balancePaise)}.`}{' '}
+                Approve this order anyway?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+
+            <div className="space-y-2 rounded-[12px] border border-[#e6e2da] bg-[#faf9f6] p-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[#76726b]">New order total</span>
+                <span className="font-semibold tabular-nums">
+                  {formatPaiseToRupees(approvalTarget.totalPaise)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#76726b]">Current due</span>
+                <span className="font-semibold tabular-nums">
+                  {formatPaiseToRupees(approvalTarget.balancePaise)}
+                </span>
+              </div>
+              {approvalTarget.paymentPattern.reasons.length > 0 ? (
+                <ul className="list-disc pl-4 pt-1 text-xs text-[#45556c]">
+                  {approvalTarget.paymentPattern.reasons.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+
+            <Input
+              value={approvalNote}
+              onChange={(e) => setApprovalNote(e.target.value)}
+              aria-label="Required approval note"
+              placeholder="Required approval note (e.g. paid cash yesterday, not yet entered)"
+              disabled={isApproving}
+            />
+
+            <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isApproving}
+                onClick={async () => {
+                  setIsApproving(true);
+                  try {
+                    await apiRequest(
+                      `/api/owner/orders/${approvalTarget.orderId}/cancel`,
+                      {
+                        method: 'POST',
+                        body: JSON.stringify({
+                          reason:
+                            approvalNote.trim() ||
+                            'Declined due to overdue payment promises',
+                          confirmed: true,
+                        }),
+                      },
+                    );
+                    showToast({
+                      title: 'Order declined',
+                      variant: 'default',
+                    });
+                    setApprovalTarget(null);
+                    void loadToday();
+                  } catch (err) {
+                    showToast({
+                      title: 'Could not decline order',
+                      description:
+                        err instanceof ApiClientError
+                          ? err.message
+                          : 'Please try again.',
+                      variant: 'error',
+                    });
+                  } finally {
+                    setIsApproving(false);
+                  }
+                }}
+              >
+                Decline
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isApproving}
+                onClick={() => {
+                  const target = approvalTarget;
+                  setApprovalTarget(null);
+                  setReminderTarget({
+                    customerId: target.customerId,
+                    customerName: target.customerName,
+                    customerPhone: target.customerPhone,
+                    latestOrder: null,
+                    balancePaise: target.balancePaise,
+                    preferredLanguage: target.preferredLanguage,
+                    promiseId: null,
+                    promisedAmountPaise: null,
+                    promisedDate: null,
+                    riskLevel: target.paymentPattern.level,
+                    showRiskLabel: target.paymentPattern.showLabel,
+                    riskReasons: target.paymentPattern.reasons,
+                  });
+                }}
+              >
+                Ask for part-payment
+              </Button>
+              <Button
+                type="button"
+                disabled={isApproving || !approvalNote.trim()}
+                onClick={async () => {
+                  setIsApproving(true);
+                  try {
+                    await apiRequest(
+                      `/api/orders/${approvalTarget.orderId}/confirm`,
+                      {
+                        method: 'POST',
+                        body: JSON.stringify({
+                          overrideNote: approvalNote.trim(),
+                        }),
+                      },
+                    );
+                    showToast({
+                      title: `Approved order for ${approvalTarget.customerName}`,
+                      variant: 'success',
+                    });
+                    setApprovalTarget(null);
+                    void loadToday();
+                  } catch (err) {
+                    showToast({
+                      title: 'Could not approve order',
+                      description:
+                        err instanceof ApiClientError
+                          ? err.message
+                          : 'Please try again.',
+                      variant: 'error',
+                    });
+                  } finally {
+                    setIsApproving(false);
+                  }
+                }}
+              >
+                {isApproving ? 'Approving…' : 'Approve'}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       ) : null}
     </div>
   );

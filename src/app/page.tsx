@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { LandingPageClient } from './_components/landing/LandingPageClient';
 
 export default function HomePage() {
-  redirect('/today');
+  return <LandingPageClient />;
 }
