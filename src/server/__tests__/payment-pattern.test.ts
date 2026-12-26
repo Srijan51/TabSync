@@ -271,6 +271,35 @@ describe('evaluatePaymentPattern', () => {
     expect(advance.stats.oldestUnpaidDays).toBe(0);
   });
 
+  it('clears missed-promise warnings after the customer fully settles their balance', () => {
+    const settled = evaluatePaymentPattern({
+      customerName: 'Anil',
+      currentBalancePaise: 0,
+      creditLimitPaise: null,
+      orders: [
+        makeOrder('o1', 30000, '2026-11-01'),
+        makeOrder('o2', 30000, '2026-12-01'),
+        makeOrder('o3', 50000, '2026-12-10'),
+      ],
+      payments: [
+        makePayment('p1', 30000, '2026-11-03'),
+        makePayment('p2', 80000, '2026-12-22'),
+      ],
+      promises: [
+        makePromise('pr1', 30000, '2026-12-12', '2026-12-05', 'broken'),
+        makePromise('pr2', 50000, '2026-12-19', '2026-12-13', 'broken'),
+      ],
+      now: NOW,
+    });
+
+    expect(settled.stats.brokenPromises90d).toBe(0);
+    expect(settled.judgedPromises.map((promise) => promise.computedStatus)).toEqual([
+      'kept',
+      'kept',
+    ]);
+    expect(settled.reasons.join(' ')).not.toContain('missed promise');
+  });
+
   it('does not auto-break a promise created with a past date and counts 2x rescheduled as broken', () => {
     const res = evaluatePaymentPattern({
       customerName: 'Edge',

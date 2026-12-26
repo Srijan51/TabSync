@@ -463,7 +463,7 @@ async function main(): Promise<void> {
     phone: '9000000006',
     openingBalancePaise: 80000, // ₹800.00 due
     preferredLanguage: 'en',
-    quickNote: 'Regular tea and sugar buyer. Missed two recent payment dates.',
+    quickNote: 'Regular tea and sugar buyer.',
   });
 
   const [anilOrder] = await db
@@ -517,7 +517,7 @@ async function main(): Promise<void> {
   });
 
   const anilCreatedEarly = new Date(Date.now() - 21 * 86_400_000);
-  await db.insert(paymentPromises).values([
+  const anilPromises = await db.insert(paymentPromises).values([
     {
       shopId: shop.id,
       customerId: anil.id,
@@ -538,19 +538,22 @@ async function main(): Promise<void> {
       createdAt: new Date(Date.now() - 10 * 86_400_000),
       updatedAt: new Date(Date.now() - 10 * 86_400_000),
     },
-  ]);
+  ]).returning();
 
-  await syncOrEnqueueAdd({
-    shopId: shop.id,
-    customerId: anil.id,
-    spaceId: anil.geniffySpaceId,
-    input: {
-      title: 'Anil payment history note',
-      externalId: `seed-anil-${anil.id}`,
-      text: `Anil owes ₹800.00. Missed two recent payment promises (₹300 on ${getIstDateOffset(-14)} and ₹500 on ${getIstDateOffset(-7)}).`,
-    },
-    markLearning: false,
-  });
+  for (const promise of anilPromises) {
+    await syncOrEnqueueAdd({
+      shopId: shop.id,
+      customerId: anil.id,
+      spaceId: anil.geniffySpaceId,
+      input: {
+        title: `Payment promise from ${anil.name}`,
+        externalId: `promise-${promise.id}`,
+        labels: { kind: 'promise' },
+        text: `${anil.name} promised to pay ₹${(promise.promisedAmountPaise / 100).toFixed(2)} on ${promise.promisedDate}.${promise.note ? ` Note: ${promise.note}` : ''}`,
+      },
+      markLearning: false,
+    });
+  }
 
   // 7. Priya Chatterjee — Normal reliable regular (3 settled orders, prompt payer)
   const priya = await createSeedCustomer({
