@@ -3,7 +3,13 @@ import type { BriefingResult } from '@/memory/operations';
 import type { CatalogItemDto } from '../contracts';
 import { loadServerEnv } from '../env';
 import { LlmUnavailableError, ValidationError } from '../errors';
-import { parseMultilingualOrder } from '../llm/order-parser';
+import {
+  addRecentOrderToBriefing,
+  isRepeatOrderIntent,
+  mergeRepeatOrderItems,
+  parseMultilingualOrder,
+  shouldMergeRepeatOrderBasket,
+} from '../llm/order-parser';
 import { createLlmProvider, type LLMProvider } from '../llm/provider';
 
 const CATALOG: CatalogItemDto[] = [
@@ -34,6 +40,99 @@ const EMPTY_BRIEFING: BriefingResult = {
 };
 
 describe('Multilingual Order Parser & Edge-Case Guards', () => {
+  it('keeps the previous basket when the model extracts only repeat-order additions', () => {
+    const previousItems = [
+      {
+        id: 'previous-rice',
+        catalogItemId: '11111111-1111-4111-8111-111111111111',
+        itemName: 'Aashirvaad Atta',
+        quantity: 2,
+        unit: 'kg',
+        unitPricePaise: 6200,
+        lineTotalPaise: 12400,
+        isUnpriced: false,
+      },
+    ];
+    const addedItem = {
+      id: 'added-oil',
+      catalogItemId: '22222222-2222-4222-8222-222222222222',
+      itemName: 'Fortune Mustard Oil',
+      quantity: 1,
+      unit: 'L',
+      unitPricePaise: 17500,
+      lineTotalPaise: 17500,
+      isUnpriced: false,
+    };
+
+    expect(
+      shouldMergeRepeatOrderBasket('same as last week, plus 1 L mustard oil'),
+    ).toBe(true);
+    expect(shouldMergeRepeatOrderBasket('same as last week')).toBe(true);
+    expect(
+      shouldMergeRepeatOrderBasket('same as last week but without atta'),
+    ).toBe(false);
+    expect(
+      mergeRepeatOrderItems(previousItems, [addedItem]).map((item) => ({
+        itemName: item.itemName,
+        quantity: item.quantity,
+      })),
+    ).toEqual([
+      { itemName: 'Aashirvaad Atta', quantity: 2 },
+      { itemName: 'Fortune Mustard Oil', quantity: 1 },
+    ]);
+  });
+
+  it('uses the latest ledger order when the customer asks for the same order as last week', async () => {
+    const briefing = addRecentOrderToBriefing(
+      {
+        ok: false,
+        rawText: '',
+        wrappedPromptBlock: '',
+        hasMemory: false,
+        offline: true,
+      },
+      {
+        date: '19 Dec 2026',
+        items: [{ quantity: '2.000', unit: 'kg', itemName: 'Aashirvaad Atta' }],
+      },
+    );
+    let capturedUserPrompt = '';
+    const provider: LLMProvider = {
+      providerName: 'groq',
+      async generateText() {
+        return '';
+      },
+      async generateStructuredJson(opts) {
+        capturedUserPrompt = opts.userPrompt;
+        return opts.schema.parse({
+          detectedLanguage: 'en',
+          draftedFromMemory: true,
+          warnings: [],
+          items: [{ itemQuery: 'atta', quantity: 2, unit: 'kg' }],
+        });
+      },
+    };
+
+    const result = await parseMultilingualOrder({
+      rawInputText: 'same as last week',
+      catalog: CATALOG,
+      memoryBriefing: briefing,
+      llmProvider: provider,
+    });
+
+    expect(isRepeatOrderIntent('same as last week')).toBe(true);
+    expect(capturedUserPrompt).toContain(
+      'Most recent confirmed order from the shop ledger (19 Dec 2026)',
+    );
+    expect(result.items[0]).toMatchObject({
+      itemName: 'Aashirvaad Atta',
+      quantity: 2,
+      unitPricePaise: 6200,
+    });
+    expect(result.draftedFromMemory).toBe(true);
+    expect(result.memoryOfflineFallback).toBe(true);
+  });
+
   it('wraps Geniffy memory inside <memory> tags and prices Bengali/metric items deterministically', async () => {
     let capturedUserPrompt = '';
     const mockProvider: LLMProvider = {

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -87,6 +87,26 @@ const args = process.argv.slice(2);
 if (args.length === 0) {
   console.error('[TabSync Docker] No command specified to run.');
   process.exit(1);
+}
+
+if (args[0] === 'npx' && args.slice(1).join(' ').startsWith('next ')) {
+  console.log('[TabSync Docker] Applying database migrations...');
+  const migrate = spawnSync('npx', ['drizzle-kit', 'migrate'], {
+    stdio: 'inherit',
+    env: process.env,
+  });
+  if (migrate.error) {
+    console.error(
+      `[TabSync Docker] Migration failed to start: ${migrate.error.message}`,
+    );
+    process.exit(1);
+  }
+  if (migrate.status !== 0) {
+    console.error(
+      `[TabSync Docker] Database migration failed with exit code ${migrate.status ?? 'unknown'}.`,
+    );
+    process.exit(migrate.status ?? 1);
+  }
 }
 
 const child = spawn(args[0], args.slice(1), {

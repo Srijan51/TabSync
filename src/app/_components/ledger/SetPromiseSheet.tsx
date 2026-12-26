@@ -18,9 +18,23 @@ import {
   rupeesInputToPaise,
 } from './MoneyDisplay';
 
+function getTodayIstIsoDate(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
 function getTomorrowIsoDate(): string {
   const tomorrow = new Date(Date.now() + 86_400_000);
-  return tomorrow.toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(tomorrow);
 }
 
 export interface SetPromiseSheetProps {
@@ -48,6 +62,9 @@ export function SetPromiseSheet({
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const isPastDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(promisedDate) &&
+    promisedDate < getTodayIstIsoDate();
 
   const handleOpenChange = (next: boolean) => {
     if (next) {
@@ -158,6 +175,11 @@ export function SetPromiseSheet({
               disabled={isSubmitting}
               required
             />
+            {isPastDate ? (
+              <p role="status" className="text-xs font-medium text-[#b87314]">
+                This date is in the past (it will not be counted as broken automatically).
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">

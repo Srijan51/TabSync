@@ -1,6 +1,7 @@
 import 'server-only';
 import { and, asc, desc, eq, ilike, inArray, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { briefingForCustomer } from '@/memory/operations';
 import { syncOrEnqueueAdd } from '@/memory/sync-queue';
 import {
   buildMagicLinkUrl,
@@ -13,7 +14,9 @@ import {
 import { requireOwnerSession } from '../auth/owner-session';
 import {
   createCustomerRequestSchema,
+  creditOverrideRequestSchema,
   reminderRequestSchema,
+  updateCreditLimitRequestSchema,
   type CustomerDetailResponse,
   type CustomerSummaryDto,
   type LedgerEntryDto,
@@ -24,6 +27,7 @@ import {
   type ReminderResponse,
 } from '../contracts';
 import {
+  creditOverrides,
   customers,
   db,
   ledgerEntries,
@@ -44,6 +48,7 @@ import {
   ZeroDueBlockedError,
 } from '../errors';
 import { draftPaymentReminder } from '../llm/reminder-drafter';
+import { getPaymentPattern } from '../payment-pattern/service';
 
 const uuidSchema = z.string().uuid('Invalid customer ID format.');
 
@@ -69,6 +74,7 @@ function toCustomerSummaryDto(
     phone: row.phone,
     openingBalancePaise: row.openingBalancePaise,
     balancePaise: row.cachedBalancePaise,
+    creditLimitPaise: row.creditLimitPaise ?? null,
     preferredLanguage: row.preferredLanguage,
     quickNote: row.quickNote,
     memoryLearningUntil: row.memoryLearningUntil
@@ -346,7 +352,7 @@ export const handleGetOwnerCustomerDetail = withApiHandler<{
     (o) => o.status === 'confirmed',
   ).length;
   const pendingPromiseDates = promiseRows
-    .filter((p) => p.status === 'pending')
+    .filter((p) => p.status === 'open' || p.status === 'pending')
     .map((p) => p.promisedDate)
     .sort();
 
@@ -381,8 +387,10 @@ export const handleGetOwnerCustomerDetail = withApiHandler<{
   const promiseDtos: PaymentPromiseDto[] = promiseRows.map((p) => ({
     id: p.id,
     promisedAmountPaise: p.promisedAmountPaise,
+    paidAmountPaise: p.paidAmountPaise,
     promisedDate: p.promisedDate,
     status: p.status,
+    rescheduleCount: p.rescheduleCount,
     note: p.note,
     createdAt: p.createdAt.toISOString(),
   }));
@@ -406,6 +414,11 @@ export const handleGetOwnerCustomerDetail = withApiHandler<{
     ),
   });
 
+  const { pattern: paymentPattern, overrides } = await getPaymentPattern(
+    customerId,
+    session.shopId,
+  );
+
   const payload: CustomerDetailResponse = {
     ok: true,
     customer: customerDto,
@@ -413,6 +426,8 @@ export const handleGetOwnerCustomerDetail = withApiHandler<{
     payments: paymentDtos,
     promises: promiseDtos,
     ledger: ledgerDtos,
+    paymentPattern,
+    overrides,
     memoryLearningUntil: customerDto.memoryLearningUntil,
     requestId,
   };
@@ -466,11 +481,19 @@ export const handleDraftCustomerReminder = withApiHandler<{
       and(
         eq(paymentPromises.shopId, session.shopId),
         eq(paymentPromises.customerId, customerId),
-        eq(paymentPromises.status, 'pending'),
+        inArray(paymentPromises.status, ['open', 'pending', 'partly_kept']),
       ),
     )
     .orderBy(asc(paymentPromises.promisedDate))
     .limit(1);
+
+  const [{ pattern }, briefingRes] = await Promise.all([
+    getPaymentPattern(customerId, session.shopId),
+    briefingForCustomer(
+      customer.geniffySpaceId,
+      `Payment reminder for ${customer.name} due ₹${(customer.cachedBalancePaise / 100).toFixed(0)}`,
+    ),
+  ]);
 
   const reminder = await draftPaymentReminder({
     customerName: customer.name,
@@ -478,6 +501,12 @@ export const handleDraftCustomerReminder = withApiHandler<{
     amountPaise: customer.cachedBalancePaise,
     language: bodyLanguage ?? customer.preferredLanguage,
     promisedDate: pendingPromises[0]?.promisedDate ?? null,
+    tone: pattern.reminderTone,
+    missedPromises: pattern.missedPromiseDetails,
+    memoryBriefing:
+      !briefingRes.offline && briefingRes.hasMemory
+        ? briefingRes.rawText
+        : null,
   });
 
   const payload: ReminderResponse = {
@@ -489,4 +518,82 @@ export const handleDraftCustomerReminder = withApiHandler<{
   };
 
   return jsonWithRequestId(payload, requestId, 200);
+});
+
+export const handleCreateCreditOverride = withApiHandler<{
+  customerId: string;
+}>(async (req, ctx, requestId) => {
+  const session = await requireOwnerSession(req);
+  const { customerId: rawId } = await ctx.params;
+  const customerId = parseCustomerId(rawId);
+  const input = await parseJsonBody(req, creditOverrideRequestSchema);
+
+  const { pattern } = await getPaymentPattern(customerId, session.shopId);
+
+  const inserted = await db
+    .insert(creditOverrides)
+    .values({
+      shopId: session.shopId,
+      customerId,
+      orderId: input.orderId ?? null,
+      action: input.orderId ? 'approved_order' : 'dismissed_warning',
+      riskLevelAtTime: pattern.level,
+      note: input.note.trim(),
+    })
+    .returning();
+
+  const row = inserted[0]!;
+  return jsonWithRequestId(
+    {
+      ok: true,
+      override: {
+        id: row.id,
+        orderId: row.orderId,
+        action: row.action,
+        riskLevelAtTime: row.riskLevelAtTime,
+        note: row.note,
+        createdAt: row.createdAt.toISOString(),
+      },
+      requestId,
+    },
+    requestId,
+    201,
+  );
+});
+
+export const handleUpdateCreditLimit = withApiHandler<{
+  customerId: string;
+}>(async (req, ctx, requestId) => {
+  const session = await requireOwnerSession(req);
+  const { customerId: rawId } = await ctx.params;
+  const customerId = parseCustomerId(rawId);
+  const input = await parseJsonBody(req, updateCreditLimitRequestSchema);
+
+  const updated = await db
+    .update(customers)
+    .set({
+      creditLimitPaise: input.creditLimitPaise,
+      updatedAt: new Date(),
+    })
+    .where(
+      and(eq(customers.id, customerId), eq(customers.shopId, session.shopId)),
+    )
+    .returning({ id: customers.id, creditLimitPaise: customers.creditLimitPaise });
+
+  if (!updated[0]) {
+    throw new NotFoundError('Customer not found.');
+  }
+
+  const { pattern } = await getPaymentPattern(customerId, session.shopId);
+
+  return jsonWithRequestId(
+    {
+      ok: true,
+      creditLimitPaise: updated[0].creditLimitPaise,
+      paymentPattern: pattern,
+      requestId,
+    },
+    requestId,
+    200,
+  );
 });

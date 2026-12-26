@@ -6,6 +6,7 @@ import { requireOwnerSession } from '../auth/owner-session';
 import {
   createPromiseRequestSchema,
   recordPaymentRequestSchema,
+  reschedulePromiseRequestSchema,
   undoPaymentRequestSchema,
   type PaymentDto,
   type PaymentPromiseDto,
@@ -16,12 +17,14 @@ import {
   undoPaymentInLedger,
 } from '../db/ledger';
 import {
+  ConflictError,
   jsonWithRequestId,
   NotFoundError,
   parseJsonBody,
   ValidationError,
   withApiHandler,
 } from '../errors';
+import { reconcileCustomerPromisesAndPattern } from '../payment-pattern/service';
 
 const uuidSchema = z.string().uuid('Invalid identifier format.');
 
@@ -127,11 +130,17 @@ export const handleRecordCustomerPayment = withApiHandler<{
       : null;
   }
 
+  const { pattern } = await reconcileCustomerPromisesAndPattern(
+    session.shopId,
+    customerId,
+  );
+
   return jsonWithRequestId(
     {
       ok: true,
       payment: paymentDto,
       newBalancePaise: ledgerResult.newBalancePaise,
+      paymentPattern: pattern,
       memorySyncStatus,
       memoryLearningUntil,
       requestId,
@@ -200,11 +209,17 @@ export const handleUndoPayment = withApiHandler<{ paymentId: string }>(
         : null;
     }
 
+    const { pattern } = await reconcileCustomerPromisesAndPattern(
+      session.shopId,
+      ledgerResult.payment.customerId,
+    );
+
     return jsonWithRequestId(
       {
         ok: true,
         payment: paymentDto,
         newBalancePaise: ledgerResult.newBalancePaise,
+        paymentPattern: pattern,
         memorySyncStatus,
         memoryLearningUntil,
         requestId,
@@ -243,7 +258,7 @@ export const handleCreateCustomerPromise = withApiHandler<{
       customerId,
       promisedAmountPaise: input.promisedAmountPaise,
       promisedDate: input.promisedDate,
-      status: 'pending',
+      status: 'open',
       note: input.note?.trim() || null,
     })
     .returning();
@@ -269,8 +284,10 @@ export const handleCreateCustomerPromise = withApiHandler<{
   const promiseDto: PaymentPromiseDto = {
     id: promise.id,
     promisedAmountPaise: promise.promisedAmountPaise,
+    paidAmountPaise: promise.paidAmountPaise,
     promisedDate: promise.promisedDate,
     status: promise.status,
+    rescheduleCount: promise.rescheduleCount,
     note: promise.note,
     createdAt: promise.createdAt.toISOString(),
   };
@@ -289,3 +306,133 @@ export const handleCreateCustomerPromise = withApiHandler<{
     201,
   );
 });
+
+export const handleReschedulePromise = withApiHandler<{ promiseId: string }>(
+  async (req, ctx, requestId) => {
+    const session = await requireOwnerSession(req);
+    const { promiseId: rawPromiseId } = await ctx.params;
+    const promiseId = parseUuidParam(rawPromiseId, 'promise ID');
+    const input = await parseJsonBody(req, reschedulePromiseRequestSchema);
+
+    const existingRows = await db
+      .select()
+      .from(paymentPromises)
+      .where(
+        and(
+          eq(paymentPromises.id, promiseId),
+          eq(paymentPromises.shopId, session.shopId),
+        ),
+      )
+      .limit(1);
+
+    const existing = existingRows[0];
+    if (!existing) {
+      throw new NotFoundError('Payment promise not found.');
+    }
+    if (
+      existing.status === 'kept' ||
+      existing.status === 'fulfilled' ||
+      existing.status === 'cancelled' ||
+      existing.status === 'rescheduled'
+    ) {
+      throw new ConflictError('Only open or broken promises can be rescheduled.');
+    }
+
+    const nextRescheduleCount = existing.rescheduleCount + 1;
+    const remainingPaise = Math.max(
+      1,
+      existing.promisedAmountPaise - existing.paidAmountPaise,
+    );
+
+    const createdNew = await db.transaction(async (tx) => {
+      await tx
+        .update(paymentPromises)
+        .set({
+          status: 'rescheduled',
+          rescheduleCount: nextRescheduleCount,
+          judgedAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(paymentPromises.id, existing.id));
+
+      const inserted = await tx
+        .insert(paymentPromises)
+        .values({
+          shopId: session.shopId,
+          customerId: existing.customerId,
+          promisedAmountPaise: remainingPaise,
+          promisedDate: input.newPromisedDate,
+          status: 'open',
+          rescheduleCount: nextRescheduleCount,
+          rescheduledFromId: existing.id,
+          note: input.note?.trim() || existing.note,
+        })
+        .returning();
+
+      return inserted[0]!;
+    });
+
+    const custRows = await db
+      .select({
+        name: customers.name,
+        geniffySpaceId: customers.geniffySpaceId,
+      })
+      .from(customers)
+      .where(eq(customers.id, existing.customerId))
+      .limit(1);
+
+    const customer = custRows[0];
+    if (customer) {
+      await syncOrEnqueueCorrect({
+        shopId: session.shopId,
+        customerId: existing.customerId,
+        spaceId: customer.geniffySpaceId,
+        input: {
+          title: `Promise rescheduled for ${customer.name}`,
+          externalId: `promise-${existing.id}`,
+          matchQuery: 'promised to pay',
+          text: `Promise status update: ${customer.name}'s promise for ${existing.promisedDate} was RESCHEDULED to ${input.newPromisedDate}.`,
+        },
+        markLearning: false,
+      });
+
+      await syncOrEnqueueAdd({
+        shopId: session.shopId,
+        customerId: existing.customerId,
+        spaceId: customer.geniffySpaceId,
+        input: {
+          title: `Rescheduled promise from ${customer.name}`,
+          externalId: `promise-${createdNew.id}`,
+          labels: { kind: 'promise' },
+          text: `${customer.name} rescheduled payment promise of ₹${(createdNew.promisedAmountPaise / 100).toFixed(2)} to ${createdNew.promisedDate}.`,
+        },
+        markLearning: true,
+      });
+    }
+
+    const { pattern } = await reconcileCustomerPromisesAndPattern(
+      session.shopId,
+      existing.customerId,
+    );
+
+    return jsonWithRequestId(
+      {
+        ok: true,
+        promise: {
+          id: createdNew.id,
+          promisedAmountPaise: createdNew.promisedAmountPaise,
+          paidAmountPaise: createdNew.paidAmountPaise,
+          promisedDate: createdNew.promisedDate,
+          status: createdNew.status,
+          rescheduleCount: createdNew.rescheduleCount,
+          note: createdNew.note,
+          createdAt: createdNew.createdAt.toISOString(),
+        },
+        paymentPattern: pattern,
+        requestId,
+      },
+      requestId,
+      200,
+    );
+  },
+);

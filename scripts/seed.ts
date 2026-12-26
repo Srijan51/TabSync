@@ -15,6 +15,7 @@ import {
 } from '@/server/db/ledger';
 import {
   catalogItems,
+  customers,
   orderItems,
   orders,
   paymentPromises,
@@ -455,6 +456,253 @@ async function main(): Promise<void> {
     openingBalancePaise: 0,
     preferredLanguage: 'en',
   });
+
+  // 6. Anil — Demo script customer: ₹800 due, 2 missed promises in last 90 days (High risk)
+  const anil = await createSeedCustomer({
+    name: 'Anil',
+    phone: '9000000006',
+    openingBalancePaise: 80000, // ₹800.00 due
+    preferredLanguage: 'en',
+    quickNote: 'Regular tea and sugar buyer.',
+  });
+
+  const [anilOrder] = await db
+    .insert(orders)
+    .values({
+      shopId: shop.id,
+      customerId: anil.id,
+      source: 'owner_manual',
+      status: 'draft',
+      rawInputText: '1 packet Tata Tea Gold, 1 kg Loose Sugar',
+      draftedFromMemory: false,
+      totalPaise: tea.unitPricePaise + sugar.unitPricePaise,
+    })
+    .returning();
+
+  await db.insert(orderItems).values([
+    {
+      orderId: anilOrder!.id,
+      catalogItemId: tea.id,
+      itemName: tea.canonicalName,
+      quantity: '1.000',
+      unit: tea.defaultUnit,
+      unitPricePaise: tea.unitPricePaise,
+      lineTotalPaise: tea.unitPricePaise,
+      isUnpriced: false,
+    },
+    {
+      orderId: anilOrder!.id,
+      catalogItemId: sugar.id,
+      itemName: sugar.canonicalName,
+      quantity: '1.000',
+      unit: sugar.defaultUnit,
+      unitPricePaise: sugar.unitPricePaise,
+      lineTotalPaise: sugar.unitPricePaise,
+      isUnpriced: false,
+    },
+  ]);
+
+  await confirmOrderInLedger({
+    shopId: shop.id,
+    customerId: anil.id,
+    orderId: anilOrder!.id,
+  });
+
+  await recordPaymentInLedger({
+    shopId: shop.id,
+    customerId: anil.id,
+    amountPaise: tea.unitPricePaise + sugar.unitPricePaise,
+    method: 'cash',
+    note: 'Settled earlier tea & sugar order',
+  });
+
+  const anilCreatedEarly = new Date(Date.now() - 21 * 86_400_000);
+  const anilPromises = await db.insert(paymentPromises).values([
+    {
+      shopId: shop.id,
+      customerId: anil.id,
+      promisedAmountPaise: 30000, // ₹300
+      promisedDate: getIstDateOffset(-14),
+      status: 'broken',
+      note: 'Promised ₹300 two weeks ago',
+      createdAt: anilCreatedEarly,
+      updatedAt: anilCreatedEarly,
+    },
+    {
+      shopId: shop.id,
+      customerId: anil.id,
+      promisedAmountPaise: 50000, // ₹500
+      promisedDate: getIstDateOffset(-7),
+      status: 'broken',
+      note: 'Promised ₹500 last week',
+      createdAt: new Date(Date.now() - 10 * 86_400_000),
+      updatedAt: new Date(Date.now() - 10 * 86_400_000),
+    },
+  ]).returning();
+
+  for (const promise of anilPromises) {
+    await syncOrEnqueueAdd({
+      shopId: shop.id,
+      customerId: anil.id,
+      spaceId: anil.geniffySpaceId,
+      input: {
+        title: `Payment promise from ${anil.name}`,
+        externalId: `promise-${promise.id}`,
+        labels: { kind: 'promise' },
+        text: `${anil.name} promised to pay ₹${(promise.promisedAmountPaise / 100).toFixed(2)} on ${promise.promisedDate}.${promise.note ? ` Note: ${promise.note}` : ''}`,
+      },
+      markLearning: false,
+    });
+  }
+
+  // 7. Priya Chatterjee — Normal reliable regular (3 settled orders, prompt payer)
+  const priya = await createSeedCustomer({
+    name: 'Priya Chatterjee',
+    phone: '9000000007',
+    openingBalancePaise: 0,
+    preferredLanguage: 'bn',
+    quickNote: 'Buys groceries every week and settles promptly via UPI.',
+  });
+
+  for (let i = 0; i < 3; i += 1) {
+    const [pOrder] = await db
+      .insert(orders)
+      .values({
+        shopId: shop.id,
+        customerId: priya.id,
+        source: 'owner_manual',
+        status: 'draft',
+        rawInputText: '1 kg Aashirvaad Atta, 1 kg Masoor Dal',
+        draftedFromMemory: false,
+        totalPaise: atta.unitPricePaise + dal.unitPricePaise,
+      })
+      .returning();
+
+    await db.insert(orderItems).values([
+      {
+        orderId: pOrder!.id,
+        catalogItemId: atta.id,
+        itemName: atta.canonicalName,
+        quantity: '1.000',
+        unit: atta.defaultUnit,
+        unitPricePaise: atta.unitPricePaise,
+        lineTotalPaise: atta.unitPricePaise,
+        isUnpriced: false,
+      },
+      {
+        orderId: pOrder!.id,
+        catalogItemId: dal.id,
+        itemName: dal.canonicalName,
+        quantity: '1.000',
+        unit: dal.defaultUnit,
+        unitPricePaise: dal.unitPricePaise,
+        lineTotalPaise: dal.unitPricePaise,
+        isUnpriced: false,
+      },
+    ]);
+
+    await confirmOrderInLedger({
+      shopId: shop.id,
+      customerId: priya.id,
+      orderId: pOrder!.id,
+    });
+
+    await recordPaymentInLedger({
+      shopId: shop.id,
+      customerId: priya.id,
+      amountPaise: atta.unitPricePaise + dal.unitPricePaise,
+      method: 'upi',
+      note: `Settled weekly order #${i + 1}`,
+    });
+  }
+
+  // 8. Tapas Mondal — Watch risk (1 missed promise in last 90 days, ₹450 due)
+  const tapas = await createSeedCustomer({
+    name: 'Tapas Mondal',
+    phone: '9000000008',
+    openingBalancePaise: 45000, // ₹450 due
+    preferredLanguage: 'banglish',
+    quickNote: 'Missed one promise recently; usually pays after reminder.',
+  });
+
+  await db.insert(paymentPromises).values([
+    {
+      shopId: shop.id,
+      customerId: tapas.id,
+      promisedAmountPaise: 20000,
+      promisedDate: getIstDateOffset(-25),
+      status: 'kept',
+      paidAmountPaise: 20000,
+      note: 'Kept earlier promise',
+      createdAt: new Date(Date.now() - 30 * 86_400_000),
+      updatedAt: new Date(Date.now() - 25 * 86_400_000),
+    },
+    {
+      shopId: shop.id,
+      customerId: tapas.id,
+      promisedAmountPaise: 45000,
+      promisedDate: getIstDateOffset(-5),
+      status: 'broken',
+      note: 'Promised ₹450 five days ago',
+      createdAt: new Date(Date.now() - 10 * 86_400_000),
+      updatedAt: new Date(Date.now() - 10 * 86_400_000),
+    },
+    {
+      shopId: shop.id,
+      customerId: tapas.id,
+      promisedAmountPaise: 45000,
+      promisedDate: getIstDateOffset(2),
+      status: 'open',
+      note: 'Follow-up promise in 2 days',
+    },
+  ]);
+
+  // 9. Kavita Sharma — High risk (due ₹1,200 exceeds ₹1,000 credit limit)
+  const kavita = await createSeedCustomer({
+    name: 'Kavita Sharma',
+    phone: '9000000009',
+    openingBalancePaise: 120000, // ₹1,200 due
+    preferredLanguage: 'en',
+    quickNote: 'Credit limit set at ₹1,000.',
+  });
+
+  await db
+    .update(customers)
+    .set({ creditLimitPaise: 100000 }) // ₹1,000 credit limit
+    .where(eq(customers.id, kavita.id));
+
+  await db.insert(paymentPromises).values([
+    {
+      shopId: shop.id,
+      customerId: kavita.id,
+      promisedAmountPaise: 30000,
+      promisedDate: getIstDateOffset(-20),
+      status: 'kept',
+      paidAmountPaise: 30000,
+      note: 'Paid on time last month',
+      createdAt: new Date(Date.now() - 25 * 86_400_000),
+      updatedAt: new Date(Date.now() - 20 * 86_400_000),
+    },
+    {
+      shopId: shop.id,
+      customerId: kavita.id,
+      promisedAmountPaise: 30000,
+      promisedDate: getIstDateOffset(-12),
+      status: 'kept',
+      paidAmountPaise: 30000,
+      note: 'Paid on time two weeks ago',
+      createdAt: new Date(Date.now() - 16 * 86_400_000),
+      updatedAt: new Date(Date.now() - 12 * 86_400_000),
+    },
+    {
+      shopId: shop.id,
+      customerId: kavita.id,
+      promisedAmountPaise: 60000,
+      promisedDate: getIstDateOffset(1),
+      status: 'open',
+      note: 'Promised ₹600 tomorrow',
+    },
+  ]);
 
   console.log('\nSeed complete! (Test data only)');
   console.log('----------------------------------------');

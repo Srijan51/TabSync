@@ -54,6 +54,10 @@ TabSync is a mobile-first digital *khata* (credit ledger) and hybrid ordering we
 - **Spaces:** Strictly one isolated Geniffy space per customer (`shop_<shopId>__cust_<customerId>`), enforced before every read/write in [src/memory/spaces.ts](src/memory/spaces.ts). Never mixes customers in one space.
 - **Data &amp; Privacy Controls:** Test/demo data only.
 
+### Repeat-order recall
+
+For requests such as “same as last week,” TabSync first includes that customer's Geniffy briefing. It also supplies the most recent confirmed order from the shop ledger as a fallback, so repeat-order drafting still has accurate item history when Geniffy is empty or temporarily offline. Prices continue to come from the active shop catalogue, not from memory or the language model.
+
 ### Forget Me &amp; Memory Controls 
 
 TabSync implements both customer-initiated **"Forget me"** and shopkeeper **Correct / Forget** controls without ever breaking financial accounting:
@@ -103,7 +107,9 @@ To run TabSync on any laptop/device without installing Node toolchains or genera
    ```bash
    docker compose up --build
    ```
-   Open `http://localhost:3000/login`. Copied Magic Links automatically adapt to whatever URL the browser requests from (`localhost:3000`, LAN IP, or the live judge URL).
+   Open `http://localhost:3000` for the public product page, or `http://localhost:3000/login` for the owner sign-in/register modal. Authenticated owner sessions open the dashboard at `/today`. Copied Magic Links automatically adapt to whatever URL the browser requests from (`localhost:3000`, LAN IP, or the live judge URL).
+
+   Docker development and production containers apply pending Drizzle migrations automatically before starting Next.js.
 
    > For production/self-hosted container builds against Neon DB, use `Dockerfile`:
    > ```bash
@@ -145,7 +151,7 @@ npm run db:seed
 ```bash
 npm run dev
 ```
-Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed `/c/<token>` URL for the zero-login Customer ordering view.
+Open `http://localhost:3000` for the public product page. Use `/login` for owner sign-in/registration and visit `/today` after authentication. Visit any printed `/c/<token>` URL for the zero-login Customer ordering view.
 
 ---
 
@@ -211,6 +217,8 @@ Open `http://localhost:3000/login` for the Owner Dashboard, or visit any printed
 | --- | --- | --- |
 | Tuhin Routh | Full-Stack, Memory &amp; Deployment | [@Tuhin0202](https://github.com/Tuhin0202) · tuhinrouth2006@gmail.com |
 | Srijan Das | Full-Stack, UI/UX &amp; Ledger Flows | [@Srijan51](https://github.com/Srijan51) · dsrijan72@gmail.com |
+
+
 
 
 

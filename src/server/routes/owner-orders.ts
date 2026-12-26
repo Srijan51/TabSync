@@ -20,6 +20,7 @@ import {
   ValidationError,
   withApiHandler,
 } from '../errors';
+import { reconcileCustomerPromisesAndPattern } from '../payment-pattern/service';
 
 const uuidSchema = z.string().uuid('Invalid order ID format.');
 
@@ -147,6 +148,11 @@ export const handleEditOrder = withApiHandler<{ orderId: string }>(
         : null;
     }
 
+    await reconcileCustomerPromisesAndPattern(
+      session.shopId,
+      ledgerResult.customerId,
+    );
+
     return jsonWithRequestId(
       {
         ok: true,
@@ -208,6 +214,11 @@ export const handleCancelOrder = withApiHandler<{ orderId: string }>(
         ? syncRes.memoryLearningUntil.toISOString()
         : null;
     }
+
+    await reconcileCustomerPromisesAndPattern(
+      session.shopId,
+      ledgerResult.customerId,
+    );
 
     return jsonWithRequestId(
       {

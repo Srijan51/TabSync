@@ -31,12 +31,14 @@ import {
   formatPaiseToRupees,
   MoneyDisplay,
 } from '../../../_components/ledger/MoneyDisplay';
+import { PaymentPatternCard } from '../../../_components/ledger/PaymentPatternCard';
 import { RecordPaymentSheet } from '../../../_components/ledger/RecordPaymentSheet';
 import { ReminderDraftSheet } from '../../../_components/ledger/ReminderDraftSheet';
 import { SetPromiseSheet } from '../../../_components/ledger/SetPromiseSheet';
 import { ShorthandOrderComposer } from '../../../_components/orders/ShorthandOrderComposer';
 import { Badge } from '../../../_components/ui/badge';
 import { Button } from '../../../_components/ui/button';
+import { Input } from '../../../_components/ui/input';
 import { Skeleton } from '../../../_components/ui/skeleton';
 import {
   Tabs,
@@ -93,6 +95,8 @@ export default function CustomerLedgerDetailPage() {
   const [deliveringOrderId, setDeliveringOrderId] = useState<string | null>(
     null,
   );
+  const [approvalNotes, setApprovalNotes] = useState<Record<string, string>>({});
+  const [approvingOrderId, setApprovingOrderId] = useState<string | null>(null);
 
   const loadDetail = useCallback(async () => {
     if (!customerId) {
@@ -194,6 +198,41 @@ export default function CustomerLedgerDetailPage() {
       });
     } finally {
       setDeliveringOrderId(null);
+    }
+  };
+
+  const handleApprovePendingOrder = async (order: OrderDto) => {
+    const overrideNote = approvalNotes[order.id]?.trim();
+    if (!overrideNote || approvingOrderId) {
+      return;
+    }
+
+    setApprovingOrderId(order.id);
+    try {
+      await apiRequest(`/api/orders/${order.id}/confirm`, {
+        method: 'POST',
+        body: JSON.stringify({ overrideNote }),
+      });
+      setApprovalNotes((notes) => {
+        const next = { ...notes };
+        delete next[order.id];
+        return next;
+      });
+      showToast({
+        title: 'Order approved and queued for delivery',
+        description: 'Mark it delivered after the items have been handed over.',
+        variant: 'success',
+      });
+      await loadDetail();
+    } catch (err) {
+      showToast({
+        title: 'Could not approve order',
+        description:
+          err instanceof ApiClientError ? err.message : 'Please try again.',
+        variant: 'error',
+      });
+    } finally {
+      setApprovingOrderId(null);
     }
   };
 
@@ -398,20 +437,32 @@ export default function CustomerLedgerDetailPage() {
 
       {/* Progressive Two-Column Layout on Desktop */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        {/* Owner Shorthand Entry */}
-        <section className="space-y-3 lg:col-span-5">
-          <h2 className="text-lg font-bold tracking-[-0.025em] text-[#1c1b19]">
-            Log Phone / Walk-In Order
-          </h2>
-          <ShorthandOrderComposer
-            source="owner_shorthand"
+        {/* Owner Shorthand Entry + Payment Pattern Card */}
+        <section className="space-y-6 lg:col-span-5">
+          <div className="space-y-3">
+            <h2 className="text-lg font-bold tracking-[-0.025em] text-[#1c1b19]">
+              Log Phone / Walk-In Order
+            </h2>
+            <ShorthandOrderComposer
+              source="owner_shorthand"
+              customerId={customer.id}
+              exampleChips={[
+                'same as last time',
+                '2 kg atta, 1L mustard oil',
+                'আগের মতোই, আর ২ কেজি আটা',
+              ]}
+              onOrderConfirmed={() => {
+                void loadDetail();
+              }}
+            />
+          </div>
+
+          <PaymentPatternCard
             customerId={customer.id}
-            exampleChips={[
-              'same as last time',
-              '2 kg atta, 1L mustard oil',
-              'আগের মতোই, আর ২ কেজি আটা',
-            ]}
-            onOrderConfirmed={() => {
+            customerName={customer.name}
+            pattern={data.paymentPattern}
+            overrides={data.overrides}
+            onUpdated={() => {
               void loadDetail();
             }}
           />
@@ -465,12 +516,16 @@ export default function CustomerLedgerDetailPage() {
                                 variant={
                                   order.status === 'delivered'
                                     ? 'advance'
-                                    : order.status === 'cancelled'
-                                      ? 'due'
-                                      : 'default'
+                                    : order.status === 'needs_owner_approval'
+                                      ? 'warning'
+                                      : order.status === 'cancelled'
+                                        ? 'due'
+                                        : 'default'
                                 }
                               >
-                                {order.status}
+                                {order.status === 'needs_owner_approval'
+                                  ? 'Needs owner approval'
+                                  : order.status}
                               </Badge>
                               {order.draftedFromMemory ? (
                                 <Badge variant="learning">
@@ -519,6 +574,53 @@ export default function CustomerLedgerDetailPage() {
                           <p className="text-xs font-medium text-[#b33b2e]">
                             Cancelled: {order.cancellationReason}
                           </p>
+                        ) : null}
+
+                        {order.status === 'needs_owner_approval' ? (
+                          <div className="space-y-3 rounded-[12px] border border-[#b87314]/30 bg-[#fef8ec] p-4">
+                            <p className="text-sm text-[#4f4c47]">
+                              Review this held order. Approving confirms it and
+                              queues it for delivery; delivery remains your
+                              decision.
+                            </p>
+                            <Input
+                              value={approvalNotes[order.id] ?? ''}
+                              onChange={(e) =>
+                                setApprovalNotes((notes) => ({
+                                  ...notes,
+                                  [order.id]: e.target.value,
+                                }))
+                              }
+                              maxLength={500}
+                              aria-label={`Required approval note for order ${order.id}`}
+                              placeholder="Required approval note (e.g. agreed to pay ₹300 today)"
+                              disabled={approvingOrderId !== null}
+                            />
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                type="button"
+                                disabled={
+                                  approvingOrderId !== null ||
+                                  !approvalNotes[order.id]?.trim()
+                                }
+                                onClick={() =>
+                                  void handleApprovePendingOrder(order)
+                                }
+                              >
+                                {approvingOrderId === order.id
+                                  ? 'Approving…'
+                                  : 'Approve & Queue Delivery'}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="destructive"
+                                disabled={approvingOrderId !== null}
+                                onClick={() => setCancelOrderTarget(order)}
+                              >
+                                Decline Order
+                              </Button>
+                            </div>
+                          </div>
                         ) : null}
 
                         {(order.status === 'confirmed' ||

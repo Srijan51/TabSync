@@ -31,6 +31,7 @@ export const orderSourceEnum = pgEnum('order_source', [
 
 export const orderStatusEnum = pgEnum('order_status', [
   'draft',
+  'needs_owner_approval',
   'confirmed',
   'delivered',
   'cancelled',
@@ -39,9 +40,13 @@ export const orderStatusEnum = pgEnum('order_status', [
 export const paymentMethodEnum = pgEnum('payment_method', ['cash', 'upi']);
 
 export const promiseStatusEnum = pgEnum('promise_status', [
+  'open',
+  'kept',
+  'partly_kept',
+  'broken',
+  'rescheduled',
   'pending',
   'fulfilled',
-  'broken',
   'cancelled',
 ]);
 
@@ -102,6 +107,7 @@ export const customers = pgTable(
     geniffySpaceId: varchar('geniffy_space_id', { length: 120 }).notNull().unique(),
     openingBalancePaise: integer('opening_balance_paise').notNull().default(0),
     cachedBalancePaise: integer('cached_balance_paise').notNull().default(0),
+    creditLimitPaise: integer('credit_limit_paise'),
     preferredLanguage: languageCodeEnum('preferred_language').notNull().default('en'),
     quickNote: text('quick_note'),
     memoryLearningUntil: timestamp('memory_learning_until', { withTimezone: true }),
@@ -261,8 +267,12 @@ export const paymentPromises = pgTable(
       .notNull()
       .references(() => customers.id, { onDelete: 'cascade' }),
     promisedAmountPaise: integer('promised_amount_paise').notNull(),
+    paidAmountPaise: integer('paid_amount_paise').notNull().default(0),
     promisedDate: date('promised_date', { mode: 'string' }).notNull(),
-    status: promiseStatusEnum('status').notNull().default('pending'),
+    status: promiseStatusEnum('status').notNull().default('open'),
+    rescheduleCount: integer('reschedule_count').notNull().default(0),
+    rescheduledFromId: uuid('rescheduled_from_id'),
+    judgedAt: timestamp('judged_at', { withTimezone: true }),
     note: text('note'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -295,6 +305,32 @@ export const ledgerEntries = pgTable(
   },
   (table) => [
     index('ledger_entries_customer_created_idx').on(table.customerId, desc(table.createdAt)),
+  ],
+);
+
+export const creditOverrides = pgTable(
+  'credit_overrides',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    shopId: uuid('shop_id')
+      .notNull()
+      .references(() => shops.id, { onDelete: 'cascade' }),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    orderId: uuid('order_id').references(() => orders.id, {
+      onDelete: 'set null',
+    }),
+    action: varchar('action', { length: 32 }).notNull(),
+    riskLevelAtTime: varchar('risk_level_at_time', { length: 32 }).notNull(),
+    note: text('note').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('credit_overrides_customer_created_idx').on(
+      table.customerId,
+      desc(table.createdAt),
+    ),
   ],
 );
 

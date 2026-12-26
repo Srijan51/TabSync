@@ -2,9 +2,11 @@
 
 import { useState, type FormEvent } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   Loader2,
   MessageCircleQuestion,
+  MessageSquareWarning,
   Minus,
   Plus,
   Sparkles,
@@ -55,8 +57,10 @@ export interface InlineDraftReceiptCardProps {
   onDismissClarification?: () => void;
   onChangeOrder?: () => void;
   onDiscard: () => void;
+  onAskPartPayment?: () => void;
   onConfirmed: (result: {
     orderId: string;
+    status?: 'confirmed' | 'needs_owner_approval';
     totalPaise: number;
     newBalancePaise: number;
     memoryLearningUntil: string | null;
@@ -79,6 +83,7 @@ function DraftReceiptBody({
   isResolvingClarification,
   onChangeOrder,
   onDiscard,
+  onAskPartPayment,
   onConfirmed,
 }: {
   draft: DraftOrderResponse;
@@ -86,8 +91,10 @@ function DraftReceiptBody({
   isResolvingClarification: boolean;
   onChangeOrder?: () => void;
   onDiscard: () => void;
+  onAskPartPayment?: () => void;
   onConfirmed: (result: {
     orderId: string;
+    status?: 'confirmed' | 'needs_owner_approval';
     totalPaise: number;
     newBalancePaise: number;
     memoryLearningUntil: string | null;
@@ -99,7 +106,10 @@ function DraftReceiptBody({
   );
   const [idempotencyKey] = useState<string>(createIdempotencyKey);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [overrideNote, setOverrideNote] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const ownerWarning = !magicToken ? draft.ownerCreditWarning ?? null : null;
+  const isCustomerOrder = Boolean(magicToken);
 
   const updateItemQty = (id: string, delta: number) => {
     setItems((prev) =>
@@ -163,6 +173,8 @@ function DraftReceiptBody({
       const res = await apiRequest<{
         ok: true;
         orderId: string;
+        status: 'confirmed' | 'needs_owner_approval';
+        customerMessage?: string;
         totalPaise: number;
         newBalancePaise: number;
         memorySyncStatus: string;
@@ -181,20 +193,32 @@ function DraftReceiptBody({
             unit: item.unit,
             unitPricePaise: item.unitPricePaise,
           })),
+          ...(overrideNote.trim() ? { overrideNote: overrideNote.trim() } : {}),
         }),
       });
 
-      showToast({
-        title: `Order confirmed (${formatPaiseToRupees(res.totalPaise)})`,
-        description:
-          res.memorySyncStatus === 'pending'
-            ? 'Saved to ledger; memory will sync once online.'
-            : 'Added to shop checklist and khata.',
-        variant: 'success',
-      });
+      if (res.status === 'needs_owner_approval') {
+        showToast({
+          title: 'Order sent for confirmation',
+          description:
+            res.customerMessage ??
+            'Your order has been sent to the shop for confirmation.',
+          variant: 'default',
+        });
+      } else {
+        showToast({
+          title: `Order confirmed (${formatPaiseToRupees(res.totalPaise)})`,
+          description:
+            res.memorySyncStatus === 'pending'
+              ? 'Saved to ledger; memory will sync once online.'
+              : 'Added to shop checklist and khata.',
+          variant: 'success',
+        });
+      }
 
       onConfirmed({
         orderId: res.orderId,
+        status: res.status,
         totalPaise: res.totalPaise,
         newBalancePaise: res.newBalancePaise,
         memoryLearningUntil: res.memoryLearningUntil,
@@ -225,6 +249,9 @@ function DraftReceiptBody({
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Drafted from memory</span>
             </Badge>
+          ) : null}
+          {draft.usedOrderHistoryFallback ? (
+            <Badge variant="default">Recent order history included</Badge>
           ) : null}
         </div>
         {draft.draftSourceNote ? (
@@ -318,7 +345,14 @@ function DraftReceiptBody({
                   </button>
                 </div>
 
-                {item.isUnpriced ? (
+                {item.isUnpriced && isCustomerOrder ? (
+                  <p className="text-sm font-medium text-[#b33b2e]">
+                    Not available — this item is not in the shop catalogue.
+                    Remove it to continue.
+                  </p>
+                ) : null}
+
+                {item.isUnpriced && !isCustomerOrder ? (
                   <div className="flex flex-1 items-center gap-1.5">
                     <span className="text-sm font-medium text-[#1c1b19] whitespace-nowrap">
                       ₹ / {item.unit}:
@@ -355,6 +389,46 @@ function DraftReceiptBody({
         </div>
       </div>
 
+      {ownerWarning?.warningSummary ? (
+        <div
+          role="status"
+          className={
+            ownerWarning.level === 'high'
+              ? 'space-y-2.5 rounded-[12px] border border-[#b33b2e]/30 bg-[#fdf3f2] p-3.5 text-sm text-[#1c1b19]'
+              : 'space-y-2.5 rounded-[12px] border border-[#b87314]/30 bg-[#fef8ec] p-3.5 text-sm text-[#1c1b19]'
+          }
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle
+              className={
+                ownerWarning.level === 'high'
+                  ? 'mt-0.5 h-4 w-4 shrink-0 text-[#b33b2e]'
+                  : 'mt-0.5 h-4 w-4 shrink-0 text-[#b87314]'
+              }
+              aria-hidden="true"
+            />
+            <div className="space-y-1">
+              <p className="font-semibold text-[#0f172b]">
+                {ownerWarning.warningSummary} Approve this order anyway?
+              </p>
+              {ownerWarning.reasons.length > 1 ? (
+                <ul className="list-disc pl-4 text-xs text-[#45556c]">
+                  {ownerWarning.reasons.slice(1).map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </div>
+          <Input
+            value={overrideNote}
+            onChange={(event) => setOverrideNote(event.target.value)}
+            placeholder="Optional override note (e.g. paid cash yesterday)"
+            disabled={isConfirming || isResolvingClarification}
+          />
+        </div>
+      ) : null}
+
       <AlertDialogFooter className="mt-2 flex-col gap-2.5 sm:flex-row">
         <Button
           type="button"
@@ -365,6 +439,18 @@ function DraftReceiptBody({
         >
           Cancel
         </Button>
+        {ownerWarning && onAskPartPayment ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isConfirming || isResolvingClarification}
+            onClick={onAskPartPayment}
+            className="w-full sm:w-auto"
+          >
+            <MessageSquareWarning className="h-4 w-4" aria-hidden="true" />
+            <span>Ask for part-payment</span>
+          </Button>
+        ) : null}
         {onChangeOrder ? (
           <Button
             type="button"
@@ -388,6 +474,8 @@ function DraftReceiptBody({
               ? 'Confirming…'
               : hasUnpricedItems
                 ? 'Enter Missing Prices to Confirm'
+                : ownerWarning
+                  ? 'Approve'
                 : 'Confirm Order'}
           </span>
         </Button>
@@ -406,6 +494,7 @@ export function InlineDraftReceiptCard({
   onDismissClarification,
   onChangeOrder,
   onDiscard,
+  onAskPartPayment,
   onConfirmed,
 }: InlineDraftReceiptCardProps) {
   const [freeTextReply, setFreeTextReply] = useState('');
@@ -530,6 +619,7 @@ export function InlineDraftReceiptCard({
             isResolvingClarification={isResolvingClarification}
             onChangeOrder={onChangeOrder}
             onDiscard={onDiscard}
+            onAskPartPayment={onAskPartPayment}
             onConfirmed={onConfirmed}
           />
         ) : null}

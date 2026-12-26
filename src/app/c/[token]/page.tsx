@@ -226,11 +226,10 @@ export default function CustomerMagicLinkPage() {
             <span className="font-display text-2xl tracking-[-0.02em] text-[#1c1b19] sm:text-[26px]">
               TabSync
             </span>
-            <span className="text-sm text-[#76726b]">· {profile.shopName}</span>
           </div>
 
           <span className="text-sm font-medium text-[#76726b]">
-            Private Customer Link
+            {profile.shopName}
           </span>
         </div>
       </header>
@@ -349,7 +348,9 @@ export default function CustomerMagicLinkPage() {
                                     : 'default'
                               }
                             >
-                              {order.status}
+                              {order.status === 'needs_owner_approval'
+                                ? 'Sent for confirmation'
+                                : order.status}
                             </Badge>
                             <span className="text-xs text-[#76726b]">
                               {formatOrderDate(order.createdAt)}
