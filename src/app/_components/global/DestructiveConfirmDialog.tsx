@@ -85,7 +85,10 @@ export function DestructiveConfirmDialog({
         ) : null}
 
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending} className="w-full sm:w-auto">
+          <AlertDialogCancel
+            disabled={isPending}
+            className="w-full whitespace-normal text-center sm:min-w-0 sm:flex-1"
+          >
             {cancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction
@@ -97,7 +100,7 @@ export function DestructiveConfirmDialog({
               }
               void onConfirm(requireReason ? trimmedReason : undefined);
             }}
-            className="w-full sm:w-auto"
+            className="w-full whitespace-normal text-center sm:min-w-0 sm:flex-1"
           >
             {isPending ? 'Processing…' : confirmLabel}
           </AlertDialogAction>
