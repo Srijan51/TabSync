@@ -386,17 +386,3 @@ export const customerExportEvents = pgTable(
     ),
   ],
 );
-
-export const apiRateLimitBuckets = pgTable(
-  'api_rate_limit_buckets',
-  {
-    bucketHash: char('bucket_hash', { length: 64 }).primaryKey(),
-    windowStartedAt: timestamp('window_started_at', { withTimezone: true }).notNull(),
-    hitCount: integer('hit_count').notNull(),
-    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-  },
-  (table) => [
-    check('api_rate_limit_buckets_hit_count_positive', sql`${table.hitCount} > 0`),
-    index('api_rate_limit_buckets_expires_at_idx').on(table.expiresAt),
-  ],
-);

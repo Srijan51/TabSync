@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
 import { ZodError, type z } from 'zod';
 import type { ApiErrorCode, ApiErrorResponse } from './contracts';
-import { checkApiRateLimit, type RateLimitStatus } from './rate-limit';
 
 export class AppError extends Error {
   public readonly statusCode: number;
@@ -58,14 +57,8 @@ export class ConflictError extends AppError {
 }
 
 export class RateLimitError extends AppError {
-  public readonly retryAfterSeconds?: number;
-
-  constructor(
-    message = 'Too many requests. Please try again later.',
-    retryAfterSeconds?: number,
-  ) {
+  constructor(message = 'Too many requests. Please try again later.') {
     super(429, 'RATE_LIMITED', message);
-    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -267,50 +260,17 @@ export function withApiHandler<TParams = Record<string, string>>(
     context: RouteContext<TParams>,
   ): Promise<NextResponse> => {
     const requestId = resolveRequestId(req);
-    let rateLimitStatus: RateLimitStatus | null = null;
     try {
-      rateLimitStatus = await checkApiRateLimit(req);
-      if (rateLimitStatus && !rateLimitStatus.allowed) {
-        throw new RateLimitError(
-          'Too many requests. Please try again later.',
-          rateLimitStatus.retryAfterSeconds,
-        );
-      }
-
       const response = await handler(req, context, requestId);
       if (!response.headers.has('X-Request-ID')) {
         response.headers.set('X-Request-ID', requestId);
-      }
-      if (rateLimitStatus?.allowed) {
-        setRateLimitHeaders(response, rateLimitStatus);
       }
       return response;
     } catch (err) {
       const { status, body } = toSafeErrorResponse(err, requestId);
       const response = NextResponse.json(body, { status });
       response.headers.set('X-Request-ID', requestId);
-      if (rateLimitStatus?.allowed) {
-        setRateLimitHeaders(response, rateLimitStatus);
-      }
-      if (err instanceof RateLimitError && err.retryAfterSeconds) {
-        response.headers.set('Retry-After', String(err.retryAfterSeconds));
-        if (rateLimitStatus && !rateLimitStatus.allowed) {
-          setRateLimitHeaders(response, rateLimitStatus);
-        }
-      }
       return response;
     }
   };
-}
-
-function setRateLimitHeaders(
-  response: NextResponse,
-  status: RateLimitStatus,
-): void {
-  response.headers.set('X-RateLimit-Limit', String(status.limit));
-  response.headers.set('X-RateLimit-Remaining', String(status.remaining));
-  response.headers.set(
-    'X-RateLimit-Reset',
-    String(Math.ceil(status.resetAt / 1000)),
-  );
 }
