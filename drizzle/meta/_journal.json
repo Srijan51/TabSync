@@ -22,6 +22,13 @@
       "when": 1798279810079,
       "tag": "0002_fluffy_colleen_wing",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798360916311,
+      "tag": "0003_hot_moondragon",
+      "breakpoints": true
     }
   ]
 }

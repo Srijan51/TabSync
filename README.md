@@ -99,7 +99,7 @@ Customers can open **My data** from their private `/c/[token]` shop page to prev
 - The Forget me confirmation offers a download-first link or an explicit “I don't need a copy” acknowledgement. **Forget me continues to erase memory/preferences only; the khata balance, orders, promises, and payment history stay intact and remain in future exports.**
 - JSON and the on-screen preview are implemented. CSV and PDF downloads are not included.
 
-Run `npm run db:migrate` to create the `customer_export_events` table used for rate limits and metadata-only audit records.
+Run `npm run db:migrate` to create the `customer_export_events` table used for export limits and metadata-only audit records, and `api_rate_limit_buckets` for shared API rate limits. API requests are limited per client IP across application instances; login, account registration, and AI/OCR operations have tighter limits. Rate-limit keys are HMAC-hashed and expired counters are periodically removed. Configure the trusted ingress to overwrite `x-real-ip` or append the real client address to `x-forwarded-for`. The health endpoint is excluded so it remains useful during database incidents.
 For non-Docker deployments, apply pending migrations with `npm run db:migrate` before releasing code that depends on the new tables. Docker startup runs pending migrations automatically.
 
 ### Owner: Delete customer and all records
