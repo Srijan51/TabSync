@@ -82,7 +82,7 @@ async function consume(
   const expiresAt = new Date(now + rule.windowMs);
   const windowExpired = sql`
     ${apiRateLimitBuckets.windowStartedAt} +
-      (${rule.windowMs} * interval '1 millisecond') <= ${startedAt}
+      (${rule.windowMs} * interval '1 millisecond') <= ${sql.param(startedAt, apiRateLimitBuckets.windowStartedAt)}
   `;
 
   const rows = await db
@@ -98,7 +98,7 @@ async function consume(
       set: {
         windowStartedAt: sql`
           CASE WHEN ${windowExpired}
-            THEN ${startedAt}
+            THEN ${sql.param(startedAt, apiRateLimitBuckets.windowStartedAt)}
             ELSE ${apiRateLimitBuckets.windowStartedAt}
           END
         `,
@@ -110,7 +110,7 @@ async function consume(
         `,
         expiresAt: sql`
           CASE WHEN ${windowExpired}
-            THEN ${expiresAt}
+            THEN ${sql.param(expiresAt, apiRateLimitBuckets.expiresAt)}
             ELSE ${apiRateLimitBuckets.expiresAt}
           END
         `,
